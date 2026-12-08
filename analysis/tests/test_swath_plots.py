@@ -36,6 +36,8 @@ def test_hafs_members_skip_the_spinup_cycle_unless_included(tmp_path):
     w = [x for x in __import__("accum_windows").clock_windows(
         case.valid_start, case.valid_end)][0]
     _write_nc(case.hafs_window_path("HFSA", w.end, w.start), {"precip": _field(5)})
+    assert len(sp.hafs_members(case, w)) == 9           # included by default
+    case.hafs_include_spinup = False
     plain = sp.hafs_members(case, w)
     assert all(i < w.start for _, i, _ in plain) and len(plain) == 8
     case.hafs_include_spinup = True

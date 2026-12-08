@@ -9,9 +9,9 @@ grid as the WoFS and obs files:
     15-18Z accumulation of an 18Z-prior cycle is `21-24 hour acc fcst` in the
     f024 file. HAFS writes the per-interval bucket and the run total in the
     same file; `level="A3"` picks the 3 h bucket, so no `pcp_combine` and no
-    intermediate GRIB are needed. (f003, where bucket and run total coincide,
-    is never a window: a cycle is strictly before the window start, so the
-    earliest bucket is f006.)
+    intermediate GRIB are needed. (The cycle initialized at the window start
+    gives the f003 bucket; it is included unless --no-spinup or
+    hafs.include_spinup: false.)
   * `regrid_data_plane` reads the native parent file and writes the 3 h field
     on the grid, with the same method, width and grid spec as the obs and
     WoFS regrids. HAFS tp is kg m-2, which is mm; there is no unit change.

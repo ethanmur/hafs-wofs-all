@@ -66,6 +66,7 @@ EXTRA_KEYS = {"ctc": ["thresh_mm"],
               "nbrcnt": ["thresh_mm", "nbr_cells", "nbr_width_km"]}
 LINE_TYPES = tuple(EXTRA_KEYS)
 FIRST_BUCKET = ("exclude", "include")
+DEFAULT_FIRST_BUCKET = "include"     # decided 2026-12-04 (was "exclude")
 HAFS_SOURCES = ("hfsa", "hfsb")
 CASE_RE = r"\d{4}_\d{2}[a-z]_[a-z]+_\d{8}_d\d+"
 
@@ -112,7 +113,7 @@ def csv_files(csv_dir, line_type, tag):
                   if pat.match(p.name))
 
 
-def load(csv_dir, line_type, tag, exclude=None, first_bucket="exclude"):
+def load(csv_dir, line_type, tag, exclude=None, first_bucket=DEFAULT_FIRST_BUCKET):
     """The per-case tables of a line type, minus the excluded cases (default:
     EXCLUDED_CASES; pass () to keep every case). `first_bucket` "exclude" drops
     the HAFS 0-3 h rows (a cycle initialized at the window start, lead_h 3: the
@@ -313,7 +314,7 @@ def pool(df, line_type, level):
 # =============================================================================
 
 def name_suffix(mode=None, pool_leads=False, excluded=None,
-                first_bucket="exclude"):
+                first_bucket=DEFAULT_FIRST_BUCKET):
     """The file-name ending of a sample: _matched_<mode>, then _allleads, then
     _withexcluded / _customexcl when the excluded cases are not the default,
     then _withspinup when the HAFS 0-3 h bucket is included."""
@@ -324,14 +325,14 @@ def name_suffix(mode=None, pool_leads=False, excluded=None,
 
 
 def out_path(out_dir, level, line_type, tag, mode=None, prefix="pooled",
-             pool_leads=False, excluded=None, first_bucket="exclude"):
+             pool_leads=False, excluded=None, first_bucket=DEFAULT_FIRST_BUCKET):
     return Path(out_dir) / (f"{prefix}_{level}_{line_type}{tag}"
                             f"{name_suffix(mode, pool_leads, excluded, first_bucket)}.csv")
 
 
 def pool_all(csv_dir, out_dir=None, tag="_3km", levels=tuple(LEVELS),
              mode=None, pool_leads=False, log=print, exclude=None,
-             first_bucket="exclude"):
+             first_bucket=DEFAULT_FIRST_BUCKET):
     """{(level, line type): path}. Missing line types are skipped with a note,
     and an empty directory is an error."""
     out_dir = Path(out_dir) if out_dir else Path(csv_dir)
@@ -378,10 +379,11 @@ def check_first_bucket(mode, first_bucket):
 
 
 def add_exclude_args(ap):
-    ap.add_argument("--first-bucket", choices=FIRST_BUCKET, default="exclude",
+    ap.add_argument("--first-bucket", choices=FIRST_BUCKET,
+                    default=DEFAULT_FIRST_BUCKET,
                     help="HAFS 0-3 h spin-up bucket (cycle initialized at the "
-                         "window start): exclude (default) or include (files "
-                         "gain _withspinup)")
+                         "window start): include (default; files end "
+                         "_withspinup) or exclude")
     ap.add_argument("--exclude-case", nargs="+", default=[], metavar="CASE",
                     help="also leave these case slugs out (default list: "
                          + ", ".join(EXCLUDED_CASES) + ")")

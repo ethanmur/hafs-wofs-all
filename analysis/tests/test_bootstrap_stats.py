@@ -173,9 +173,9 @@ def test_the_command_writes_boot_loo_and_only_matched_diffs(tmp_path, capsys):
     assert ("boot", "all", "ctc") in written
     assert ("loo", "storm", "nbrcnt") in written
     assert not any(k[0] == "bootdiff" for k in written)
-    table = pd.read_csv(out / "boot_all_ctc_3km.csv")
+    table = pd.read_csv(out / "boot_all_ctc_3km_withspinup.csv")
     assert {"ets", "ets_lo", "ets_hi", "n_windows"} <= set(table)
-    loo = pd.read_csv(out / "loo_storm_ctc_3km.csv")
+    loo = pd.read_csv(out / "loo_storm_ctc_3km_withspinup.csv")
     # one storm only: dropping it leaves nothing, so just the full sample
     assert set(loo["dropped_storm"]) == {"(none)"}
 

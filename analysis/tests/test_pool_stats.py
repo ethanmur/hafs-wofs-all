@@ -207,7 +207,8 @@ def test_the_command_writes_a_file_per_level_and_line_type(tmp_path, capsys):
     _install(case)
     st.parse_stat_case(case)
     out = tmp_path / "pooled"
-    written = ps.pool_all(case.stat_csv_dir, out, "_3km")
+    written = ps.pool_all(case.stat_csv_dir, out, "_3km",
+    first_bucket="exclude")
     assert sorted(written) == sorted((lv, lt) for lv in ps.LEVELS
                                      for lt in ps.LINE_TYPES)
     path = out / "pooled_all_ctc_3km.csv"
@@ -216,7 +217,8 @@ def test_the_command_writes_a_file_per_level_and_line_type(tmp_path, capsys):
     assert len(table) == 2 * 11
     assert "n_windows" in table and "obs_events" in table
     both = ps.pool_all(case.stat_csv_dir, out, "_3km", ("all",),
-                       mode="leads")
+                       mode="leads",
+    first_bucket="exclude")
     assert both[("all", "ctc")].name == "pooled_all_ctc_3km_matched_leads.csv"
     assert "windows / runs per source" in capsys.readouterr().out
 
@@ -251,10 +253,12 @@ def test_the_default_excluded_case_is_left_out_of_every_table(tmp_path):
 def test_excluding_is_named_in_the_files_only_when_not_the_default(tmp_path):
     d = _two_case_dir(tmp_path)
     out = tmp_path / "p"
-    base = ps.pool_all(d, out, "_3km", levels=("all",), log=lambda *a: 0)
+    base = ps.pool_all(d, out, "_3km", levels=("all",), log=lambda *a: 0,
+    first_bucket="exclude")
     assert base[("all", "ctc")].name == "pooled_all_ctc_3km.csv"
     both = ps.pool_all(d, out, "_3km", levels=("all",), log=lambda *a: 0,
-                       exclude=ps.resolve_excluded(include_default=True))
+                       exclude=ps.resolve_excluded(include_default=True),
+    first_bucket="exclude")
     assert both[("all", "ctc")].name == "pooled_all_ctc_3km_withexcluded.csv"
     assert pd.read_csv(both[("all", "ctc")]).iloc[0]["fy_oy"] == 20
     assert pd.read_csv(base[("all", "ctc")]).iloc[0]["fy_oy"] == 10
@@ -265,7 +269,7 @@ def test_excluding_is_named_in_the_files_only_when_not_the_default(tmp_path):
 def test_the_exclusion_flags(tmp_path, capsys):
     d = _two_case_dir(tmp_path)
     ps.main(["--csv-dir", str(d), "--out-dir", str(tmp_path / "o"),
-             "--level", "all", "--include-excluded"])
+             "--level", "all", "--include-excluded", "--first-bucket", "exclude"])
     assert (tmp_path / "o" / "pooled_all_ctc_3km_withexcluded.csv").exists()
     assert "Excluded" not in capsys.readouterr().out
     ps.main(["--csv-dir", str(d), "--out-dir", str(tmp_path / "o2"),
@@ -283,9 +287,10 @@ def _spin_frame(tmp_path):
     return tmp_path
 
 
-def test_load_drops_hafs_lead_3_by_default_but_keeps_wofs_lead_3(tmp_path):
+def test_load_keeps_hafs_lead_3_by_default_and_exclude_drops_only_hafs(tmp_path):
     d = _spin_frame(tmp_path)
-    got = ps.load(d, "ctc", "_3km")
+    assert len(ps.load(d, "ctc", "_3km")) == 4
+    got = ps.load(d, "ctc", "_3km", first_bucket="exclude")
     assert sorted(zip(got["source"], got["lead_h"])) == [
         ("hfsa", 6), ("wofs", 3), ("wofs", 6)]
     inc = ps.load(d, "ctc", "_3km", first_bucket="include")
@@ -297,7 +302,8 @@ def test_load_drops_hafs_lead_3_by_default_but_keeps_wofs_lead_3(tmp_path):
 def test_first_bucket_names_and_fixed_spinup_needs_include():
     assert ps.name_suffix("fixed-spinup", first_bucket="include") == \
         "_matched_fixed-spinup_withspinup"
-    assert ps.name_suffix("windows") == "_matched_windows"
+    assert ps.name_suffix("windows") == "_matched_windows_withspinup"
+    assert ps.name_suffix("windows", first_bucket="exclude") == "_matched_windows"
     with pytest.raises(SystemExit):
         ps.check_first_bucket("fixed-spinup", "exclude")
     ps.check_first_bucket("fixed-spinup", "include")
@@ -325,6 +331,7 @@ def test_pool_all_writes_withspinup_files(tmp_path):
     assert got[("all", "ctc")].name == "pooled_all_ctc_3km_withspinup.csv"
     table = pd.read_csv(got[("all", "ctc")])
     assert 3 in set(table[table["source"] == "hfsa"]["lead_h"])
-    plain = ps.pool_all(d, out, levels=("all",), log=lambda *_: None)
+    plain = ps.pool_all(d, out, levels=("all",), log=lambda *_: None,
+                        first_bucket="exclude")
     table = pd.read_csv(plain[("all", "ctc")])
     assert 3 not in set(table[table["source"] == "hfsa"]["lead_h"])

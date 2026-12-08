@@ -211,8 +211,10 @@ def build_manifest_case(case):
     print(f"Window : {case.valid_start:%Y-%m-%d %HZ} -> "
           f"{case.valid_end:%Y-%m-%d %HZ}")
     print(f"HAFS   : {', '.join(case.hafs_models) or 'none configured'}; "
-          f"members = cycles up to {case.hafs_lookback_h} h back, strictly "
-          f"before the window; at least {case.hafs_min_members} to be eligible",
+          f"members = cycles up to {case.hafs_lookback_h} h back, "
+          + ("through the window start (0-3 h included)"
+             if case.hafs_include_spinup else "strictly before the window")
+          + f"; at least {case.hafs_min_members} to be eligible",
           flush=True)
     m = build_manifest(case)
     for note in m.notes:

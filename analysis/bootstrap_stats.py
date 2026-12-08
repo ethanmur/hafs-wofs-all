@@ -210,7 +210,7 @@ def leave_one_storm_out(df, line_type):
 
 def bootstrap_all(csv_dir, out_dir=None, tag="_3km", levels=("all",),
                   mode=None, n_boot=1000, seed=0, loo=True, pool_leads=False,
-                  log=print, exclude=None, first_bucket="exclude"):
+                  log=print, exclude=None, first_bucket=ps.DEFAULT_FIRST_BUCKET):
     """{name: path} of the files written."""
     out_dir = Path(out_dir) if out_dir else Path(csv_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

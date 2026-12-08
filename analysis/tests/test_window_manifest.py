@@ -91,6 +91,8 @@ def test_hafs_rows_cover_every_expected_cycle_including_missing_ones(tmp_path):
     ws = T(2024, 7, 10, 18)
     present = [T(2024, 7, 8, 18), T(2024, 7, 9, 0)]
     case, cycles, files = _hafs(tmp_path, present)
+    assert case.hafs_include_spinup                 # the default
+    case.hafs_include_spinup = False
     rows = wm.hafs_rows(case, cycles, files, [_win(ws)])
     a = [r for r in rows if r["model"] == "hfsa"]
     assert len(a) == 8 and len([r for r in rows if r["model"] == "hfsb"]) == 8

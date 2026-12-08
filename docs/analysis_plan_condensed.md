@@ -8,7 +8,7 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 ## Next up (Phase F work queue, in order)
 
 1. 🔧 `plot-swaths` built: WoFS (blue, left) vs HAFS (vermillion, right, HFSA+HFSB pooled), percent of members at or above `--thresh-mm` (default 25 mm / 3 h), now 3 panels (WoFS | HAFS | MRMS with truth contour and full best track), larger fonts, darker 100% end, MRMS in mm with round ticks; rerun on Orion and check.
-2. 🔧 0-3 h HAFS period: built (`hafs.include_spinup` / `--include-spinup`, `--first-bucket exclude|include`, `--matched fixed-spinup`, `--spinup-only` eyeball flag); run on Orion, default stays exclude until you see the plots.
+2. ✅ 0-3 h HAFS period included by default (2026-12-04; `--no-spinup` / `--first-bucket exclude` to leave it out; included files end `_withspinup`); tables and figures to regenerate on Orion.
 3. ⏳ WoFS and HAFS ensembles (HFSA, HFSB, all HAFS): ensemble mean and PMM scored like members, then paired comparison with members.
 4. ⏳ Inland vs landfalling verification: you classify domains/windows from the storm-location tables, then repeat the statistics per class.
 - ⏳ G3 stratification (storm distance): step 1 (`storm-location` printout) done; check all 11 domains, then the stratification.
@@ -30,7 +30,7 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 - ✅ HAFS-A and HAFS-B are separate models, never pooled by default.
 - ✅ Truth is MRMS at 3 km, Stage IV the backup, switched by `truth_source`.
 - ✅ The resolution advantage is reported, not hidden (FSS across scales).
-- ✅ HAFS 0-3 h spin-up bucket excluded (decided 2026-11-03); WoFS at the window start is kept (lead 0-3 h); 0-3 h toggle built (`--first-bucket`, default exclude); default to be re-decided after the example plots.
+- ✅ HAFS 0-3 h spin-up bucket included by default since 2026-12-04 (was excluded 2026-11-03); WoFS at the window start is kept (lead 0-3 h).
 
 ### Open items
 
@@ -108,7 +108,7 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 
 - 🔧 G3 storm-location stratification: `storm-location` printout of distances to the TC and to landfall per window; stratification pending.
 - 🔧 `plot-tc-location` per domain and window (a-decks via `fetch_bdecks.py --adeck`), to be checked on real data.
-- ⏳ Work queue (see Next up): 0-3 h period 🔧 built (in progress); swath maps, ensembles and inland vs landfalling to do.
+- ⏳ Work queue (see Next up): 0-3 h period done (included by default); swath maps 🔧; ensembles and inland vs landfalling to do.
 
 ### To Consider
 

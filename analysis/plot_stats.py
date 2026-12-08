@@ -20,9 +20,11 @@ gain _allwindows):
     boot_all_{ctc,sl1l2}_3km.csv                          lead curves, lead 6 h
     boot_all_{ctc,sl1l2}_3km_allleads.csv                 all leads summed
 
-With --first-bucket include the same figures read the *_withspinup tables
-(HAFS 0-3 h bucket pooled; fixed lead curves from *_matched_fixed-spinup_*)
-and their names gain _withspinup.
+The HAFS 0-3 h bucket is included by default (--first-bucket include): every
+table ending above is read with _withspinup added and the figure names gain it.
+The fixed lead curves use the standard windows (*_matched_fixed_withspinup);
+--fixed-set spinup draws them from *_matched_fixed-spinup_withspinup instead.
+--first-bucket exclude reads and writes the plain names.
 
 Scores: ETS, CSI, frequency bias, POD, success ratio (1 - FAR) and RMSE, each
 with its 95 % window-bootstrap band.
@@ -92,18 +94,19 @@ SAMPLE_SETS = {
 SAMPLES = dict(SAMPLE_SETS["matched"])       # the set in use; make_all sets it
 
 
-def spinup_samples(samples):
+def spinup_samples(samples, fixed_set="standard"):
     """The samples for tables pooled with --first-bucket include: every file
-    ending gains _withspinup, and the fixed-lead curves use the other window
-    family (HAFS leads 3, 9 ... 51; --matched fixed-spinup), which is the one
-    with a 0-3 h point."""
+    ending gains _withspinup. The fixed-lead curves keep the standard windows
+    (HAFS leads 6 ... 48) unless `fixed_set` is "spinup": the other window
+    family (leads 3, 9 ... 51; --matched fixed-spinup), which has a 0-3 h point
+    but far fewer windows."""
     out = {k: (e + "_withspinup", d) for k, (e, d) in samples.items()}
-    if "_matched_fixed" in samples["fixed"][0]:
-        out["fixed"] = ("_matched_fixed-spinup_withspinup",
-                        "fixed windows, with the HAFS 0-3 h bucket")
-    else:
+    if "_matched_fixed" not in samples["fixed"][0]:
         out["fixed"] = (out["fixed"][0],
                         "all available windows, with the HAFS 0-3 h bucket")
+    elif fixed_set == "spinup":
+        out["fixed"] = ("_matched_fixed-spinup_withspinup",
+                        "fixed windows, with the HAFS 0-3 h bucket")
     return out
 
 
@@ -505,7 +508,8 @@ def plot_all_performance(ctc, sample, fig_dir, tag, dpi):
 
 def make_all(pooled_dir, fig_dir, tag="_3km", only=("lead", "thresh", "perf"),
              dpi=150, log=print, bands=True, max_thresh=None,
-             sample_set="matched", first_bucket="exclude"):
+             sample_set="matched", first_bucket="include",
+             fixed_set="standard"):
     """[Path] of every figure written. `bands` draws the bootstrap bands and
     crosses; `max_thresh` drops thresholds above it (mm); `sample_set` is
     "matched" (same windows for every model) or "all" (every available window;
@@ -514,7 +518,7 @@ def make_all(pooled_dir, fig_dir, tag="_3km", only=("lead", "thresh", "perf"),
     figure names."""
     SETTINGS["bands"], SETTINGS["max_thresh"] = bands, max_thresh
     SAMPLES.clear()
-    SAMPLES.update(spinup_samples(SAMPLE_SETS[sample_set])
+    SAMPLES.update(spinup_samples(SAMPLE_SETS[sample_set], fixed_set)
                    if first_bucket == "include" else SAMPLE_SETS[sample_set])
     tables = load(pooled_dir, tag)
     if not tables:
@@ -522,7 +526,9 @@ def make_all(pooled_dir, fig_dir, tag="_3km", only=("lead", "thresh", "perf"),
                          f"{pooled_dir}; run bootstrap_stats.py first.")
     # from here `tag` only names the figures
     tag = (("_allwindows" if sample_set == "all" else "") + tag
-           + ("_withspinup" if first_bucket == "include" else ""))
+           + ("_withspinup" if first_bucket == "include" else "")
+           + ("_fixedspinup" if first_bucket == "include"
+              and fixed_set == "spinup" else ""))
     written = []
 
     def note(what, paths):
@@ -598,16 +604,22 @@ def main(argv=None):
                          "every available window of each model (names gain "
                          "_allwindows); default both")
     ap.add_argument("--first-bucket", choices=("exclude", "include"),
-                    default="exclude",
-                    help="HAFS 0-3 h bucket: exclude (default) or include (reads "
-                         "the _withspinup tables; names gain _withspinup)")
+                    default="include",
+                    help="HAFS 0-3 h bucket: include (default; reads the "
+                         "_withspinup tables, names gain _withspinup) or "
+                         "exclude")
+    ap.add_argument("--fixed-set", choices=("standard", "spinup"),
+                    default="standard",
+                    help="fixed-lead curves with --first-bucket include: the "
+                         "standard windows (HAFS 6-48 h) or the fixed-spinup "
+                         "ones (3-51 h, fewer windows)")
     a = ap.parse_args(argv)
     sets = ("matched", "all") if a.sample_set == "both" else (a.sample_set,)
     for s in sets:
         print(f"--- sample set: {s}")
         make_all(a.pooled_dir, a.fig_dir, a.tag, tuple(a.only), a.dpi,
                  bands=not a.no_bands, max_thresh=a.max_thresh, sample_set=s,
-                 first_bucket=a.first_bucket)
+                 first_bucket=a.first_bucket, fixed_set=a.fixed_set)
 
 
 if __name__ == "__main__":

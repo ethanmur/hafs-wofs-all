@@ -1,0 +1,1621 @@
+directory tree:
+[emurray@orion-login-4 wofs-full]$ find /work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full -maxdepth 3 -type d | sort
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/0000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/0030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/0100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/0130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/0200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/0230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/0300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/1700
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/1730
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/1800
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/1830
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/1900
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/1930
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/2000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/2030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/2100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/2130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/2200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/2230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/2300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230819_d1/2330
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/0000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/0030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/1700
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/1730
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/1800
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/1830
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/1900
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/1930
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/2000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/2030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/2100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/2130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/2200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/2230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/2300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d1/2330
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/0000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/0030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/0100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/0130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/0200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/0230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/0300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/1700
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/1730
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/1800
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/1830
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/1900
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/1930
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/2000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/2030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/2100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/2130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/2200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/2230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/2300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_HILARY/20230820_d2/2330
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/0000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/0030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/0100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/0130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/0200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/0230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/0300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/1700
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/1730
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/1800
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/1830
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/1900
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/1930
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/2000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/2030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/2100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/2130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/2200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/2230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/2300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2023_IDALIA/20230830_d1/2330
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/0000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1330
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1400
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1430
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1500
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1530
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1600
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1630
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1700
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1730
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1800
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1830
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1900
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/1930
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/2000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/2030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/2100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/2130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/2200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/2230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/2300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d1/2330
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/0000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/0030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/0100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/0130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/0200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/0230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/0300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/0330
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/0400
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/0430
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/0500
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/0530
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/0600
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/1700
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/1730
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/1800
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/1830
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/1900
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/1930
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/2000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/2030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/2100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/2130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/2200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/2230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/2300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240708_d2/2330
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/0000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/0030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/0100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/0130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/0200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/0230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/0300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/1700
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/1730
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/1800
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/1830
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/1900
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/1930
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/2000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/2030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/2100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/2130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/2200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/2230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/2300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240709_d1/2330
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/0000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/0030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/0100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/0130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/0200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/0230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/0300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/1700
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/1730
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/1800
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/1830
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/1900
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/1930
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/2000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/2030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/2100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/2130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/2200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/2230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/2300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d1/2330
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/0000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/0030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/0100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/0130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/0200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/0230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/0300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/1700
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/1730
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/1800
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/1830
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/1900
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/1930
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/2000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/2030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/2100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/2130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/2200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/2230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/2300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_BERYL/20240710_d2/2330
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/0000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/0030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/0100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/0130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/0200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/0230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/0300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/0330
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/0400
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/0430
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/0500
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/0530
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/0600
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/1700
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/1730
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/1800
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/1830
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/1900
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/1930
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/2000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/2030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/2100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/2130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/2200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/2230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/2300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240926_d1/2330
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/0500
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/0530
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/0600
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/0630
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/0700
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/0730
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/0800
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/0830
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/0900
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/0930
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/1000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/1030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/1100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/1130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/1200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/1230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/1300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/1330
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/1400
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/1430
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/1500
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/0000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/0030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/0100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/0130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/0200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/0230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/0300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/0330
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/0400
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/0430
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/0500
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/0530
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/0600
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/1700
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/1730
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/1800
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/1830
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/1900
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/1930
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/2000
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/2030
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/2100
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/2130
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/2200
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/2230
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/2300
+/work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_MILTON/20241009_d1/2330
+
+2
+[emurray@orion-login-4 wofs-full]$ ls /work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/0900 | head -30
+wofs_ALL_00_20240927_0900_0900.nc
+wofs_ALL_01_20240927_0900_0905.nc
+wofs_ALL_02_20240927_0900_0910.nc
+wofs_ALL_03_20240927_0900_0915.nc
+wofs_ALL_04_20240927_0900_0920.nc
+wofs_ALL_05_20240927_0900_0925.nc
+wofs_ALL_06_20240927_0900_0930.nc
+wofs_ALL_07_20240927_0900_0935.nc
+wofs_ALL_08_20240927_0900_0940.nc
+wofs_ALL_09_20240927_0900_0945.nc
+wofs_ALL_10_20240927_0900_0950.nc
+wofs_ALL_11_20240927_0900_0955.nc
+wofs_ALL_12_20240927_0900_1000.nc
+wofs_ALL_13_20240927_0900_1005.nc
+wofs_ALL_14_20240927_0900_1010.nc
+wofs_ALL_15_20240927_0900_1015.nc
+wofs_ALL_16_20240927_0900_1020.nc
+wofs_ALL_17_20240927_0900_1025.nc
+wofs_ALL_18_20240927_0900_1030.nc
+wofs_ALL_19_20240927_0900_1035.nc
+wofs_ALL_20_20240927_0900_1040.nc
+wofs_ALL_21_20240927_0900_1045.nc
+wofs_ALL_22_20240927_0900_1050.nc
+wofs_ALL_23_20240927_0900_1055.nc
+wofs_ALL_24_20240927_0900_1100.nc
+wofs_ALL_25_20240927_0900_1105.nc
+wofs_ALL_26_20240927_0900_1110.nc
+wofs_ALL_27_20240927_0900_1115.nc
+wofs_ALL_28_20240927_0900_1120.nc
+wofs_ALL_29_20240927_0900_1125.nc
+
+(tcresearch) [emurray@orion-login-4 wofs-full]$ ncdump -h /work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2024_HELENE/20240927_d1/0900/wofs_ALL_36_20240927_0900_1200.nc
+netcdf wofs_ALL_36_20240927_0900_1200 {
+dimensions:
+	ne = 18 ;
+	lat = 300 ;
+	lon = 300 ;
+	nz = 50 ;
+	ny = 20 ;
+	nx = 20 ;
+	NY = 300 ;
+	NX = 300 ;
+variables:
+	float \10-500m_bulkshear(ne, lat, lon) ;
+		\10-500m_bulkshear:_FillValue = NaNf ;
+		\10-500m_bulkshear:long_name = "10-500 m AGL Bulk Shear" ;
+		\10-500m_bulkshear:units = "kts" ;
+		\10-500m_bulkshear:level = "L0" ;
+		\10-500m_bulkshear:init_time = "20240927_090000" ;
+		\10-500m_bulkshear:valid_time = "20240927_120000" ;
+		\10-500m_bulkshear:init_time_ut = 1727427600LL ;
+		\10-500m_bulkshear:valid_time_ut = 1727438400LL ;
+		\10-500m_bulkshear:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float QVAPOR_500(ne, lat, lon) ;
+		QVAPOR_500:_FillValue = NaNf ;
+		QVAPOR_500:long_name = "500-hPa water vapor mixing ratio" ;
+		QVAPOR_500:units = "unitless" ;
+		QVAPOR_500:level = "P500" ;
+		QVAPOR_500:init_time = "20240927_090000" ;
+		QVAPOR_500:valid_time = "20240927_120000" ;
+		QVAPOR_500:init_time_ut = 1727427600LL ;
+		QVAPOR_500:valid_time_ut = 1727438400LL ;
+		QVAPOR_500:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float QVAPOR_700(ne, lat, lon) ;
+		QVAPOR_700:_FillValue = NaNf ;
+		QVAPOR_700:long_name = "700-hPa water vapor mixing ratio" ;
+		QVAPOR_700:units = "unitless" ;
+		QVAPOR_700:level = "P700" ;
+		QVAPOR_700:init_time = "20240927_090000" ;
+		QVAPOR_700:valid_time = "20240927_120000" ;
+		QVAPOR_700:init_time_ut = 1727427600LL ;
+		QVAPOR_700:valid_time_ut = 1727438400LL ;
+		QVAPOR_700:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float QVAPOR_850(ne, lat, lon) ;
+		QVAPOR_850:_FillValue = NaNf ;
+		QVAPOR_850:long_name = "850-hPa water vapor mixing ratio" ;
+		QVAPOR_850:units = "unitless" ;
+		QVAPOR_850:level = "P850" ;
+		QVAPOR_850:init_time = "20240927_090000" ;
+		QVAPOR_850:valid_time = "20240927_120000" ;
+		QVAPOR_850:init_time_ut = 1727427600LL ;
+		QVAPOR_850:valid_time_ut = 1727438400LL ;
+		QVAPOR_850:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float QVAPOR_snd(ne, nz, ny, nx) ;
+		QVAPOR_snd:_FillValue = NaNf ;
+		QVAPOR_snd:long_name = "Water vapor mixing ratio" ;
+		QVAPOR_snd:units = "kg/kg" ;
+		QVAPOR_snd:level = "L0" ;
+		QVAPOR_snd:init_time = "20240927_090000" ;
+		QVAPOR_snd:valid_time = "20240927_120000" ;
+		QVAPOR_snd:init_time_ut = 1727427600LL ;
+		QVAPOR_snd:valid_time_ut = 1727438400LL ;
+		QVAPOR_snd:QuantizeGranularBitRoundNumberOfSignificantDigits = 3 ;
+	float U_500(ne, lat, lon) ;
+		U_500:_FillValue = NaNf ;
+		U_500:long_name = "U-component of 500-hPa wind" ;
+		U_500:units = "kts" ;
+		U_500:level = "P500" ;
+		U_500:init_time = "20240927_090000" ;
+		U_500:valid_time = "20240927_120000" ;
+		U_500:init_time_ut = 1727427600LL ;
+		U_500:valid_time_ut = 1727438400LL ;
+		U_500:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float U_700(ne, lat, lon) ;
+		U_700:_FillValue = NaNf ;
+		U_700:long_name = "U-component of 700-hPa wind" ;
+		U_700:units = "kts" ;
+		U_700:level = "P700" ;
+		U_700:init_time = "20240927_090000" ;
+		U_700:valid_time = "20240927_120000" ;
+		U_700:init_time_ut = 1727427600LL ;
+		U_700:valid_time_ut = 1727438400LL ;
+		U_700:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float U_850(ne, lat, lon) ;
+		U_850:_FillValue = NaNf ;
+		U_850:long_name = "U-component of 850-hPa wind" ;
+		U_850:units = "kts" ;
+		U_850:level = "P850" ;
+		U_850:init_time = "20240927_090000" ;
+		U_850:valid_time = "20240927_120000" ;
+		U_850:init_time_ut = 1727427600LL ;
+		U_850:valid_time_ut = 1727438400LL ;
+		U_850:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float U_snd(ne, nz, ny, nx) ;
+		U_snd:_FillValue = NaNf ;
+		U_snd:long_name = "U-component of the wind" ;
+		U_snd:units = "m/s" ;
+		U_snd:level = "L0" ;
+		U_snd:init_time = "20240927_090000" ;
+		U_snd:valid_time = "20240927_120000" ;
+		U_snd:init_time_ut = 1727427600LL ;
+		U_snd:valid_time_ut = 1727438400LL ;
+		U_snd:QuantizeGranularBitRoundNumberOfSignificantDigits = 3 ;
+	float V_500(ne, lat, lon) ;
+		V_500:_FillValue = NaNf ;
+		V_500:long_name = "V-component of 500-hPa wind" ;
+		V_500:units = "kts" ;
+		V_500:level = "P500" ;
+		V_500:init_time = "20240927_090000" ;
+		V_500:valid_time = "20240927_120000" ;
+		V_500:init_time_ut = 1727427600LL ;
+		V_500:valid_time_ut = 1727438400LL ;
+		V_500:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float V_700(ne, lat, lon) ;
+		V_700:_FillValue = NaNf ;
+		V_700:long_name = "V-component of 700-hPa wind" ;
+		V_700:units = "kts" ;
+		V_700:level = "P700" ;
+		V_700:init_time = "20240927_090000" ;
+		V_700:valid_time = "20240927_120000" ;
+		V_700:init_time_ut = 1727427600LL ;
+		V_700:valid_time_ut = 1727438400LL ;
+		V_700:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float V_850(ne, lat, lon) ;
+		V_850:_FillValue = NaNf ;
+		V_850:long_name = "V-component of 850-hPa wind" ;
+		V_850:units = "kts" ;
+		V_850:level = "P850" ;
+		V_850:init_time = "20240927_090000" ;
+		V_850:valid_time = "20240927_120000" ;
+		V_850:init_time_ut = 1727427600LL ;
+		V_850:valid_time_ut = 1727438400LL ;
+		V_850:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float V_snd(ne, nz, ny, nx) ;
+		V_snd:_FillValue = NaNf ;
+		V_snd:long_name = "V-component of the wind" ;
+		V_snd:units = "m/s" ;
+		V_snd:level = "L0" ;
+		V_snd:init_time = "20240927_090000" ;
+		V_snd:valid_time = "20240927_120000" ;
+		V_snd:init_time_ut = 1727427600LL ;
+		V_snd:valid_time_ut = 1727438400LL ;
+		V_snd:QuantizeGranularBitRoundNumberOfSignificantDigits = 3 ;
+	float bunk_r_u(ne, lat, lon) ;
+		bunk_r_u:_FillValue = NaNf ;
+		bunk_r_u:long_name = "U-component of Bunkers right-mover storm motion" ;
+		bunk_r_u:units = "kts" ;
+		bunk_r_u:level = "L0" ;
+		bunk_r_u:init_time = "20240927_090000" ;
+		bunk_r_u:valid_time = "20240927_120000" ;
+		bunk_r_u:init_time_ut = 1727427600LL ;
+		bunk_r_u:valid_time_ut = 1727438400LL ;
+		bunk_r_u:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float bunk_r_v(ne, lat, lon) ;
+		bunk_r_v:_FillValue = NaNf ;
+		bunk_r_v:long_name = "V-component of Bunkers right-mover storm motion" ;
+		bunk_r_v:units = "kts" ;
+		bunk_r_v:level = "L0" ;
+		bunk_r_v:init_time = "20240927_090000" ;
+		bunk_r_v:valid_time = "20240927_120000" ;
+		bunk_r_v:init_time_ut = 1727427600LL ;
+		bunk_r_v:valid_time_ut = 1727438400LL ;
+		bunk_r_v:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float buoyancy(ne, lat, lon) ;
+		buoyancy:_FillValue = NaNf ;
+		buoyancy:long_name = "Near-surface Buoyancy Deficit" ;
+		buoyancy:units = "unitless" ;
+		buoyancy:level = "L0" ;
+		buoyancy:init_time = "20240927_090000" ;
+		buoyancy:valid_time = "20240927_120000" ;
+		buoyancy:init_time_ut = 1727427600LL ;
+		buoyancy:valid_time_ut = 1727438400LL ;
+		buoyancy:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float cape_ml(ne, lat, lon) ;
+		cape_ml:_FillValue = NaNf ;
+		cape_ml:long_name = "100-hPa mixed layer CAPE" ;
+		cape_ml:units = "J/Kg" ;
+		cape_ml:level = "L100" ;
+		cape_ml:init_time = "20240927_090000" ;
+		cape_ml:valid_time = "20240927_120000" ;
+		cape_ml:init_time_ut = 1727427600LL ;
+		cape_ml:valid_time_ut = 1727438400LL ;
+		cape_ml:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float cape_mu(ne, lat, lon) ;
+		cape_mu:_FillValue = NaNf ;
+		cape_mu:long_name = "Most Unstable CAPE" ;
+		cape_mu:units = "J/Kg" ;
+		cape_mu:level = "L0" ;
+		cape_mu:init_time = "20240927_090000" ;
+		cape_mu:valid_time = "20240927_120000" ;
+		cape_mu:init_time_ut = 1727427600LL ;
+		cape_mu:valid_time_ut = 1727438400LL ;
+		cape_mu:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float cape_sfc(ne, lat, lon) ;
+		cape_sfc:_FillValue = NaNf ;
+		cape_sfc:long_name = "Surface-based CAPE" ;
+		cape_sfc:units = "J/Kg" ;
+		cape_sfc:level = "L0" ;
+		cape_sfc:init_time = "20240927_090000" ;
+		cape_sfc:valid_time = "20240927_120000" ;
+		cape_sfc:init_time_ut = 1727427600LL ;
+		cape_sfc:valid_time_ut = 1727438400LL ;
+		cape_sfc:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float chg_sep(ne, lat, lon) ;
+		chg_sep:_FillValue = NaNf ;
+		chg_sep:long_name = "Charge Separation Rate" ;
+		chg_sep:units = "C m^-2 s^-1" ;
+		chg_sep:level = "L0" ;
+		chg_sep:init_time = "20240927_090000" ;
+		chg_sep:valid_time = "20240927_120000" ;
+		chg_sep:init_time_ut = 1727427600LL ;
+		chg_sep:valid_time_ut = 1727438400LL ;
+		chg_sep:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float cin_ml(ne, lat, lon) ;
+		cin_ml:_FillValue = NaNf ;
+		cin_ml:long_name = "100-hPa mixed layer CIN" ;
+		cin_ml:units = "J/Kg" ;
+		cin_ml:level = "L100" ;
+		cin_ml:init_time = "20240927_090000" ;
+		cin_ml:valid_time = "20240927_120000" ;
+		cin_ml:init_time_ut = 1727427600LL ;
+		cin_ml:valid_time_ut = 1727438400LL ;
+		cin_ml:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float cin_mu(ne, lat, lon) ;
+		cin_mu:_FillValue = NaNf ;
+		cin_mu:long_name = "Most unstable CIN" ;
+		cin_mu:units = "J/Kg" ;
+		cin_mu:level = "L0" ;
+		cin_mu:init_time = "20240927_090000" ;
+		cin_mu:valid_time = "20240927_120000" ;
+		cin_mu:init_time_ut = 1727427600LL ;
+		cin_mu:valid_time_ut = 1727438400LL ;
+		cin_mu:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float cin_sfc(ne, lat, lon) ;
+		cin_sfc:_FillValue = NaNf ;
+		cin_sfc:long_name = "Surface-based CIN" ;
+		cin_sfc:units = "J/Kg" ;
+		cin_sfc:level = "L0" ;
+		cin_sfc:init_time = "20240927_090000" ;
+		cin_sfc:valid_time = "20240927_120000" ;
+		cin_sfc:init_time_ut = 1727427600LL ;
+		cin_sfc:valid_time_ut = 1727438400LL ;
+		cin_sfc:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float comp_dz(ne, lat, lon) ;
+		comp_dz:_FillValue = NaNf ;
+		comp_dz:long_name = "Composite Reflectivity" ;
+		comp_dz:units = "dBZ" ;
+		comp_dz:level = "Z0" ;
+		comp_dz:init_time = "20240927_090000" ;
+		comp_dz:valid_time = "20240927_120000" ;
+		comp_dz:init_time_ut = 1727427600LL ;
+		comp_dz:valid_time_ut = 1727438400LL ;
+		comp_dz:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float corf_ds_u(ne, lat, lon) ;
+		corf_ds_u:_FillValue = NaNf ;
+		corf_ds_u:long_name = "U-component of Corfidi downshear vector" ;
+		corf_ds_u:units = "kts" ;
+		corf_ds_u:level = "L0" ;
+		corf_ds_u:init_time = "20240927_090000" ;
+		corf_ds_u:valid_time = "20240927_120000" ;
+		corf_ds_u:init_time_ut = 1727427600LL ;
+		corf_ds_u:valid_time_ut = 1727438400LL ;
+		corf_ds_u:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float corf_ds_v(ne, lat, lon) ;
+		corf_ds_v:_FillValue = NaNf ;
+		corf_ds_v:long_name = "V-component of Corfidi downshear vector" ;
+		corf_ds_v:units = "kts" ;
+		corf_ds_v:level = "L0" ;
+		corf_ds_v:init_time = "20240927_090000" ;
+		corf_ds_v:valid_time = "20240927_120000" ;
+		corf_ds_v:init_time_ut = 1727427600LL ;
+		corf_ds_v:valid_time_ut = 1727438400LL ;
+		corf_ds_v:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float corf_us_u(ne, lat, lon) ;
+		corf_us_u:_FillValue = NaNf ;
+		corf_us_u:long_name = "U-component of Corfidi upshear vector" ;
+		corf_us_u:units = "kts" ;
+		corf_us_u:level = "L0" ;
+		corf_us_u:init_time = "20240927_090000" ;
+		corf_us_u:valid_time = "20240927_120000" ;
+		corf_us_u:init_time_ut = 1727427600LL ;
+		corf_us_u:valid_time_ut = 1727438400LL ;
+		corf_us_u:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float corf_us_v(ne, lat, lon) ;
+		corf_us_v:_FillValue = NaNf ;
+		corf_us_v:long_name = "v-component of Corfidi upshear vector" ;
+		corf_us_v:units = "kts" ;
+		corf_us_v:level = "L0" ;
+		corf_us_v:init_time = "20240927_090000" ;
+		corf_us_v:valid_time = "20240927_120000" ;
+		corf_us_v:init_time_ut = 1727427600LL ;
+		corf_us_v:valid_time_ut = 1727438400LL ;
+		corf_us_v:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float ctp(ne, lat, lon) ;
+		ctp:_FillValue = NaNf ;
+		ctp:long_name = "Cloud Top Pressure" ;
+		ctp:units = "hPa" ;
+		ctp:level = "L0" ;
+		ctp:init_time = "20240927_090000" ;
+		ctp:valid_time = "20240927_120000" ;
+		ctp:init_time_ut = 1727427600LL ;
+		ctp:valid_time_ut = 1727438400LL ;
+		ctp:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float ctt(ne, lat, lon) ;
+		ctt:_FillValue = NaNf ;
+		ctt:long_name = "Cloud Top Temperature" ;
+		ctt:units = "deg F" ;
+		ctt:level = "L0" ;
+		ctt:init_time = "20240927_090000" ;
+		ctt:valid_time = "20240927_120000" ;
+		ctt:init_time_ut = 1727427600LL ;
+		ctt:valid_time_ut = 1727438400LL ;
+		ctt:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float dbz_1km(ne, lat, lon) ;
+		dbz_1km:_FillValue = NaNf ;
+		dbz_1km:long_name = "1-km AGL Reflectivity" ;
+		dbz_1km:units = "dBZ" ;
+		dbz_1km:level = "Z1000" ;
+		dbz_1km:init_time = "20240927_090000" ;
+		dbz_1km:valid_time = "20240927_120000" ;
+		dbz_1km:init_time_ut = 1727427600LL ;
+		dbz_1km:valid_time_ut = 1727438400LL ;
+		dbz_1km:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float dbz_1to3(ne, lat, lon) ;
+		dbz_1to3:_FillValue = NaNf ;
+		dbz_1to3:long_name = "1-3 km Maximum Reflectivity" ;
+		dbz_1to3:units = "dBZ" ;
+		dbz_1to3:level = "L0" ;
+		dbz_1to3:init_time = "20240927_090000" ;
+		dbz_1to3:valid_time = "20240927_120000" ;
+		dbz_1to3:init_time_ut = 1727427600LL ;
+		dbz_1to3:valid_time_ut = 1727438400LL ;
+		dbz_1to3:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float dbz_2km(ne, lat, lon) ;
+		dbz_2km:_FillValue = NaNf ;
+		dbz_2km:long_name = "2-km AGL Reflectivity" ;
+		dbz_2km:units = "dBZ" ;
+		dbz_2km:level = "Z2000" ;
+		dbz_2km:init_time = "20240927_090000" ;
+		dbz_2km:valid_time = "20240927_120000" ;
+		dbz_2km:init_time_ut = 1727427600LL ;
+		dbz_2km:valid_time_ut = 1727438400LL ;
+		dbz_2km:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float dbz_3to5(ne, lat, lon) ;
+		dbz_3to5:_FillValue = NaNf ;
+		dbz_3to5:long_name = "3-5 km Maximum Reflectivity" ;
+		dbz_3to5:units = "dBZ" ;
+		dbz_3to5:level = "L0" ;
+		dbz_3to5:init_time = "20240927_090000" ;
+		dbz_3to5:valid_time = "20240927_120000" ;
+		dbz_3to5:init_time_ut = 1727427600LL ;
+		dbz_3to5:valid_time_ut = 1727438400LL ;
+		dbz_3to5:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float div_10m(ne, lat, lon) ;
+		div_10m:_FillValue = NaNf ;
+		div_10m:long_name = "10-m AGL Divergence" ;
+		div_10m:units = "s^-1" ;
+		div_10m:level = "L0" ;
+		div_10m:init_time = "20240927_090000" ;
+		div_10m:valid_time = "20240927_120000" ;
+		div_10m:init_time_ut = 1727427600LL ;
+		div_10m:valid_time_ut = 1727438400LL ;
+		div_10m:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float echo_tops(ne, lat, lon) ;
+		echo_tops:_FillValue = NaNf ;
+		echo_tops:long_name = "Height of echo tops" ;
+		echo_tops:units = "m" ;
+		echo_tops:level = "L0" ;
+		echo_tops:init_time = "20240927_090000" ;
+		echo_tops:valid_time = "20240927_120000" ;
+		echo_tops:init_time_ut = 1727427600LL ;
+		echo_tops:valid_time_ut = 1727438400LL ;
+		echo_tops:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float fed(ne, lat, lon) ;
+		fed:_FillValue = NaNf ;
+		fed:long_name = "Flash Extent Density" ;
+		fed:units = "flashes km^-2" ;
+		fed:level = "L0" ;
+		fed:init_time = "20240927_090000" ;
+		fed:valid_time = "20240927_120000" ;
+		fed:init_time_ut = 1727427600LL ;
+		fed:valid_time_ut = 1727438400LL ;
+		fed:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float ffwi(ne, lat, lon) ;
+		ffwi:_FillValue = NaNf ;
+		ffwi:long_name = "Fosberg Fire Weather Index" ;
+		ffwi:units = "unitless" ;
+		ffwi:level = "L0" ;
+		ffwi:init_time = "20240927_090000" ;
+		ffwi:valid_time = "20240927_120000" ;
+		ffwi:init_time_ut = 1727427600LL ;
+		ffwi:valid_time_ut = 1727438400LL ;
+		ffwi:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float freezing_level(ne, lat, lon) ;
+		freezing_level:_FillValue = NaNf ;
+		freezing_level:long_name = "Height of freezing level" ;
+		freezing_level:units = "m" ;
+		freezing_level:level = "L0" ;
+		freezing_level:init_time = "20240927_090000" ;
+		freezing_level:valid_time = "20240927_120000" ;
+		freezing_level:init_time_ut = 1727427600LL ;
+		freezing_level:valid_time_ut = 1727438400LL ;
+		freezing_level:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float geo_hgt_500(ne, lat, lon) ;
+		geo_hgt_500:_FillValue = NaNf ;
+		geo_hgt_500:long_name = "500-hPa Geopotential Height" ;
+		geo_hgt_500:units = "m" ;
+		geo_hgt_500:level = "P500" ;
+		geo_hgt_500:init_time = "20240927_090000" ;
+		geo_hgt_500:valid_time = "20240927_120000" ;
+		geo_hgt_500:init_time_ut = 1727427600LL ;
+		geo_hgt_500:valid_time_ut = 1727438400LL ;
+		geo_hgt_500:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float geo_hgt_700(ne, lat, lon) ;
+		geo_hgt_700:_FillValue = NaNf ;
+		geo_hgt_700:long_name = "700-hPa Geopotential Height" ;
+		geo_hgt_700:units = "m" ;
+		geo_hgt_700:level = "P700" ;
+		geo_hgt_700:init_time = "20240927_090000" ;
+		geo_hgt_700:valid_time = "20240927_120000" ;
+		geo_hgt_700:init_time_ut = 1727427600LL ;
+		geo_hgt_700:valid_time_ut = 1727438400LL ;
+		geo_hgt_700:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float geo_hgt_850(ne, lat, lon) ;
+		geo_hgt_850:_FillValue = NaNf ;
+		geo_hgt_850:long_name = "850-hPa Geopotential Height" ;
+		geo_hgt_850:units = "m" ;
+		geo_hgt_850:level = "P850" ;
+		geo_hgt_850:init_time = "20240927_090000" ;
+		geo_hgt_850:valid_time = "20240927_120000" ;
+		geo_hgt_850:init_time_ut = 1727427600LL ;
+		geo_hgt_850:valid_time_ut = 1727438400LL ;
+		geo_hgt_850:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float hail(ne, lat, lon) ;
+		hail:_FillValue = NaNf ;
+		hail:long_name = "max hail size at the surface (NSSL 2-moment)" ;
+		hail:units = "in" ;
+		hail:level = "L0" ;
+		hail:init_time = "20240927_090000" ;
+		hail:valid_time = "20240927_120000" ;
+		hail:init_time_ut = 1727427600LL ;
+		hail:valid_time_ut = 1727438400LL ;
+		hail:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float hailcast(ne, lat, lon) ;
+		hailcast:_FillValue = NaNf ;
+		hailcast:long_name = "max hail size at the surface (Hailcast)" ;
+		hailcast:units = "in" ;
+		hailcast:level = "L0" ;
+		hailcast:init_time = "20240927_090000" ;
+		hailcast:valid_time = "20240927_120000" ;
+		hailcast:init_time_ut = 1727427600LL ;
+		hailcast:valid_time_ut = 1727438400LL ;
+		hailcast:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float hgt(NY, NX) ;
+		hgt:_FillValue = NaNf ;
+		hgt:long_name = "Height" ;
+		hgt:units = "m" ;
+		hgt:level = "L0" ;
+		hgt:init_time = "20240927_090000" ;
+		hgt:valid_time = "20240927_120000" ;
+		hgt:init_time_ut = 1727427600LL ;
+		hgt:valid_time_ut = 1727438400LL ;
+		hgt:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float hgt_snd(ne, nz, ny, nx) ;
+		hgt_snd:_FillValue = NaNf ;
+		hgt_snd:long_name = "Height" ;
+		hgt_snd:units = "m" ;
+		hgt_snd:level = "L0" ;
+		hgt_snd:init_time = "20240927_090000" ;
+		hgt_snd:valid_time = "20240927_120000" ;
+		hgt_snd:init_time_ut = 1727427600LL ;
+		hgt_snd:valid_time_ut = 1727438400LL ;
+		hgt_snd:QuantizeGranularBitRoundNumberOfSignificantDigits = 3 ;
+	float iwp(ne, lat, lon) ;
+		iwp:_FillValue = NaNf ;
+		iwp:long_name = "Cloud ice water path" ;
+		iwp:units = "unitless" ;
+		iwp:level = "L0" ;
+		iwp:init_time = "20240927_090000" ;
+		iwp:valid_time = "20240927_120000" ;
+		iwp:init_time_ut = 1727427600LL ;
+		iwp:valid_time_ut = 1727438400LL ;
+		iwp:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float lcl_ml(ne, lat, lon) ;
+		lcl_ml:_FillValue = NaNf ;
+		lcl_ml:long_name = "100-hPa mixed layer lifted condensation level height" ;
+		lcl_ml:units = "m" ;
+		lcl_ml:level = "L100" ;
+		lcl_ml:init_time = "20240927_090000" ;
+		lcl_ml:valid_time = "20240927_120000" ;
+		lcl_ml:init_time_ut = 1727427600LL ;
+		lcl_ml:valid_time_ut = 1727438400LL ;
+		lcl_ml:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float lcl_mu(ne, lat, lon) ;
+		lcl_mu:_FillValue = NaNf ;
+		lcl_mu:long_name = "Most unstable lifted condensation level height" ;
+		lcl_mu:units = "m" ;
+		lcl_mu:level = "L0" ;
+		lcl_mu:init_time = "20240927_090000" ;
+		lcl_mu:valid_time = "20240927_120000" ;
+		lcl_mu:init_time_ut = 1727427600LL ;
+		lcl_mu:valid_time_ut = 1727438400LL ;
+		lcl_mu:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float lcl_sfc(ne, lat, lon) ;
+		lcl_sfc:_FillValue = NaNf ;
+		lcl_sfc:long_name = "Surface-based lifted condensation level height" ;
+		lcl_sfc:units = "m" ;
+		lcl_sfc:level = "L0" ;
+		lcl_sfc:init_time = "20240927_090000" ;
+		lcl_sfc:valid_time = "20240927_120000" ;
+		lcl_sfc:init_time_ut = 1727427600LL ;
+		lcl_sfc:valid_time_ut = 1727438400LL ;
+		lcl_sfc:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float lfc_ml(ne, lat, lon) ;
+		lfc_ml:_FillValue = NaNf ;
+		lfc_ml:long_name = "100-hPa mixed layer level of free convection" ;
+		lfc_ml:units = "m" ;
+		lfc_ml:level = "L100" ;
+		lfc_ml:init_time = "20240927_090000" ;
+		lfc_ml:valid_time = "20240927_120000" ;
+		lfc_ml:init_time_ut = 1727427600LL ;
+		lfc_ml:valid_time_ut = 1727438400LL ;
+		lfc_ml:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float lfc_mu(ne, lat, lon) ;
+		lfc_mu:_FillValue = NaNf ;
+		lfc_mu:long_name = "Most unstable level of free convection" ;
+		lfc_mu:units = "m" ;
+		lfc_mu:level = "L0" ;
+		lfc_mu:init_time = "20240927_090000" ;
+		lfc_mu:valid_time = "20240927_120000" ;
+		lfc_mu:init_time_ut = 1727427600LL ;
+		lfc_mu:valid_time_ut = 1727438400LL ;
+		lfc_mu:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float lfc_sfc(ne, lat, lon) ;
+		lfc_sfc:_FillValue = NaNf ;
+		lfc_sfc:long_name = "Surface-based level of free convection" ;
+		lfc_sfc:units = "m" ;
+		lfc_sfc:level = "L0" ;
+		lfc_sfc:init_time = "20240927_090000" ;
+		lfc_sfc:valid_time = "20240927_120000" ;
+		lfc_sfc:init_time_ut = 1727427600LL ;
+		lfc_sfc:valid_time_ut = 1727438400LL ;
+		lfc_sfc:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float low_level_lapse_rate(ne, lat, lon) ;
+		low_level_lapse_rate:_FillValue = NaNf ;
+		low_level_lapse_rate:long_name = "0-3 Km Lapse Rate" ;
+		low_level_lapse_rate:units = "degrees C / km" ;
+		low_level_lapse_rate:level = "Z3000" ;
+		low_level_lapse_rate:init_time = "20240927_090000" ;
+		low_level_lapse_rate:valid_time = "20240927_120000" ;
+		low_level_lapse_rate:init_time_ut = 1727427600LL ;
+		low_level_lapse_rate:valid_time_ut = 1727438400LL ;
+		low_level_lapse_rate:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float lwp(ne, lat, lon) ;
+		lwp:_FillValue = NaNf ;
+		lwp:long_name = "Cloud liquid water path" ;
+		lwp:units = "unitless" ;
+		lwp:level = "L0" ;
+		lwp:init_time = "20240927_090000" ;
+		lwp:valid_time = "20240927_120000" ;
+		lwp:init_time_ut = 1727427600LL ;
+		lwp:valid_time_ut = 1727438400LL ;
+		lwp:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float mid_level_lapse_rate(ne, lat, lon) ;
+		mid_level_lapse_rate:_FillValue = NaNf ;
+		mid_level_lapse_rate:long_name = "500-700 hPa Lapse Rate" ;
+		mid_level_lapse_rate:units = "degrees C / km" ;
+		mid_level_lapse_rate:level = "P500" ;
+		mid_level_lapse_rate:init_time = "20240927_090000" ;
+		mid_level_lapse_rate:valid_time = "20240927_120000" ;
+		mid_level_lapse_rate:init_time_ut = 1727427600LL ;
+		mid_level_lapse_rate:valid_time_ut = 1727438400LL ;
+		mid_level_lapse_rate:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float mslp(ne, lat, lon) ;
+		mslp:_FillValue = NaNf ;
+		mslp:long_name = "Mean Sea-Level Pressure" ;
+		mslp:units = "hPa" ;
+		mslp:level = "L0" ;
+		mslp:init_time = "20240927_090000" ;
+		mslp:valid_time = "20240927_120000" ;
+		mslp:init_time_ut = 1727427600LL ;
+		mslp:valid_time_ut = 1727438400LL ;
+		mslp:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float okubo_weiss(ne, lat, lon) ;
+		okubo_weiss:_FillValue = NaNf ;
+		okubo_weiss:long_name = "Okubo-Weiss Parameter" ;
+		okubo_weiss:units = "unitless" ;
+		okubo_weiss:level = "L0" ;
+		okubo_weiss:init_time = "20240927_090000" ;
+		okubo_weiss:valid_time = "20240927_120000" ;
+		okubo_weiss:init_time_ut = 1727427600LL ;
+		okubo_weiss:valid_time_ut = 1727438400LL ;
+		okubo_weiss:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float omega(ne, lat, lon) ;
+		omega:_FillValue = NaNf ;
+		omega:long_name = "700-hPa omega (vertical velocity)" ;
+		omega:units = "Pa/s" ;
+		omega:level = "P700" ;
+		omega:init_time = "20240927_090000" ;
+		omega:valid_time = "20240927_120000" ;
+		omega:init_time_ut = 1727427600LL ;
+		omega:valid_time_ut = 1727438400LL ;
+		omega:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float omega_snd(ne, nz, ny, nx) ;
+		omega_snd:_FillValue = NaNf ;
+		omega_snd:long_name = "700-hPa omega (vertical velocity)" ;
+		omega_snd:units = "Pa/s" ;
+		omega_snd:level = "P700" ;
+		omega_snd:init_time = "20240927_090000" ;
+		omega_snd:valid_time = "20240927_120000" ;
+		omega_snd:init_time_ut = 1727427600LL ;
+		omega_snd:valid_time_ut = 1727438400LL ;
+		omega_snd:QuantizeGranularBitRoundNumberOfSignificantDigits = 3 ;
+	float pbl_mfc(ne, lat, lon) ;
+		pbl_mfc:_FillValue = NaNf ;
+		pbl_mfc:long_name = "Boundary-layer moisture convergence" ;
+		pbl_mfc:units = "g Kg^-1 s^-1" ;
+		pbl_mfc:level = "L0" ;
+		pbl_mfc:init_time = "20240927_090000" ;
+		pbl_mfc:valid_time = "20240927_120000" ;
+		pbl_mfc:init_time_ut = 1727427600LL ;
+		pbl_mfc:valid_time_ut = 1727438400LL ;
+		pbl_mfc:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float pressure_snd(ne, nz, ny, nx) ;
+		pressure_snd:_FillValue = NaNf ;
+		pressure_snd:long_name = "Pressure" ;
+		pressure_snd:units = "hPa" ;
+		pressure_snd:level = "L0" ;
+		pressure_snd:init_time = "20240927_090000" ;
+		pressure_snd:valid_time = "20240927_120000" ;
+		pressure_snd:init_time_ut = 1727427600LL ;
+		pressure_snd:valid_time_ut = 1727438400LL ;
+		pressure_snd:QuantizeGranularBitRoundNumberOfSignificantDigits = 3 ;
+	float psfc(ne, lat, lon) ;
+		psfc:_FillValue = NaNf ;
+		psfc:long_name = "Surface Pressure" ;
+		psfc:units = "hPa" ;
+		psfc:level = "L0" ;
+		psfc:init_time = "20240927_090000" ;
+		psfc:valid_time = "20240927_120000" ;
+		psfc:init_time_ut = 1727427600LL ;
+		psfc:valid_time_ut = 1727438400LL ;
+		psfc:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float pw(ne, lat, lon) ;
+		pw:_FillValue = NaNf ;
+		pw:long_name = "Precipitable Water" ;
+		pw:units = "in" ;
+		pw:level = "L0" ;
+		pw:init_time = "20240927_090000" ;
+		pw:valid_time = "20240927_120000" ;
+		pw:init_time_ut = 1727427600LL ;
+		pw:valid_time_ut = 1727438400LL ;
+		pw:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float qv_2(ne, lat, lon) ;
+		qv_2:_FillValue = NaNf ;
+		qv_2:long_name = "2-m AGL water vapor mixing ratio" ;
+		qv_2:units = "Kg/Kg (unitless)" ;
+		qv_2:level = "Z2" ;
+		qv_2:init_time = "20240927_090000" ;
+		qv_2:valid_time = "20240927_120000" ;
+		qv_2:init_time_ut = 1727427600LL ;
+		qv_2:valid_time_ut = 1727438400LL ;
+		qv_2:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float rain(ne, lat, lon) ;
+		rain:_FillValue = NaNf ;
+		rain:long_name = "5-min accumulated rainfall" ;
+		rain:units = "in." ;
+		rain:level = "A0" ;
+		rain:init_time = "20240927_090000" ;
+		rain:valid_time = "20240927_120000" ;
+		rain:init_time_ut = 1727427600LL ;
+		rain:valid_time_ut = 1727438400LL ;
+		rain:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float rfti(ne, lat, lon) ;
+		rfti:_FillValue = NaNf ;
+		rfti:long_name = "Red Flag Threat Index" ;
+		rfti:units = "unitless" ;
+		rfti:level = "L0" ;
+		rfti:init_time = "20240927_090000" ;
+		rfti:valid_time = "20240927_120000" ;
+		rfti:init_time_ut = 1727427600LL ;
+		rfti:valid_time_ut = 1727438400LL ;
+		rfti:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float rh_avg(ne, lat, lon) ;
+		rh_avg:_FillValue = NaNf ;
+		rh_avg:long_name = "Layer-Averaged Relative Humidity" ;
+		rh_avg:units = "unitless" ;
+		rh_avg:level = "L0" ;
+		rh_avg:init_time = "20240927_090000" ;
+		rh_avg:valid_time = "20240927_120000" ;
+		rh_avg:init_time_ut = 1727427600LL ;
+		rh_avg:valid_time_ut = 1727438400LL ;
+		rh_avg:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float rh_ll(ne, lat, lon) ;
+		rh_ll:_FillValue = NaNf ;
+		rh_ll:long_name = "Relative Humidity at lowest model level" ;
+		rh_ll:units = "unitless" ;
+		rh_ll:level = "L0" ;
+		rh_ll:init_time = "20240927_090000" ;
+		rh_ll:valid_time = "20240927_120000" ;
+		rh_ll:init_time_ut = 1727427600LL ;
+		rh_ll:valid_time_ut = 1727438400LL ;
+		rh_ll:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float scp(ne, lat, lon) ;
+		scp:_FillValue = NaNf ;
+		scp:long_name = "Supercell Composite" ;
+		scp:units = "unitless" ;
+		scp:level = "L0" ;
+		scp:init_time = "20240927_090000" ;
+		scp:valid_time = "20240927_120000" ;
+		scp:init_time_ut = 1727427600LL ;
+		scp:valid_time_ut = 1727438400LL ;
+		scp:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float shear_u_0to1(ne, lat, lon) ;
+		shear_u_0to1:_FillValue = NaNf ;
+		shear_u_0to1:long_name = "U-component of 0-1 km vertical wind shear" ;
+		shear_u_0to1:units = "kts" ;
+		shear_u_0to1:level = "Z1000" ;
+		shear_u_0to1:init_time = "20240927_090000" ;
+		shear_u_0to1:valid_time = "20240927_120000" ;
+		shear_u_0to1:init_time_ut = 1727427600LL ;
+		shear_u_0to1:valid_time_ut = 1727438400LL ;
+		shear_u_0to1:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float shear_u_0to3(ne, lat, lon) ;
+		shear_u_0to3:_FillValue = NaNf ;
+		shear_u_0to3:long_name = "U-component of 0-3 km vertical wind shear" ;
+		shear_u_0to3:units = "kts" ;
+		shear_u_0to3:level = "Z3000" ;
+		shear_u_0to3:init_time = "20240927_090000" ;
+		shear_u_0to3:valid_time = "20240927_120000" ;
+		shear_u_0to3:init_time_ut = 1727427600LL ;
+		shear_u_0to3:valid_time_ut = 1727438400LL ;
+		shear_u_0to3:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float shear_u_0to6(ne, lat, lon) ;
+		shear_u_0to6:_FillValue = NaNf ;
+		shear_u_0to6:long_name = "U-component of 0-6 km vertical wind shear" ;
+		shear_u_0to6:units = "kts" ;
+		shear_u_0to6:level = "Z6000" ;
+		shear_u_0to6:init_time = "20240927_090000" ;
+		shear_u_0to6:valid_time = "20240927_120000" ;
+		shear_u_0to6:init_time_ut = 1727427600LL ;
+		shear_u_0to6:valid_time_ut = 1727438400LL ;
+		shear_u_0to6:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float shear_u_3to6(ne, lat, lon) ;
+		shear_u_3to6:_FillValue = NaNf ;
+		shear_u_3to6:long_name = "U-component of 3-6 km vertical wind shear" ;
+		shear_u_3to6:units = "kts" ;
+		shear_u_3to6:level = "Z6000" ;
+		shear_u_3to6:init_time = "20240927_090000" ;
+		shear_u_3to6:valid_time = "20240927_120000" ;
+		shear_u_3to6:init_time_ut = 1727427600LL ;
+		shear_u_3to6:valid_time_ut = 1727438400LL ;
+		shear_u_3to6:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float shear_v_0to1(ne, lat, lon) ;
+		shear_v_0to1:_FillValue = NaNf ;
+		shear_v_0to1:long_name = "V-component of 0-1 km vertical wind shear" ;
+		shear_v_0to1:units = "kts" ;
+		shear_v_0to1:level = "Z1000" ;
+		shear_v_0to1:init_time = "20240927_090000" ;
+		shear_v_0to1:valid_time = "20240927_120000" ;
+		shear_v_0to1:init_time_ut = 1727427600LL ;
+		shear_v_0to1:valid_time_ut = 1727438400LL ;
+		shear_v_0to1:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float shear_v_0to3(ne, lat, lon) ;
+		shear_v_0to3:_FillValue = NaNf ;
+		shear_v_0to3:long_name = "V-component of 0-3 km vertical wind shear" ;
+		shear_v_0to3:units = "kts" ;
+		shear_v_0to3:level = "Z3000" ;
+		shear_v_0to3:init_time = "20240927_090000" ;
+		shear_v_0to3:valid_time = "20240927_120000" ;
+		shear_v_0to3:init_time_ut = 1727427600LL ;
+		shear_v_0to3:valid_time_ut = 1727438400LL ;
+		shear_v_0to3:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float shear_v_0to6(ne, lat, lon) ;
+		shear_v_0to6:_FillValue = NaNf ;
+		shear_v_0to6:long_name = "V-component of 0-6 km vertical wind shear" ;
+		shear_v_0to6:units = "kts" ;
+		shear_v_0to6:level = "Z6000" ;
+		shear_v_0to6:init_time = "20240927_090000" ;
+		shear_v_0to6:valid_time = "20240927_120000" ;
+		shear_v_0to6:init_time_ut = 1727427600LL ;
+		shear_v_0to6:valid_time_ut = 1727438400LL ;
+		shear_v_0to6:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float shear_v_3to6(ne, lat, lon) ;
+		shear_v_3to6:_FillValue = NaNf ;
+		shear_v_3to6:long_name = "V-component of 3-6 km vertical wind shear" ;
+		shear_v_3to6:units = "kts" ;
+		shear_v_3to6:level = "Z6000" ;
+		shear_v_3to6:init_time = "20240927_090000" ;
+		shear_v_3to6:valid_time = "20240927_120000" ;
+		shear_v_3to6:init_time_ut = 1727427600LL ;
+		shear_v_3to6:valid_time_ut = 1727438400LL ;
+		shear_v_3to6:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float srh_0to1(ne, lat, lon) ;
+		srh_0to1:_FillValue = NaNf ;
+		srh_0to1:long_name = "0-1 km storm relative helicity" ;
+		srh_0to1:units = "m^2/s^2" ;
+		srh_0to1:level = "Z1000" ;
+		srh_0to1:init_time = "20240927_090000" ;
+		srh_0to1:valid_time = "20240927_120000" ;
+		srh_0to1:init_time_ut = 1727427600LL ;
+		srh_0to1:valid_time_ut = 1727438400LL ;
+		srh_0to1:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float srh_0to3(ne, lat, lon) ;
+		srh_0to3:_FillValue = NaNf ;
+		srh_0to3:long_name = "0-3 km storm relative helicity" ;
+		srh_0to3:units = "m^2/s^2" ;
+		srh_0to3:level = "Z3000" ;
+		srh_0to3:init_time = "20240927_090000" ;
+		srh_0to3:valid_time = "20240927_120000" ;
+		srh_0to3:init_time_ut = 1727427600LL ;
+		srh_0to3:valid_time_ut = 1727438400LL ;
+		srh_0to3:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float srh_0to500(ne, lat, lon) ;
+		srh_0to500:_FillValue = NaNf ;
+		srh_0to500:long_name = "0-500 m storm relative helicity" ;
+		srh_0to500:units = "m^2/s^2" ;
+		srh_0to500:level = "Z500" ;
+		srh_0to500:init_time = "20240927_090000" ;
+		srh_0to500:valid_time = "20240927_120000" ;
+		srh_0to500:init_time_ut = 1727427600LL ;
+		srh_0to500:valid_time_ut = 1727438400LL ;
+		srh_0to500:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float stp(ne, lat, lon) ;
+		stp:_FillValue = NaNf ;
+		stp:long_name = "100-hPa mixed layer Significant Tornado Parameter" ;
+		stp:units = "unitless" ;
+		stp:level = "L100" ;
+		stp:init_time = "20240927_090000" ;
+		stp:valid_time = "20240927_120000" ;
+		stp:init_time_ut = 1727427600LL ;
+		stp:valid_time_ut = 1727438400LL ;
+		stp:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float stp_srh0to500(ne, lat, lon) ;
+		stp_srh0to500:_FillValue = NaNf ;
+		stp_srh0to500:long_name = "100-hPa mixed layer significant tornado parameter w/0-500 m SRH" ;
+		stp_srh0to500:units = "unitless" ;
+		stp_srh0to500:level = "L100" ;
+		stp_srh0to500:init_time = "20240927_090000" ;
+		stp_srh0to500:valid_time = "20240927_120000" ;
+		stp_srh0to500:init_time_ut = 1727427600LL ;
+		stp_srh0to500:valid_time_ut = 1727438400LL ;
+		stp_srh0to500:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float sw_down(ne, lat, lon) ;
+		sw_down:_FillValue = NaNf ;
+		sw_down:long_name = "Downward flux of shortwave radiation at the ground" ;
+		sw_down:units = "W/m^2" ;
+		sw_down:level = "L0" ;
+		sw_down:init_time = "20240927_090000" ;
+		sw_down:valid_time = "20240927_120000" ;
+		sw_down:init_time_ut = 1727427600LL ;
+		sw_down:valid_time_ut = 1727438400LL ;
+		sw_down:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float t_2(ne, lat, lon) ;
+		t_2:_FillValue = NaNf ;
+		t_2:long_name = "2-m AGL Temperature" ;
+		t_2:units = "deg F" ;
+		t_2:level = "T2" ;
+		t_2:init_time = "20240927_090000" ;
+		t_2:valid_time = "20240927_120000" ;
+		t_2:init_time_ut = 1727427600LL ;
+		t_2:valid_time_ut = 1727438400LL ;
+		t_2:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float td_2(ne, lat, lon) ;
+		td_2:_FillValue = NaNf ;
+		td_2:long_name = "2-m AGL dewpoint temperature" ;
+		td_2:units = "deg F" ;
+		td_2:level = "T2" ;
+		td_2:init_time = "20240927_090000" ;
+		td_2:valid_time = "20240927_120000" ;
+		td_2:init_time_ut = 1727427600LL ;
+		td_2:valid_time_ut = 1727438400LL ;
+		td_2:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float td_500(ne, lat, lon) ;
+		td_500:_FillValue = NaNf ;
+		td_500:long_name = "850-hPa dewpoint temperature" ;
+		td_500:units = "deg C" ;
+		td_500:level = "T850" ;
+		td_500:init_time = "20240927_090000" ;
+		td_500:valid_time = "20240927_120000" ;
+		td_500:init_time_ut = 1727427600LL ;
+		td_500:valid_time_ut = 1727438400LL ;
+		td_500:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float td_700(ne, lat, lon) ;
+		td_700:_FillValue = NaNf ;
+		td_700:long_name = "850-hPa dewpoint temperature" ;
+		td_700:units = "deg C" ;
+		td_700:level = "T850" ;
+		td_700:init_time = "20240927_090000" ;
+		td_700:valid_time = "20240927_120000" ;
+		td_700:init_time_ut = 1727427600LL ;
+		td_700:valid_time_ut = 1727438400LL ;
+		td_700:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float td_850(ne, lat, lon) ;
+		td_850:_FillValue = NaNf ;
+		td_850:long_name = "850-hPa dewpoint temperature" ;
+		td_850:units = "deg C" ;
+		td_850:level = "T850" ;
+		td_850:init_time = "20240927_090000" ;
+		td_850:valid_time = "20240927_120000" ;
+		td_850:init_time_ut = 1727427600LL ;
+		td_850:valid_time_ut = 1727438400LL ;
+		td_850:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float temperature_500(ne, lat, lon) ;
+		temperature_500:_FillValue = NaNf ;
+		temperature_500:long_name = "500-hPa temperature" ;
+		temperature_500:units = "deg C" ;
+		temperature_500:level = "T500" ;
+		temperature_500:init_time = "20240927_090000" ;
+		temperature_500:valid_time = "20240927_120000" ;
+		temperature_500:init_time_ut = 1727427600LL ;
+		temperature_500:valid_time_ut = 1727438400LL ;
+		temperature_500:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float temperature_700(ne, lat, lon) ;
+		temperature_700:_FillValue = NaNf ;
+		temperature_700:long_name = "700-hPa temperature" ;
+		temperature_700:units = "deg C" ;
+		temperature_700:level = "T700" ;
+		temperature_700:init_time = "20240927_090000" ;
+		temperature_700:valid_time = "20240927_120000" ;
+		temperature_700:init_time_ut = 1727427600LL ;
+		temperature_700:valid_time_ut = 1727438400LL ;
+		temperature_700:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float temperature_850(ne, lat, lon) ;
+		temperature_850:_FillValue = NaNf ;
+		temperature_850:long_name = "850-hPa temperature" ;
+		temperature_850:units = "deg C" ;
+		temperature_850:level = "T850" ;
+		temperature_850:init_time = "20240927_090000" ;
+		temperature_850:valid_time = "20240927_120000" ;
+		temperature_850:init_time_ut = 1727427600LL ;
+		temperature_850:valid_time_ut = 1727438400LL ;
+		temperature_850:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float temperature_snd(ne, nz, ny, nx) ;
+		temperature_snd:_FillValue = NaNf ;
+		temperature_snd:long_name = "Temperature" ;
+		temperature_snd:units = "C" ;
+		temperature_snd:level = "L0" ;
+		temperature_snd:init_time = "20240927_090000" ;
+		temperature_snd:valid_time = "20240927_120000" ;
+		temperature_snd:init_time_ut = 1727427600LL ;
+		temperature_snd:valid_time_ut = 1727438400LL ;
+		temperature_snd:QuantizeGranularBitRoundNumberOfSignificantDigits = 3 ;
+	float theta_e(ne, lat, lon) ;
+		theta_e:_FillValue = NaNf ;
+		theta_e:long_name = "100-hPa mixed layer equivalent potential temperature" ;
+		theta_e:units = "K" ;
+		theta_e:level = "P900" ;
+		theta_e:init_time = "20240927_090000" ;
+		theta_e:valid_time = "20240927_120000" ;
+		theta_e:init_time_ut = 1727427600LL ;
+		theta_e:valid_time_ut = 1727438400LL ;
+		theta_e:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float u_10(ne, lat, lon) ;
+		u_10:_FillValue = NaNf ;
+		u_10:long_name = "U-component of 10-m AGL wind" ;
+		u_10:units = "kts" ;
+		u_10:level = "Z10" ;
+		u_10:init_time = "20240927_090000" ;
+		u_10:valid_time = "20240927_120000" ;
+		u_10:init_time_ut = 1727427600LL ;
+		u_10:valid_time_ut = 1727438400LL ;
+		u_10:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float u_850_300p(ne, lat, lon) ;
+		u_850_300p:_FillValue = NaNf ;
+		u_850_300p:long_name = "U-component of 850-300 hPa wind" ;
+		u_850_300p:units = "kts" ;
+		u_850_300p:level = "P300" ;
+		u_850_300p:init_time = "20240927_090000" ;
+		u_850_300p:valid_time = "20240927_120000" ;
+		u_850_300p:init_time_ut = 1727427600LL ;
+		u_850_300p:valid_time_ut = 1727438400LL ;
+		u_850_300p:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float uh_0to2(ne, lat, lon) ;
+		uh_0to2:_FillValue = NaNf ;
+		uh_0to2:long_name = "Max 0-2 km Updraft Helicity" ;
+		uh_0to2:units = "m^2 s^-2" ;
+		uh_0to2:level = "Z2000" ;
+		uh_0to2:init_time = "20240927_090000" ;
+		uh_0to2:valid_time = "20240927_120000" ;
+		uh_0to2:init_time_ut = 1727427600LL ;
+		uh_0to2:valid_time_ut = 1727438400LL ;
+		uh_0to2:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float uh_0to2_instant(ne, lat, lon) ;
+		uh_0to2_instant:_FillValue = NaNf ;
+		uh_0to2_instant:long_name = "5-min 0-2 km Updraft Helicity" ;
+		uh_0to2_instant:units = "m^2 s^-2" ;
+		uh_0to2_instant:level = "Z2000" ;
+		uh_0to2_instant:init_time = "20240927_090000" ;
+		uh_0to2_instant:valid_time = "20240927_120000" ;
+		uh_0to2_instant:init_time_ut = 1727427600LL ;
+		uh_0to2_instant:valid_time_ut = 1727438400LL ;
+		uh_0to2_instant:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float uh_0to2_min(ne, lat, lon) ;
+		uh_0to2_min:_FillValue = NaNf ;
+		uh_0to2_min:long_name = "Min 0-2 km Updraft Helicity" ;
+		uh_0to2_min:units = "m^2 s^-2" ;
+		uh_0to2_min:level = "Z2000" ;
+		uh_0to2_min:init_time = "20240927_090000" ;
+		uh_0to2_min:valid_time = "20240927_120000" ;
+		uh_0to2_min:init_time_ut = 1727427600LL ;
+		uh_0to2_min:valid_time_ut = 1727438400LL ;
+		uh_0to2_min:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float uh_2to5(ne, lat, lon) ;
+		uh_2to5:_FillValue = NaNf ;
+		uh_2to5:long_name = "Max 2-5 km Updraft Helicity" ;
+		uh_2to5:units = "m^2 s^-2" ;
+		uh_2to5:level = "Z5000" ;
+		uh_2to5:init_time = "20240927_090000" ;
+		uh_2to5:valid_time = "20240927_120000" ;
+		uh_2to5:init_time_ut = 1727427600LL ;
+		uh_2to5:valid_time_ut = 1727438400LL ;
+		uh_2to5:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float uh_2to5_instant(ne, lat, lon) ;
+		uh_2to5_instant:_FillValue = NaNf ;
+		uh_2to5_instant:long_name = "5-min 2-5 km Updraft Helicity" ;
+		uh_2to5_instant:units = "m^2 s^-2" ;
+		uh_2to5_instant:level = "Z5000" ;
+		uh_2to5_instant:init_time = "20240927_090000" ;
+		uh_2to5_instant:valid_time = "20240927_120000" ;
+		uh_2to5_instant:init_time_ut = 1727427600LL ;
+		uh_2to5_instant:valid_time_ut = 1727438400LL ;
+		uh_2to5_instant:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float uh_2to5_min(ne, lat, lon) ;
+		uh_2to5_min:_FillValue = NaNf ;
+		uh_2to5_min:long_name = "Min 2-5 km Updraft Helicity" ;
+		uh_2to5_min:units = "m^2 s^-2" ;
+		uh_2to5_min:level = "Z5000" ;
+		uh_2to5_min:init_time = "20240927_090000" ;
+		uh_2to5_min:valid_time = "20240927_120000" ;
+		uh_2to5_min:init_time_ut = 1727427600LL ;
+		uh_2to5_min:valid_time_ut = 1727438400LL ;
+		uh_2to5_min:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float v_10(ne, lat, lon) ;
+		v_10:_FillValue = NaNf ;
+		v_10:long_name = "V-component of 10-m AGL wind" ;
+		v_10:units = "kts" ;
+		v_10:level = "Z10" ;
+		v_10:init_time = "20240927_090000" ;
+		v_10:valid_time = "20240927_120000" ;
+		v_10:init_time_ut = 1727427600LL ;
+		v_10:valid_time_ut = 1727438400LL ;
+		v_10:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float v_850_300p(ne, lat, lon) ;
+		v_850_300p:_FillValue = NaNf ;
+		v_850_300p:long_name = "V-component of 850-300 hPa wind" ;
+		v_850_300p:units = "kts" ;
+		v_850_300p:level = "P300" ;
+		v_850_300p:init_time = "20240927_090000" ;
+		v_850_300p:valid_time = "20240927_120000" ;
+		v_850_300p:init_time_ut = 1727427600LL ;
+		v_850_300p:valid_time_ut = 1727438400LL ;
+		v_850_300p:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float w_1km(ne, lat, lon) ;
+		w_1km:_FillValue = NaNf ;
+		w_1km:long_name = "Low-level Updraft" ;
+		w_1km:units = "m/s" ;
+		w_1km:level = "L0" ;
+		w_1km:init_time = "20240927_090000" ;
+		w_1km:valid_time = "20240927_120000" ;
+		w_1km:init_time_ut = 1727427600LL ;
+		w_1km:valid_time_ut = 1727438400LL ;
+		w_1km:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float w_down(ne, lat, lon) ;
+		w_down:_FillValue = NaNf ;
+		w_down:long_name = "Column-minimum vertical velocity" ;
+		w_down:units = "m/s" ;
+		w_down:level = "L0" ;
+		w_down:init_time = "20240927_090000" ;
+		w_down:valid_time = "20240927_120000" ;
+		w_down:init_time_ut = 1727427600LL ;
+		w_down:valid_time_ut = 1727438400LL ;
+		w_down:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float w_up(ne, lat, lon) ;
+		w_up:_FillValue = NaNf ;
+		w_up:long_name = "Column-max Updraft" ;
+		w_up:units = "m s^-1" ;
+		w_up:level = "L0" ;
+		w_up:init_time = "20240927_090000" ;
+		w_up:valid_time = "20240927_120000" ;
+		w_up:init_time_ut = 1727427600LL ;
+		w_up:valid_time_ut = 1727438400LL ;
+		w_up:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float ws_80(ne, lat, lon) ;
+		ws_80:_FillValue = NaNf ;
+		ws_80:long_name = "80-m wind speed" ;
+		ws_80:units = "kts" ;
+		ws_80:level = "Z80" ;
+		ws_80:init_time = "20240927_090000" ;
+		ws_80:valid_time = "20240927_120000" ;
+		ws_80:init_time_ut = 1727427600LL ;
+		ws_80:valid_time_ut = 1727438400LL ;
+		ws_80:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float wz_0to2(ne, lat, lon) ;
+		wz_0to2:_FillValue = NaNf ;
+		wz_0to2:long_name = "Max Average 0-2 km Vertical Vorticity" ;
+		wz_0to2:units = "s^-1" ;
+		wz_0to2:level = "Z2000" ;
+		wz_0to2:init_time = "20240927_090000" ;
+		wz_0to2:valid_time = "20240927_120000" ;
+		wz_0to2:init_time_ut = 1727427600LL ;
+		wz_0to2:valid_time_ut = 1727438400LL ;
+		wz_0to2:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float wz_0to2_instant(ne, lat, lon) ;
+		wz_0to2_instant:_FillValue = NaNf ;
+		wz_0to2_instant:long_name = "5-min Average 0-2 km Vertical Vorticity" ;
+		wz_0to2_instant:units = "s^-1" ;
+		wz_0to2_instant:level = "Z2000" ;
+		wz_0to2_instant:init_time = "20240927_090000" ;
+		wz_0to2_instant:valid_time = "20240927_120000" ;
+		wz_0to2_instant:init_time_ut = 1727427600LL ;
+		wz_0to2_instant:valid_time_ut = 1727438400LL ;
+		wz_0to2_instant:QuantizeGranularBitRoundNumberOfSignificantDigits = 4 ;
+	float xlat(NY, NX) ;
+		xlat:_FillValue = NaNf ;
+		xlat:long_name = "latitude" ;
+		xlat:units = "degrees_north" ;
+		xlat:level = "L0" ;
+		xlat:init_time = "20240927_090000" ;
+		xlat:valid_time = "20240927_120000" ;
+		xlat:init_time_ut = 1727427600LL ;
+		xlat:valid_time_ut = 1727438400LL ;
+		xlat:standard_name = "latitude" ;
+		xlat:QuantizeGranularBitRoundNumberOfSignificantDigits = 5 ;
+	float xlat_snd(ny, nx) ;
+		xlat_snd:_FillValue = NaNf ;
+		xlat_snd:long_name = "latitude" ;
+		xlat_snd:units = "degrees_north" ;
+		xlat_snd:level = "L0" ;
+		xlat_snd:init_time = "20240927_090000" ;
+		xlat_snd:valid_time = "20240927_120000" ;
+		xlat_snd:init_time_ut = 1727427600LL ;
+		xlat_snd:valid_time_ut = 1727438400LL ;
+		xlat_snd:QuantizeGranularBitRoundNumberOfSignificantDigits = 5 ;
+	float xlon(NY, NX) ;
+		xlon:_FillValue = NaNf ;
+		xlon:long_name = "longitude" ;
+		xlon:units = "degrees_west" ;
+		xlon:level = "L0" ;
+		xlon:init_time = "20240927_090000" ;
+		xlon:valid_time = "20240927_120000" ;
+		xlon:init_time_ut = 1727427600LL ;
+		xlon:valid_time_ut = 1727438400LL ;
+		xlon:standard_name = "longitude" ;
+		xlon:QuantizeGranularBitRoundNumberOfSignificantDigits = 5 ;
+	float xlon_snd(ny, nx) ;
+		xlon_snd:_FillValue = NaNf ;
+		xlon_snd:long_name = "longitude" ;
+		xlon_snd:units = "degrees_west" ;
+		xlon_snd:level = "L0" ;
+		xlon_snd:init_time = "20240927_090000" ;
+		xlon_snd:valid_time = "20240927_120000" ;
+		xlon_snd:init_time_ut = 1727427600LL ;
+		xlon_snd:valid_time_ut = 1727438400LL ;
+		xlon_snd:QuantizeGranularBitRoundNumberOfSignificantDigits = 5 ;
+	float z_agl_snd(ne, nz, ny, nx) ;
+		z_agl_snd:_FillValue = NaNf ;
+		z_agl_snd:long_name = "Height above ground level" ;
+		z_agl_snd:units = "m" ;
+		z_agl_snd:level = "L0" ;
+		z_agl_snd:init_time = "20240927_090000" ;
+		z_agl_snd:valid_time = "20240927_120000" ;
+		z_agl_snd:init_time_ut = 1727427600LL ;
+		z_agl_snd:valid_time_ut = 1727438400LL ;
+		z_agl_snd:QuantizeGranularBitRoundNumberOfSignificantDigits = 3 ;
+	float ML__hail_size__full(NY, NX) ;
+		ML__hail_size__full:_FillValue = NaNf ;
+	float ML__hail_size__trimmed(NY, NX) ;
+		ML__hail_size__trimmed:_FillValue = NaNf ;
+	int trimmed_tracks(NY, NX) ;
+	float ML__all_severe__full(NY, NX) ;
+		ML__all_severe__full:_FillValue = NaNf ;
+	float ML__all_severe__trimmed(NY, NX) ;
+		ML__all_severe__trimmed:_FillValue = NaNf ;
+	float ML__hail__full(NY, NX) ;
+		ML__hail__full:_FillValue = NaNf ;
+	float ML__hail__trimmed(NY, NX) ;
+		ML__hail__trimmed:_FillValue = NaNf ;
+	float ML__wind__full(NY, NX) ;
+		ML__wind__full:_FillValue = NaNf ;
+	float ML__wind__trimmed(NY, NX) ;
+		ML__wind__trimmed:_FillValue = NaNf ;
+	float ML__all_sig_severe__full(NY, NX) ;
+		ML__all_sig_severe__full:_FillValue = NaNf ;
+	float ML__all_sig_severe__trimmed(NY, NX) ;
+		ML__all_sig_severe__trimmed:_FillValue = NaNf ;
+	float ML__tornado__full(NY, NX) ;
+		ML__tornado__full:_FillValue = NaNf ;
+	float ML__tornado__trimmed(NY, NX) ;
+		ML__tornado__trimmed:_FillValue = NaNf ;
+	int ensemble_tracks(NY, NX) ;
+
+// global attributes:
+		:TITLE = " OUTPUT FROM WRF V3.9pre#2 MODEL" ;
+		:START_DATE = "2024-09-27_09:00:00" ;
+		:WEST-EAST_GRID_DIMENSION = 301 ;
+		:SOUTH-NORTH_GRID_DIMENSION = 301 ;
+		:BOTTOM-TOP_GRID_DIMENSION = 51 ;
+		:DX = 3000.f ;
+		:DY = 3000.f ;
+		:GRIDTYPE = "C" ;
+		:DIFF_OPT = 1 ;
+		:KM_OPT = 4 ;
+		:DAMP_OPT = 3 ;
+		:DAMPCOEF = 0.2f ;
+		:KHDIF = 0.f ;
+		:KVDIF = 0.f ;
+		:MP_PHYSICS = 18 ;
+		:RA_LW_PHYSICS = 1 ;
+		:RA_SW_PHYSICS = 1 ;
+		:SF_SFCLAY_PHYSICS = 1 ;
+		:SF_SURFACE_PHYSICS = 3 ;
+		:BL_PBL_PHYSICS = 1 ;
+		:CU_PHYSICS = 0 ;
+		:SF_LAKE_PHYSICS = 0 ;
+		:SURFACE_INPUT_SOURCE = 1 ;
+		:SST_UPDATE = 0 ;
+		:GRID_FDDA = 0 ;
+		:GFDDA_INTERVAL_M = 0 ;
+		:GFDDA_END_H = 0 ;
+		:GRID_SFDDA = 0 ;
+		:SGFDDA_INTERVAL_M = 0 ;
+		:SGFDDA_END_H = 0 ;
+		:HYPSOMETRIC_OPT = 2 ;
+		:USE_THETA_M = 0 ;
+		:WEST-EAST_PATCH_START_UNSTAG = 1 ;
+		:WEST-EAST_PATCH_END_UNSTAG = 300 ;
+		:WEST-EAST_PATCH_START_STAG = 1 ;
+		:WEST-EAST_PATCH_END_STAG = 301 ;
+		:SOUTH-NORTH_PATCH_START_UNSTAG = 1 ;
+		:SOUTH-NORTH_PATCH_END_UNSTAG = 300 ;
+		:SOUTH-NORTH_PATCH_START_STAG = 1 ;
+		:SOUTH-NORTH_PATCH_END_STAG = 301 ;
+		:BOTTOM-TOP_PATCH_START_UNSTAG = 1 ;
+		:BOTTOM-TOP_PATCH_END_UNSTAG = 50 ;
+		:BOTTOM-TOP_PATCH_START_STAG = 1 ;
+		:BOTTOM-TOP_PATCH_END_STAG = 51 ;
+		:GRID_ID = 1 ;
+		:PARENT_ID = 1 ;
+		:I_PARENT_START = 1 ;
+		:J_PARENT_START = 1 ;
+		:PARENT_GRID_RATIO = 1 ;
+		:DT = 20.f ;
+		:CEN_LAT = 33.19005f ;
+		:CEN_LON = -82.25424f ;
+		:TRUELAT1 = 30.f ;
+		:TRUELAT2 = 60.f ;
+		:MOAD_CEN_LAT = 33.19005f ;
+		:STAND_LON = -82.25425f ;
+		:POLE_LAT = 90.f ;
+		:POLE_LON = 0.f ;
+		:GMT = 9.f ;
+		:JULYR = 2024 ;
+		:JULDAY = 271 ;
+		:MAP_PROJ = 1 ;
+		:MAP_PROJ_CHAR = "Lambert Conformal" ;
+		:MMINLU = "MODIFIED_IGBP_MODIS_NOAH" ;
+		:NUM_LAND_CAT = 21 ;
+		:ISWATER = 17 ;
+		:ISLAKE = 21 ;
+		:ISICE = 15 ;
+		:ISURBAN = 13 ;
+		:ISOILWATER = 14 ;
+		:HYBRID_OPT = 0 ;
+		:ETAC = 0.f ;
+		:Projection = "Lambert Conformal" ;
+		:scale_lat_1 = 30.f ;
+		:scale_lat_2 = 60.f ;
+		:x_pin = 1 ;
+		:y_pin = 1 ;
+		:lon_orient = -82.25424f ;
+		:d_km = 3. ;
+		:r_km = 6371.2 ;
+		:FileOrigins = "NA" ;
+		:MET_version = "V11.0.2" ;
+		:MET_tool = "grid_stat" ;
+		:WOFS_version = "latest" ;
+		:model = "WoFS" ;
+		:obtype = "MRMS" ;
+		:hemisphere = "N" ;
+		:ny = "300" ;
+		:nx = "300" ;
+		:fcstinterval = 5LL ;
+		:start_lon = -86.84998f ;
+		:start_lat = 29.02168f ;
+		:lon_pin = -86.84998f ;
+		:lat_pin = 29.02168f ;
+		:init_time = "20240927_090000" ;
+		:valid_time = "20240927_120000" ;
+		:history = "Fri Sep 27 09:41:43 2024: ncks --ovr -4 --ppc default=4 --ppc xlat,xlat_snd,xlon,xlon_snd=5 --ppc U_snd,V_snd,pressure_snd,temperature_snd,QVAPOR_snd,omega_snd,z_agl_snd,hgt_snd=3 /tmp/tmpa3640e0b/wofs_ALL_36_20240927_0900_1200.nc.tmp /tmp/tmpa3640e0b/wofs_ALL_36_20240927_0900_1200.nc" ;
+		:NCO = "netCDF Operators version 5.1.5 (Homepage = http://nco.sf.net, Code = http://github.com/nco/nco)" ;
+}
+
+
+
+4.
+

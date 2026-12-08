@@ -165,7 +165,7 @@ class DeploymentCase:
     valid_end: Optional[datetime] = None
     hafs_lookback_h: int = 48
     hafs_min_members: int = 8
-    hafs_include_spinup: bool = False   # also regrid/score the 0-3 h cycle
+    hafs_include_spinup: bool = True    # also regrid/score the 0-3 h cycle
     hafs_init_start: Optional[datetime] = None
     hafs_init_end: Optional[datetime] = None
     hafs_models: dict = field(default_factory=dict)
@@ -543,7 +543,7 @@ def from_yaml(path, res_km=None, sources=None, coast_km=None,
             raise ValueError("valid_end must be after valid_start")
         case.hafs_lookback_h = int(hafs.get("lookback_h", 48))
         case.hafs_min_members = int(hafs.get("min_members", 8))
-        case.hafs_include_spinup = bool(hafs.get("include_spinup", False))
+        case.hafs_include_spinup = bool(hafs.get("include_spinup", True))
         if hafs.get("init_start") is not None:
             case.hafs_init_start = parse_stamp(hafs["init_start"],
                                                "hafs.init_start")

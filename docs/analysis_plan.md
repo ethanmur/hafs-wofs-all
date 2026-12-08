@@ -114,22 +114,14 @@ Revised 2026-10-19 for the WoFS-domain scope (previous plan: best-track grid,
 - **Resolution advantage is reported, not hidden.** FSS across a range of
   neighborhood scales, since WoFS was run at 3 km and budget interpolation from
   HAFS's 6 km adds no information.
-- **HAFS 0-3 h spin-up bucket is excluded (decided 2026-11-03).** A HAFS
-  cycle is a member of a window only if it was initialized *strictly before the
-  window start*. The cycle initialized exactly at the window start is dropped:
-  its first 3 h precipitation bucket (lead 0-3 h) is model spin-up, not a
-  forecast of that window, so scoring it would count a known-unreliable
-  accumulation against HAFS. For window end 2024-10-09 21Z (start 18Z) the
-  c2024100918 cycles of HFSA and HFSB are therefore absent; they first appear
-  at window end 2024-10-10 00Z (lead 3-6 h). The shortest HAFS lead in the
-  verification is 3-6 h, not 0-3 h. **Asymmetry to state in the write-up:** the
-  WoFS member initialized at the window start *is* scored (lead 0-3 h),
-  because WoFS starts from an assimilated analysis with no comparable spin-up
-  concern, so WoFS has a shorter minimum lead than HAFS. Anyone comparing the
-  two by lead time must account for this. The rule lives in `hafs_windows.py`
-  (D4); reversing it means regenerating the HAFS windows and rerunning
-  `grid-stat`. `lead_h` in the E3 tables is the lead at window end, so a
-  0-3 h bucket is `lead_h = 3` and can always be filtered on.
+- **HAFS 0-3 h bucket is included (decided 2026-12-04, replacing the
+  2026-11-03 exclusion).** A HAFS cycle is a member of a window if it was
+  initialized no later than the window start, so the cycle at the window start
+  contributes its first 3 h bucket (`lead_h = 3`), as the WoFS member
+  initialized there always has. **Caveat to state in the write-up:** HAFS at
+  0-3 h is still spinning up, while WoFS starts from an assimilated analysis.
+  `--no-spinup` (or `hafs.include_spinup: false`) leaves the cycle out of the
+  manifest and regrid; `--first-bucket exclude` drops its rows when pooling.
 
 ### Open items
 
@@ -243,9 +235,11 @@ range, and one root per configuration (`HFSA`, `HFSB`, each
 window (Idalia) is still written, with `available: false` and no window.
 
 HAFS members for a window are the cycles of one configuration initialized
-no more than `lookback_h` (48) before the window start and strictly before it:
-the cycle exactly 48 h back counts, the cycle initialized at the window start
-does not (its first bucket is spin-up, not a forecast of that window).
+no more than `lookback_h` (48) before the window start and no later than it:
+the cycle exactly 48 h back counts, and so does the cycle initialized at the
+window start (its 0-3 h bucket; included since 2026-12-04, `--no-spinup` drops
+it). Windows that start on a cycle time therefore have one more per
+configuration than the counts below.
 Six-hourly cycles then give 8 members per configuration, 16 with HFSA and HFSB
 kept as separate models, close to WoFS's 18 members. The case YAML only bounds
 the cycle range; D2 picks the members per window.
@@ -1260,6 +1254,17 @@ under To Consider).
      - Test plots: `plot-eyeball` / `plot-hafs-check` include the spin-up cycle
        like any other regridded file; `--spinup-only` draws only those cycles.
        `grid-stat-test` never picks the spin-up cycle.
+     Decision 2026-12-04: after the 0-3 h eyeball panels, the 0-3 h HAFS runs are
+     to be included going forward. Default switched the same day: cases include
+     the cycle (`hafs.include_spinup` true; `run.py --no-spinup` to leave it out)
+     and `pool_stats`, `bootstrap_stats`, `plot_stats` default to `--first-bucket
+     include`. File names keep their meaning: included tables and figures end
+     `_withspinup`, `exclude` writes the plain names. `plot_stats` keeps the
+     11-window fixed set (HAFS 6-48 h) for lead curves; `--fixed-set spinup`
+     draws the 5-window one. `plot-swaths` now counts the 0-3 h cycles as HAFS
+     members. Counts with include (MRMS):
+     47 windows in 10 cases, 43 matched windows, 24 lead-matched, 11 fixed, 5
+     fixed-spinup.
      Expect HAFS to score worst at lead 3 (spin-up); the 0-3 h HAFS windows are a
      different window family from lead 6, so a lead 3 head-to-head uses other
      windows. Whether to make `include` the default waits on the example plots.

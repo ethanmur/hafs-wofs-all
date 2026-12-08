@@ -107,21 +107,25 @@ def test_pooling_all_leads_labels_them_and_names_the_files(tmp_path):
     _install(case)
     st.parse_stat_case(case)
     written = ps.pool_all(case.stat_csv_dir, tmp_path / "p", "_3km",
-                          levels=("all",), pool_leads=True, log=lambda *a: 0)
+                          levels=("all",), pool_leads=True, log=lambda *a: 0,
+    first_bucket="exclude")
     path = written[("all", "ctc")]
     assert path.name == "pooled_all_ctc_3km_allleads.csv"
     assert set(pd.read_csv(path)["lead_h"].astype(str)) == {"all"}
     boot = bs.bootstrap_all(case.stat_csv_dir, tmp_path / "b", "_3km",
-                            n_boot=100, pool_leads=True, log=lambda *a: 0)
+                            n_boot=100, pool_leads=True, log=lambda *a: 0,
+    first_bucket="exclude")
     assert boot[("boot", "all", "ctc")].name == "boot_all_ctc_3km_allleads.csv"
-    assert ps.name_suffix("windows", True) == "_matched_windows_allleads"
+    assert ps.name_suffix("windows", True, first_bucket="exclude") == \
+        "_matched_windows_allleads"
 
 
 # --- the figures -------------------------------------------------------------
 
 def test_every_figure_kind_is_written(tables, tmp_path):
     figs = tmp_path / "figs"
-    written = pl.make_all(tables, figs, "_3km", dpi=60, log=lambda *a: 0)
+    written = pl.make_all(tables, figs, "_3km", dpi=60, log=lambda *a: 0,
+    first_bucket="exclude")
     names = {p.name for p in written}
     assert all(p.exists() and p.stat().st_size > 3000 for p in written)
     # 5 scores x (3 models + 3 thresholds) + RMSE (3 models + 2 cell sets)
@@ -142,14 +146,16 @@ def test_every_figure_kind_is_written(tables, tmp_path):
 
 def test_only_selects_figure_families(tables, tmp_path):
     written = pl.make_all(tables, tmp_path / "f", "_3km", only=("perf",),
-                          dpi=60, log=lambda *a: 0)
+                          dpi=60, log=lambda *a: 0,
+    first_bucket="exclude")
     assert written and all(p.name.startswith("perfdiag_") for p in written)
 
 
 def test_a_missing_sample_is_skipped_not_a_crash(tables, tmp_path):
     (tables / "boot_all_ctc_3km_matched_windows_allleads.csv").unlink()
     written = pl.make_all(tables, tmp_path / "f", "_3km", only=("thresh",),
-                          dpi=60, log=lambda *a: 0)
+                          dpi=60, log=lambda *a: 0,
+    first_bucket="exclude")
     assert not any("allleads" in p.name for p in written
                    if p.name.startswith("thresh_"))
     assert any("lead6" in p.name for p in written)
@@ -157,20 +163,24 @@ def test_a_missing_sample_is_skipped_not_a_crash(tables, tmp_path):
 
 def test_no_tables_is_an_error(tmp_path):
     with pytest.raises(SystemExit, match="bootstrap_stats"):
-        pl.make_all(tmp_path, tmp_path / "f")
+        pl.make_all(tmp_path, tmp_path / "f",
+    first_bucket="exclude")
 
 
 def test_bands_can_be_turned_off_and_thresholds_capped(tables, tmp_path):
     full = pl.make_all(tables, tmp_path / "a", "_3km", only=("lead",), dpi=60,
-                       log=lambda *a: 0)
+                       log=lambda *a: 0,
+    first_bucket="exclude")
     capped = pl.make_all(tables, tmp_path / "b", "_3km", only=("lead",),
-                         dpi=60, log=lambda *a: 0, bands=False, max_thresh=10)
+                         dpi=60, log=lambda *a: 0, bands=False, max_thresh=10,
+    first_bucket="exclude")
     # 3 thresholds (1, 10, 50) -> 2 under the cap: 5 x (3 + 2) + 5 RMSE
     assert len(full) == 5 * 6 + 5 and len(capped) == 5 * 5 + 5
     assert not any("thresh-50mm" in p.name for p in capped)
     assert pl.SETTINGS == {"bands": False, "max_thresh": 10}
     pl.make_all(tables, tmp_path / "c", "_3km", only=("perf",), dpi=60,
-                log=lambda *a: 0)             # defaults restore themselves
+                log=lambda *a: 0,
+    first_bucket="exclude")             # defaults restore themselves
     assert pl.SETTINGS == {"bands": True, "max_thresh": None}
 
 
@@ -199,7 +209,8 @@ def test_the_all_windows_set_reads_the_unmatched_tables_and_names_its_figures(
     shutil.copy(tables / "boot_all_sl1l2_3km_matched_windows_allleads.csv",
                 tables / "boot_all_sl1l2_3km_allleads.csv")
     written = pl.make_all(tables, tmp_path / "f", "_3km", dpi=60,
-                          log=lambda *a: 0, sample_set="all")
+                          log=lambda *a: 0, sample_set="all",
+    first_bucket="exclude")
     names = {p.name for p in written}
     assert "lead_ets_model-hfsa_allwindows_3km.png" in names
     assert "thresh_ets_lead6_allwindows_3km.png" in names
@@ -207,7 +218,8 @@ def test_the_all_windows_set_reads_the_unmatched_tables_and_names_its_figures(
     assert all("_allwindows_" in n for n in names)
     assert pl.SAMPLES["lead6"][1] == "lead 6 h, all available windows"
     pl.make_all(tables, tmp_path / "g", "_3km", dpi=60, log=lambda *a: 0,
-                only=("perf",))                       # back to the matched set
+                only=("perf",),
+    first_bucket="exclude")                       # back to the matched set
     assert pl.SAMPLES["lead6"][1] == "lead 6 h, same windows"
 
 
@@ -221,6 +233,8 @@ def test_the_footnote_gives_a_range_when_models_have_different_window_counts():
 
 def test_spinup_samples_read_the_withspinup_tables():
     got = pl.spinup_samples(pl.SAMPLE_SETS["matched"])
+    assert got["fixed"][0] == "_matched_fixed_withspinup"
+    got = pl.spinup_samples(pl.SAMPLE_SETS["matched"], "spinup")
     assert got["fixed"][0] == "_matched_fixed-spinup_withspinup"
     assert got["lead6"][0] == "_matched_leads_withspinup"
     got = pl.spinup_samples(pl.SAMPLE_SETS["all"])

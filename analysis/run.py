@@ -3,7 +3,7 @@
     python analysis/run.py <case.yaml> <command> [--res-km N]
                                                [--sources stage4 mrms]
                                                [--coast-km N]
-                                               [--include-spinup]
+                                               [--include-spinup | --no-spinup]
 
 Loads a per-deployment case (deployment_case.py) and runs one command:
   build-grid    build this deployment's verification grid: the WoFS domain
@@ -322,6 +322,9 @@ def main(argv):
     if "--include-spinup" in argv:        # regrid and score the 0-3 h HAFS cycle
         argv = [a for a in argv if a != "--include-spinup"]
         include_spinup = True
+    if "--no-spinup" in argv:             # strictly before the window start
+        argv = [a for a in argv if a != "--no-spinup"]
+        include_spinup = False
     argv, plot = split_plot_options(argv)
     yaml_path, command, res_km, sources, coast_km = parse_args(argv)
     if plot and command not in ("plot-eyeball", "plot-hafs-check",
