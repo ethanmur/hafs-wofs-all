@@ -38,14 +38,22 @@ Usage:
 
 --dry-run reads only the small idx files and reports what would be fetched and
 roughly how many bytes.
+
+Every real run also writes ``<out-dir>/availability_<case>.csv``: one row per
+(config, cycle, lead) in the window with its status (fetched, present,
+not_on_server, failed), so missing cycles and leads are on record. Give
+--report PATH to choose the file (it is also written under --dry-run then,
+with status ``planned`` instead of ``fetched``).
 """
 
 import argparse
+import csv
 import re
 import sys
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -204,6 +212,43 @@ def grib_message_count(data):
     return count
 
 
+REPORT_FIELDS = ("case", "config", "init", "lead_h", "valid", "status", "detail")
+
+
+def summarize_rows(rows):
+    """Per (config, init): expected, have (fetched/present/planned), and the
+    missing leads as compact text. ``rows`` are report dicts."""
+    out = {}
+    for r in rows:
+        key = (r["config"], r["init"])
+        item = out.setdefault(key, {"expected": 0, "have": 0, "missing": [],
+                                    "failed": []})
+        item["expected"] += 1
+        if r["status"] in ("fetched", "present", "planned"):
+            item["have"] += 1
+        elif r["status"] == "not_on_server":
+            item["missing"].append(int(r["lead_h"]))
+        else:
+            item["failed"].append(int(r["lead_h"]))
+    return out
+
+
+def lead_ranges(leads, step=BUCKET_H):
+    """[3, 6, 9, 15] -> 'f003-f009, f015' (consecutive leads collapsed)."""
+    if not leads:
+        return ""
+    leads = sorted(leads)
+    parts, lo, prev = [], leads[0], leads[0]
+    for lead in leads[1:] + [None]:
+        if lead is not None and lead == prev + step:
+            prev = lead
+            continue
+        parts.append(f"f{lo:03d}" if lo == prev else f"f{lo:03d}-f{prev:03d}")
+        if lead is not None:
+            lo = prev = lead
+    return ", ".join(parts)
+
+
 # =============================================================================
 # Network and file I/O
 # =============================================================================
@@ -287,6 +332,11 @@ def main(argv=None):
                         help="hours before the window start that the first "
                         "cycle may be (default 48)")
     parser.add_argument("--out-dir", type=Path, default=OUT_DIR)
+    parser.add_argument("--workers", type=int, default=8,
+                        help="parallel downloads (default 8)")
+    parser.add_argument("--report", type=Path,
+                        help="availability CSV (default <out-dir>/availability_"
+                        "<case>.csv on real runs)")
     parser.add_argument("--dry-run", action="store_true",
                         help="read the idx files and report; write nothing")
     args = parser.parse_args(argv)
@@ -312,42 +362,91 @@ def main(argv=None):
     fetched = skipped = 0
     total_bytes = 0
     missing, failed = [], []
+    rows = []
+
+    def record(config, init, lead, status, detail=""):
+        rows.append({"case": args.case, "config": config,
+                     "init": f"{init:%Y%m%d%H}", "lead_h": lead,
+                     "valid": f"{init + timedelta(hours=lead):%Y-%m-%d %H}Z",
+                     "status": status, "detail": detail})
+
+    tasks = []                      # (config, init, lead, dest) still to fetch
+    plan = []                       # every (config, init, lead, dest) in order
     for config in args.configs:
         for init in cycles:
             leads = window_leads(init, start, end)
             if not leads:
                 print(f"  {config} {init:%Y%m%d%H}  no 3 h buckets inside the window")
-                continue
-            got = 0
             for lead in leads:
                 dest = local_path(args.out_dir, year, sid, init, config, lead)
-                if dest.exists():
-                    skipped += 1
-                    continue
-                try:
-                    _, nbytes = fetch_lead(sid, init, config, lead, dest,
-                                           dry_run=args.dry_run)
-                except NotOnServer:
-                    missing.append(f"{config} {init:%Y%m%d%H} f{lead:03d}")
-                    continue
-                except (ValueError, RuntimeError) as err:
-                    failed.append(f"{config} {init:%Y%m%d%H} f{lead:03d}: {err}")
-                    continue
-                got += 1
-                total_bytes += nbytes
-            fetched += got
-            print(f"  {config} {init:%Y%m%d%H}  f{leads[0]:03d}-f{leads[-1]:03d}  "
-                  f"{got}/{len(leads)} {'planned' if args.dry_run else 'fetched'}")
+                plan.append((config, init, lead, dest))
+                if not dest.exists():
+                    tasks.append((config, init, lead, dest))
+
+    def work(task):
+        config, init, lead, dest = task
+        try:
+            _, nbytes = fetch_lead(sid, init, config, lead, dest,
+                                   dry_run=args.dry_run)
+        except NotOnServer:
+            return "not_on_server", 0, ""
+        except (ValueError, RuntimeError) as err:
+            return "failed", 0, str(err)[:200]
+        return ("planned" if args.dry_run else "fetched"), nbytes, ""
+
+    results = {}
+    with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+        for n, (task, res) in enumerate(zip(tasks, pool.map(work, tasks)), 1):
+            results[task[:3]] = res
+            if n % 50 == 0 or n == len(tasks):
+                print(f"  ... {n}/{len(tasks)} files handled", flush=True)
+
+    per_cycle = {}
+    for config, init, lead, dest in plan:
+        res = results.get((config, init, lead))
+        if res is None:
+            skipped += 1
+            record(config, init, lead, "present")
+            continue
+        status, nbytes, detail = res
+        record(config, init, lead, status, detail)
+        key = (config, init)
+        per_cycle.setdefault(key, [0, 0])[1] += 1
+        if status in ("fetched", "planned"):
+            per_cycle[key][0] += 1
+            fetched += 1
+            total_bytes += nbytes
+        elif status == "not_on_server":
+            missing.append(f"{config} {init:%Y%m%d%H} f{lead:03d}")
+        else:
+            failed.append(f"{config} {init:%Y%m%d%H} f{lead:03d}: {detail}")
+    for (config, init), (got, n) in per_cycle.items():
+        print(f"  {config} {init:%Y%m%d%H}  {got}/{n} "
+              f"{'planned' if args.dry_run else 'fetched'} (rest already on disk "
+              f"or missing)")
+
+    report = args.report or (None if args.dry_run
+                             else args.out_dir / f"availability_{args.case}.csv")
+    if report is not None:
+        report.parent.mkdir(parents=True, exist_ok=True)
+        with open(report, "w", newline="") as fh:
+            writer = csv.DictWriter(fh, fieldnames=REPORT_FIELDS)
+            writer.writeheader()
+            writer.writerows(rows)
 
     verb = "Would fetch" if args.dry_run else "Fetched"
     print(f"\n{verb} {fetched} file(s), {total_bytes / 1e6:.1f} MB"
           f"{' (lower bound)' if args.dry_run else ''}; "
           f"{skipped} already on disk, {len(missing)} not on server, "
           f"{len(failed)} failed")
-    for item in missing:
-        print(f"  NOT ON SERVER  {item}")
+    for (config, init), item in sorted(summarize_rows(rows).items()):
+        if item["missing"] or item["failed"]:
+            print(f"  {config} {init}: {item['have']}/{item['expected']} on hand; "
+                  f"not on server: {lead_ranges(item['missing']) or '-'}")
     for item in failed:
         print(f"  FAILED         {item}")
+    if report is not None:
+        print(f"Availability report: {report}")
     return 1 if failed else 0
 
 

@@ -13,8 +13,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import fetch_hafs_aws as fh
 from fetch_hafs_aws import (byte_ranges, default_cycles, fetch_lead, file_name,
-                            grib_message_count, local_path, object_key,
-                            parse_idx, parse_time, select_rain, window_leads)
+                            grib_message_count, lead_ranges, local_path,
+                            object_key, parse_idx, parse_time, select_rain,
+                            summarize_rows, window_leads)
 
 IDX = """\
 700:100:d=2022092700:UGRD:10 m above ground:21-24 hour ave fcst:
@@ -139,6 +140,28 @@ def test_grib_message_count_rejects_damage():
         except ValueError:
             continue
         raise AssertionError(f"expected ValueError for {bad[:12]!r}")
+
+
+def test_lead_ranges_collapse_consecutive_leads():
+    assert lead_ranges([3, 6, 9, 15, 21, 24]) == "f003-f009, f015, f021-f024"
+    assert lead_ranges([12]) == "f012"
+    assert lead_ranges([]) == ""
+
+
+def test_summarize_rows_counts_have_missing_and_failed():
+    def row(lead, status):
+        return {"config": "HFSA", "init": "2022092400", "lead_h": lead,
+                "status": status}
+    rows = [row(3, "fetched"), row(6, "present"), row(9, "not_on_server"),
+            row(12, "not_on_server"), row(15, "failed")]
+    item = summarize_rows(rows)[("HFSA", "2022092400")]
+    assert item == {"expected": 5, "have": 2, "missing": [9, 12], "failed": [15]}
+
+
+def test_retro_storms_are_mapped_for_the_case_yamls():
+    import make_case_yamls as mk
+    assert mk.STORMS["2022_IAN"][0] == "2022-09l"
+    assert mk.STORMS["2022_NICOLE"][2] == "bal172022.dat"
 
 
 class FakeBucket:

@@ -32,6 +32,8 @@ OBS_SOURCES = ("stage4", "mrms")
 
 # WoFS archive folder -> (HAFS storm id, display name, b-deck file)
 STORMS = {
+    "2022_IAN":    ("2022-09l", "Ian",    "bal092022.dat"),
+    "2022_NICOLE": ("2022-17l", "Nicole", "bal172022.dat"),
     "2023_HILARY": ("2023-09e", "Hilary", "bep092023.dat"),
     "2023_IDALIA": ("2023-10l", "Idalia", "bal102023.dat"),
     "2024_BERYL":  ("2024-02l", "Beryl",  "bal022024.dat"),
