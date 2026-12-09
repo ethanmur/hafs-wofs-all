@@ -47,6 +47,7 @@ python analysis/run.py storms/<case>.yaml grid-stat          # E2: every window,
 python analysis/run.py storms/<case>.yaml parse-stat         # E3: .stat files -> data/grid-stat/csvs/stat_<linetype>_<case>.csv
 python analysis/run.py storms/<case>.yaml storm-location     # G3 step 1: distance from the domain center to the TC and to landfall, per window (print only)
 python analysis/fetch_bdecks.py --adeck                      # download a-decks (HFSA/HFSB forecast tracks) into data/adeck/
+python analysis/fetch_hafs_aws.py --case ian --configs HFSA --cycles 2022092700 --dry-run  # 2022 retro 3 h rain from NOAA's S3 bucket (laptop-friendly; drop --dry-run to fetch)
 python analysis/run.py storms/<case>.yaml plot-hafs-tracks   # best track under the HAFS cycle tracks, per window
 python analysis/run.py storms/<case>.yaml plot-tc-location   # best track, domain, nearest fix and landfall with distances, per window
 python analysis/pool_stats.py --csv-dir data/grid-stat/csvs  # E4: pooled scores (laptop or Orion; no MET needed)
@@ -99,6 +100,7 @@ analysis/
   stage4_hourly.py    Stage IV hourly access
   best_track.py       NHC b-deck parsing
   fetch_bdecks.py     b-deck downloader        grid_spacing.py  GRIB spacing check
+  fetch_hafs_aws.py   Ian/Nicole 2022 HAFS retro 3 h rain from s3://noaa-nws-hafs-pds (byte-range subset of each file)
   tests/              unit and plotting tests
 storms/               one YAML per deployment
 docs/analysis_plan.md the plan
