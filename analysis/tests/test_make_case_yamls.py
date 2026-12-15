@@ -75,6 +75,32 @@ def test_2022_cases_read_hafs_from_the_retro_folder_and_others_do_not():
     assert beryl["hafs"]["models"]["HFSA"].endswith("/data/hafs/2024-02l/HFSA")
 
 
+def test_summer_2020_cases_use_stage4_as_truth_and_only_product():
+    win = [_win("2020-08-03 1800Z", "2020-08-03 2100Z")]
+    case = mc.build_case({"storm": "2020_ISAIAS", "deployment": "20200803_d1"}, win)
+    for sources in (("stage4", "mrms"), ("mrms",)):      # even if asked for MRMS
+        cfg = yaml.safe_load(mc.render_case(case, obs_sources=sources))
+        assert cfg["truth_source"] == "stage4"
+        assert cfg["regrid"]["sources"] == ["stage4"]
+    assert cfg["storm_id"] == "2020-09l"
+    assert cfg["best_track"].endswith("/bdeck/bal092020.dat")
+    assert mc.case_filename(case) == "2020_09l_isaias_20200803_d1.yaml"
+
+
+def test_mrms_cases_keep_mrms_truth_and_both_sources():
+    win = [_win("2021-08-30 1800Z", "2021-08-30 2100Z")]
+    cfg = yaml.safe_load(mc.render_case(mc.build_case(
+        {"storm": "2021_IDA", "deployment": "20210830_d1"}, win)))
+    assert cfg["truth_source"] == "mrms"
+    assert cfg["regrid"]["sources"] == ["stage4", "mrms"]
+
+
+def test_new_storm_mapping_ids():
+    assert mc.STORMS["2022_KAY"][2] == "bep112022.dat"     # East Pacific
+    assert mc.STORMS["2020_LAURA"][0] == "2020-13l"
+    assert mc.STORMS["2020_SALLY"][0] == "2020-19l"
+
+
 def test_rendered_unavailable_case_has_no_window_or_hafs_block():
     inv = {"storm": "2023_IDALIA", "deployment": "20230830_d1"}
     cfg = yaml.safe_load(mc.render_case(mc.build_case(inv, [])))

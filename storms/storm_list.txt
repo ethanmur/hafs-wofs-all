@@ -1,5 +1,11 @@
 # Storms with WoFS runs (2022-2024). Used by analysis/fetch_bdecks.py.
 # Atlantic
+2020-06l
+2020-08l
+2020-09l
+2020-13l
+2020-19l
+2021-09l
 2022-09l
 2022-17l
 2023-10l
@@ -8,4 +14,5 @@
 2024-14l
 
 # Pacific
+2022-11e
 2023-09e

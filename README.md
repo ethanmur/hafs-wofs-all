@@ -105,5 +105,6 @@ analysis/
 storms/               one YAML per deployment
 docs/analysis_plan.md the plan
 docs/hafs_aws_2022_availability.md  which Ian/Nicole 2022 retro cycles and leads were fetched or are missing
+docs/adding_new_cases.md  step-by-step for a new case on Orion (HAFS branches by year, one common list for obs and scoring)
 docs/2022_cases_runbook.md  Orion steps for the Ian/Nicole 2022 cases (data, b-decks, inventories, YAML regeneration)
 ```
