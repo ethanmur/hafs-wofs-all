@@ -244,7 +244,19 @@ def scan_deployment(storm, dep_path):
             empty.append(sub.name)
             continue
         attrs, sizes = read_global_attrs(info.first_file)
-        file_init = datetime.strptime(attrs["init_time"], TIME_FMT)
+        missing = [k for k in ("init_time",) + GRID_KEYS if k not in attrs]
+        if "init_time" in missing:
+            # Older files may not carry the attribute: trust the file name.
+            file_init = info.init_dt
+            dep.notes.append(f"{sub.name}: no init_time attribute "
+                             "(init taken from file name)")
+            missing.remove("init_time")
+        else:
+            file_init = datetime.strptime(attrs["init_time"], TIME_FMT)
+        if missing:
+            raise SystemExit(
+                f"{info.first_file}\n  lacks global attributes {missing}\n"
+                f"  has: {sorted(attrs)}")
         if file_init != info.init_dt:
             info.mismatches.append(
                 f"file init_time {file_init:%Y%m%d %H%M} != name "

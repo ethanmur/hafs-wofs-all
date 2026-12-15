@@ -11,9 +11,10 @@ in as you learn things.
 
 ```bash
 # at the top of every Orion session
-ROOT=/work2/noaa/aoml-hafs1/emurray/ppgc-hafs
-cd <path to this repo>
+export ROOT=/work2/noaa/aoml-hafs1/emurray/ppgc-hafs   # data lives in $ROOT/data, repo in $ROOT/hafs-wofs-all
+cd $ROOT/hafs-wofs-all
 module load miniconda3 && conda activate hafs
+echo "ROOT=$ROOT"   # must print the path; an empty ROOT turns $ROOT/data/... into /data/...
 CASE=storms/<year>_<id>_<name>_<deployment>.yaml   # e.g. storms/2022_09l_ian_20220927_d1.yaml
 ```
 
