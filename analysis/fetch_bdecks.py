@@ -30,6 +30,12 @@ Usage:
 An a-deck (aal142024.dat) holds every model's forecast tracks, including HAFS-A
 and HAFS-B (`HFSA`, `HFSB`), for the storm's whole life; plot-hafs-tracks reads
 them. They are written to --adeck-dir, beside the b-deck folder by default.
+
+2022 (Ian, Nicole): b-decks come from the same archive (--storms 2022-09l,
+2022-17l). Do not fetch their a-decks: the HFSA/HFSB forecasts used there are
+NOAA's HAFSv1 retrospective runs, whose tracks are not in the NHC a-deck.
+fetch_hafs_aws.py --tracks writes aal092022.dat / aal172022.dat from the retro
+runs' own track files; put them in --adeck-dir (an existing file is kept).
 """
 
 import argparse

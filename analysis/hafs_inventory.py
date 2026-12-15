@@ -30,8 +30,8 @@ threshold only decides eligibility: HFSA and HFSB statistics stay separate, so
 a window can pass with members from one configuration only.
 
 Usage:
-    python analysis/hafs_inventory.py <hafs_root> [--wofs-windows windows.csv]
-        [--members-csv members.csv] [--min-members 8] [--deep]
+    python analysis/hafs_inventory.py <hafs_root> [<more_roots> ...]
+        [--wofs-windows windows.csv] [--members-csv members.csv] [--min-members 8] [--deep]
 
 --deep lists the ``tp`` accumulation intervals in a few files per configuration
 (needs eccodes), to confirm that the 3 h bucket exists at every lead.
@@ -174,6 +174,18 @@ def scan_archive(root):
     return out
 
 
+def scan_archives(roots):
+    """scan_archive over several roots, merged. A (storm, config) found in more
+    than one root keeps the first root that has cycles for it, so a storm
+    archived apart from the rest (2022: data/hafs-2022-aws) is still seen."""
+    merged = {}
+    for root in roots:
+        for key, value in scan_archive(root).items():
+            if key not in merged or (not merged[key][0] and value[0]):
+                merged[key] = value
+    return merged
+
+
 def deep_check(path):
     """tp accumulation intervals in one file: [(stepRange, stepType), ...]."""
     import eccodes
@@ -307,7 +319,9 @@ def print_members(summary, min_members=MIN_MEMBERS):
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("root", help="HAFS archive root, e.g. .../data/hafs")
+    ap.add_argument("root", nargs="+",
+                    help="HAFS archive root(s), e.g. .../data/hafs "
+                    ".../data/hafs-2022-aws")
     ap.add_argument("--wofs-windows",
                     help="windows CSV from wofs_inventory.py")
     ap.add_argument("--members-csv",
@@ -317,7 +331,7 @@ def main(argv):
     ap.add_argument("--deep", action="store_true")
     args = ap.parse_args(argv)
 
-    archive = scan_archive(args.root)
+    archive = scan_archives(args.root)
     print_cycles(cycle_table(archive))
 
     if args.wofs_windows:

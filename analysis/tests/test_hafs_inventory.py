@@ -131,3 +131,17 @@ def test_members_can_include_the_window_start_cycle():
     inits = [datetime(2024, 7, 10, 12), datetime(2024, 7, 10, 18)]
     assert hi.members_for_window(ws, inits) == [datetime(2024, 7, 10, 12)]
     assert hi.members_for_window(ws, inits, include_spinup=True) == inits
+
+
+def test_scan_archives_merges_a_storm_kept_in_another_root(tmp_path):
+    main, retro = tmp_path / "hafs", tmp_path / "hafs-2022-aws"
+    cyc = main / "2024-02l" / "HFSA" / "2024070800"
+    cyc.mkdir(parents=True)
+    (cyc / "02l.2024070800.hfsa.parent.atm.f003.grb2").write_bytes(b"x")
+    cyc = retro / "2022-09l" / "HFSB" / "2022092700"
+    cyc.mkdir(parents=True)
+    (cyc / "09l.2022092700.hfsb.parent.atm.f003.grb2").write_bytes(b"x")
+    merged = hi.scan_archives([main, retro])
+    assert merged[("2024-02l", "HFSA")][0]
+    assert merged[("2022-09l", "HFSB")][0]
+    assert not merged[("2022-09l", "HFSA")][0]       # none there, none invented

@@ -47,7 +47,7 @@ python analysis/run.py storms/<case>.yaml grid-stat          # E2: every window,
 python analysis/run.py storms/<case>.yaml parse-stat         # E3: .stat files -> data/grid-stat/csvs/stat_<linetype>_<case>.csv
 python analysis/run.py storms/<case>.yaml storm-location     # G3 step 1: distance from the domain center to the TC and to landfall, per window (print only)
 python analysis/fetch_bdecks.py --adeck                      # download a-decks (HFSA/HFSB forecast tracks) into data/adeck/
-python analysis/fetch_hafs_aws.py --case ian --configs HFSA HFSB  # 2022 retro 3 h rain from NOAA's S3 bucket (laptop-friendly; --dry-run first; --cycles to limit; writes availability_<case>.csv)
+python analysis/fetch_hafs_aws.py --case ian --configs HFSA HFSB --tracks  # 2022 retro 3 h rain from NOAA's S3 bucket (laptop-friendly; --dry-run first; --cycles to limit; writes availability_<case>.csv)
 python analysis/run.py storms/<case>.yaml plot-hafs-tracks   # best track under the HAFS cycle tracks, per window
 python analysis/run.py storms/<case>.yaml plot-tc-location   # best track, domain, nearest fix and landfall with distances, per window
 python analysis/pool_stats.py --csv-dir data/grid-stat/csvs  # E4: pooled scores (laptop or Orion; no MET needed)
@@ -105,4 +105,5 @@ analysis/
 storms/               one YAML per deployment
 docs/analysis_plan.md the plan
 docs/hafs_aws_2022_availability.md  which Ian/Nicole 2022 retro cycles and leads were fetched or are missing
+docs/2022_cases_runbook.md  Orion steps for the Ian/Nicole 2022 cases (data, b-decks, inventories, YAML regeneration)
 ```

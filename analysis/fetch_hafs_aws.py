@@ -39,6 +39,13 @@ Usage:
 --dry-run reads only the small idx files and reports what would be fetched and
 roughly how many bytes.
 
+With --tracks the script also fetches each cycle's small
+``<id>.<init>.<model>.parent.trak.atcfunix`` forecast-track file (same folder,
+same name) and writes ``<out-dir>/adeck/a<basin><NN><year>.dat``, an a-deck
+holding those retro HFSA/HFSB tracks in the ATCF format `plot-hafs-tracks`
+reads. The NHC a-deck for a 2022 storm does not hold these retro forecasts, so
+do not run ``fetch_bdecks.py --adeck`` for 2022 (it keeps a file already there).
+
 Every real run also writes ``<out-dir>/availability_<case>.csv``: one row per
 (config, cycle, lead) in the window with its status (fetched, present,
 not_on_server, failed), so missing cycles and leads are on record. Give
@@ -70,6 +77,7 @@ CASES = {
                "start": datetime(2022, 11, 7, 12), "end": datetime(2022, 11, 10, 12)},
 }
 
+BASIN_ATCF = {"l": "al", "e": "ep", "c": "cp"}   # storm-id letter -> a-deck prefix
 CYCLE_H = 6
 BUCKET_H = 3
 LOOKBACK_H = 48
@@ -212,6 +220,34 @@ def grib_message_count(data):
     return count
 
 
+def track_key(storm_id, init, config):
+    """Bucket key of a cycle's forecast track (ATCF a-deck lines, one model)."""
+    return (f"{RETRO_PREFIX[config]}/{init:%Y%m%d}/{init:%H}/"
+            f"{storm_id}.{init:%Y%m%d%H}.{config.lower()}.parent.trak.atcfunix")
+
+
+def track_path(out_dir, year, storm_id, init, config):
+    return (Path(out_dir) / f"{year}-{storm_id}" / config / f"{init:%Y%m%d%H}"
+            / f"{storm_id}.{init:%Y%m%d%H}.{config.lower()}.parent.trak.atcfunix")
+
+
+def adeck_file_name(storm_id, year):
+    """'09l', 2022 -> 'aal092022.dat' (the NHC a-deck name for the storm)."""
+    return f"a{BASIN_ATCF[storm_id[-1]]}{storm_id[:-1]}{year}.dat"
+
+
+def check_track_text(text, config):
+    """ValueError unless ``text`` is non-empty ATCF lines for ``config``."""
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    if not lines:
+        raise ValueError("empty track file")
+    for ln in lines:
+        cols = [c.strip() for c in ln.split(",")]
+        if len(cols) < 8 or cols[4].upper() != config.upper():
+            raise ValueError(f"not an ATCF {config} line: {ln[:60]!r}")
+    return len(lines)
+
+
 REPORT_FIELDS = ("case", "config", "init", "lead_h", "valid", "status", "detail")
 
 
@@ -316,6 +352,33 @@ def fetch_lead(storm_id, init, config, lead, dest, dry_run=False, get=http_get):
     return count, len(data)
 
 
+def fetch_track(storm_id, init, config, dest, dry_run=False, get=http_get):
+    """Fetch one cycle's track file to ``dest``; returns its line count.
+    Raises NotOnServer, or ValueError if it is not ATCF lines for ``config``."""
+    url = f"{BASE_URL}/{track_key(storm_id, init, config)}"
+    text = get(url).decode()
+    n = check_track_text(text, config)
+    if dry_run:
+        return n
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_suffix(dest.suffix + ".part")
+    part.write_text(text)
+    part.rename(dest)
+    return n
+
+
+def write_adeck(out_dir, year, storm_id, track_files):
+    """Concatenate ``track_files`` (cycle order, HFSA then HFSB) into the
+    a-deck file; returns (path, n_files)."""
+    path = Path(out_dir) / "adeck" / adeck_file_name(storm_id, year)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = "".join(f.read_text().rstrip("\n") + "\n" for f in track_files)
+    tmp = path.with_suffix(".part")
+    tmp.write_text(body)
+    tmp.rename(path)
+    return path, len(track_files)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -332,6 +395,9 @@ def main(argv=None):
                         help="hours before the window start that the first "
                         "cycle may be (default 48)")
     parser.add_argument("--out-dir", type=Path, default=OUT_DIR)
+    parser.add_argument("--tracks", action="store_true",
+                        help="also fetch each cycle's forecast track and build "
+                        "<out-dir>/adeck/a<basin><NN><year>.dat")
     parser.add_argument("--workers", type=int, default=8,
                         help="parallel downloads (default 8)")
     parser.add_argument("--report", type=Path,
@@ -424,6 +490,32 @@ def main(argv=None):
         print(f"  {config} {init:%Y%m%d%H}  {got}/{n} "
               f"{'planned' if args.dry_run else 'fetched'} (rest already on disk "
               f"or missing)")
+
+    if args.tracks:
+        got = absent = bad = 0
+        for config in args.configs:
+            for init in cycles:
+                dest = track_path(args.out_dir, year, sid, init, config)
+                if dest.exists():
+                    continue
+                try:
+                    fetch_track(sid, init, config, dest, dry_run=args.dry_run)
+                    got += 1
+                except NotOnServer:
+                    absent += 1
+                except (ValueError, RuntimeError) as err:
+                    bad += 1
+                    print(f"  TRACK FAILED  {config} {init:%Y%m%d%H}: {err}")
+        print(f"\nTracks: {got} {'planned' if args.dry_run else 'fetched'}, "
+              f"{absent} not on server, {bad} failed")
+        if not args.dry_run:
+            found = [track_path(args.out_dir, year, sid, i, c)
+                     for c in sorted(RETRO_PREFIX) for i in cycles
+                     if track_path(args.out_dir, year, sid, i, c).exists()]
+            if found:
+                path, n = write_adeck(args.out_dir, year, sid, found)
+                print(f"a-deck of {n} track file(s): {path}")
+        failed += [f"track {bad} file(s)"] if bad else []
 
     report = args.report or (None if args.dry_run
                              else args.out_dir / f"availability_{args.case}.csv")

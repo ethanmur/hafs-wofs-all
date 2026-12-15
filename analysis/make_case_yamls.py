@@ -41,6 +41,15 @@ STORMS = {
     "2024_MILTON": ("2024-14l", "Milton", "bal142024.dat"),
 }
 
+# HAFS archive folder under <orion>/data/ per WoFS storm folder; default "hafs".
+# The 2022 cases use NOAA's HAFSv1 retrospective rainfall, fetched with
+# fetch_hafs_aws.py, which is kept apart from the 2023-24 HAFSv2 archive.
+HAFS_DATA_DIR = {
+    "2022_IAN": "hafs-2022-aws",
+    "2022_NICOLE": "hafs-2022-aws",
+}
+DEFAULT_HAFS_DIR = "hafs"
+
 
 def read_csv(path):
     with open(path, newline="") as fh:
@@ -80,6 +89,7 @@ def build_case(inv_row, window_rows, lookback_h=HAFS_LOOKBACK_H):
         "deployment": inv_row["deployment"],
         "folder": folder,
         "bdeck": bdeck,
+        "hafs_dir": HAFS_DATA_DIR.get(folder, DEFAULT_HAFS_DIR),
         "span": served_span(window_rows),
         "lookback_h": lookback_h,
     }
@@ -188,7 +198,8 @@ def render_case(case, orion=ORION, obs_sources=OBS_SOURCES):
             f"  init_start: {_hour(case['init_start'])}",
             f"  init_end:   {_hour(case['init_end'])}",
             "  models:",
-        ] + [f"    {m}: {orion}/data/hafs/{sid}/{m}" for m in HAFS_MODELS]
+        ] + [f"    {m}: {orion}/data/{case.get('hafs_dir', DEFAULT_HAFS_DIR)}"
+             f"/{sid}/{m}" for m in HAFS_MODELS]
     else:
         lines += [
             "  available: false   # no complete 3 h window in the archive",

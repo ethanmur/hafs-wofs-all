@@ -12,10 +12,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import fetch_hafs_aws as fh
+import adeck as adeck_mod
 from fetch_hafs_aws import (byte_ranges, default_cycles, fetch_lead, file_name,
                             grib_message_count, lead_ranges, local_path,
                             object_key, parse_idx, parse_time, select_rain,
-                            summarize_rows, window_leads)
+                            summarize_rows, window_leads, fetch_track,
+                            track_key, track_path)
 
 IDX = """\
 700:100:d=2022092700:UGRD:10 m above ground:21-24 hour ave fcst:
@@ -162,6 +164,54 @@ def test_retro_storms_are_mapped_for_the_case_yamls():
     import make_case_yamls as mk
     assert mk.STORMS["2022_IAN"][0] == "2022-09l"
     assert mk.STORMS["2022_NICOLE"][2] == "bal172022.dat"
+
+
+ATCF_A = ("AL, 09, 2022092700, 03, HFSA, 000, 208N,  833W,  84,  961, XX,  34, "
+          "NEQ, 0134, 0110, 0083, 0079, 1005,  112,  19,   0,   0\n"
+          "AL, 09, 2022092700, 03, HFSA, 003, 213N,  835W,  89,  964, XX,  34, "
+          "NEQ, 0115, 0105, 0070, 0087, 1004,   70,  17,   0,   0\n")
+
+
+def test_track_names_and_adeck_name():
+    init = datetime(2022, 9, 27, 0)
+    assert track_key("09l", init, "HFSB") == \
+        "hfsb_retro/20220927/00/09l.2022092700.hfsb.parent.trak.atcfunix"
+    assert track_path("/d", 2022, "09l", init, "HFSA") == Path(
+        "/d/2022-09l/HFSA/2022092700/09l.2022092700.hfsa.parent.trak.atcfunix")
+    assert fh.adeck_file_name("09l", 2022) == "aal092022.dat"
+    assert fh.adeck_file_name("17l", 2022) == "aal172022.dat"
+    assert fh.adeck_file_name("09e", 2023) == "aep092023.dat"
+
+
+def test_check_track_text_accepts_only_the_right_model():
+    assert fh.check_track_text(ATCF_A, "HFSA") == 2
+    for bad, cfg in ((ATCF_A, "HFSB"), ("", "HFSA"), ("junk\n", "HFSA")):
+        try:
+            fh.check_track_text(bad, cfg)
+        except ValueError:
+            continue
+        raise AssertionError(f"expected ValueError for {bad[:10]!r}/{cfg}")
+
+
+def test_fetched_tracks_build_an_adeck_the_project_parser_reads():
+    tmp = Path(tempfile.mkdtemp())
+    init = datetime(2022, 9, 27, 0)
+    dest = track_path(tmp, 2022, "09l", init, "HFSA")
+    fetch_track("09l", init, "HFSA", dest, get=lambda url: ATCF_A.encode())
+    path, n = fh.write_adeck(tmp, 2022, "09l", [dest])
+    assert (path.name, n) == ("aal092022.dat", 1)
+    tracks = adeck_mod.parse_adeck(path)
+    pts = tracks[("HFSA", init)]
+    # (valid, lat, lon, vmax): the two wind-radii lines of tau 0 count once
+    assert [p[0] for p in pts] == [init, datetime(2022, 9, 27, 3)]
+    assert abs(pts[0][1] - 20.8) < 1e-6 and abs(pts[0][2] - (-83.3)) < 1e-6
+
+
+def test_fetch_track_dry_run_writes_nothing():
+    dest = Path(tempfile.mkdtemp()) / "t.atcfunix"
+    n = fetch_track("09l", datetime(2022, 9, 27, 0), "HFSA", dest, dry_run=True,
+                    get=lambda url: ATCF_A.encode())
+    assert n == 2 and not dest.exists()
 
 
 class FakeBucket:
