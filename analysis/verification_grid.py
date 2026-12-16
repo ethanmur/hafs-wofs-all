@@ -322,6 +322,8 @@ def read_wofs_latlon(path):
     """The native xlat/xlon arrays of one WoFS file."""
     import xarray as xr
     with xr.open_dataset(path, decode_times=False) as ds:
+        if "xlat" not in ds or "xlon" not in ds:
+            return None, None   # e.g. the 2022 files carry no coordinates
         return ds["xlat"].values, ds["xlon"].values
 
 
@@ -455,17 +457,24 @@ def build_grid_case(case):
     xlat, xlon = read_wofs_latlon(first_file)
     native = wofs_grid_spec(dep.attrs, float(dep.attrs["d_km"]),
                             name="native")
-    off_native = offset_from_file_km(native, xlat, xlon, 1)
-    off_grid = offset_from_file_km(spec, xlat, xlon, n)
-    print(f"Check  : native cell centres within {off_native[0]:.3f} km "
-          f"(mean {off_native[1]:.3f}) of the file's xlat/xlon; verification "
-          f"cells within {off_grid[0]:.3f} km (mean {off_grid[1]:.3f})")
-    if off_grid[0] > MAX_OFFSET_KM:
-        raise SystemExit(
-            f"ERROR: the grid built from the attributes disagrees with the "
-            f"file's own coordinates by {off_grid[0]:.2f} km "
-            f"(> {MAX_OFFSET_KM:g} km); the projection "
-            "assumptions need a look before anything is regridded")
+    if xlat is None:
+        off_native = off_grid = None
+        print("Check  : SKIPPED - the file has no xlat/xlon variables, so the "
+              "grid (built from the global attributes) could not be compared "
+              "with the file's own coordinates")
+    else:
+        off_native = offset_from_file_km(native, xlat, xlon, 1)
+        off_grid = offset_from_file_km(spec, xlat, xlon, n)
+        print(f"Check  : native cell centres within {off_native[0]:.3f} km "
+              f"(mean {off_native[1]:.3f}) of the file's xlat/xlon; "
+              f"verification cells within {off_grid[0]:.3f} km "
+              f"(mean {off_grid[1]:.3f})")
+        if off_grid[0] > MAX_OFFSET_KM:
+            raise SystemExit(
+                f"ERROR: the grid built from the attributes disagrees with "
+                f"the file's own coordinates by {off_grid[0]:.2f} km "
+                f"(> {MAX_OFFSET_KM:g} km); the projection "
+                "assumptions need a look before anything is regridded")
     print(f"MET    : {spec.met_spec}")
 
     track = parse_bdeck_status(case.best_track)
@@ -484,10 +493,9 @@ def build_grid_case(case):
                         "start_lat": float(dep.attrs["start_lat"]),
                         "start_lon": float(dep.attrs["start_lon"]),
                         "aggregation": f"{n}x{n}"},
-        "offset_from_file_km": {"native_max": off_native[0],
-                                "native_mean": off_native[1],
-                                "grid_max": off_grid[0],
-                                "grid_mean": off_grid[1]},
+        "offset_from_file_km": None if off_grid is None else {
+            "native_max": off_native[0], "native_mean": off_native[1],
+            "grid_max": off_grid[0], "grid_mean": off_grid[1]},
         "init_folders_checked": len(dep.inits),
     })
     json_path = write_grid_json(case.grid_json_path, payload)
