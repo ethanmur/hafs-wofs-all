@@ -2,8 +2,8 @@
 
     python analysis/plot_stats.py --pooled-dir data/grid-stat/csvs_pooled
         --fig-dir figures/stats-categorical-continuous [--tag _3km]
-        [--only lead thresh perf] [--dpi 150] [--no-bands] [--max-thresh 75]
-        [--sample-set matched|all|both]
+        [--only lead thresh perf] [--dpi 150] [--max-thresh 75]
+        [--errorbars both|with|without] [--sample-set matched|all|both]
 
 Reads the bootstrap tables bootstrap_stats.py wrote and draws one figure per
 score and partition, never everything at once. Plain matplotlib: runs on a
@@ -38,8 +38,12 @@ with its 95 % window-bootstrap band.
   perfdiag_thresh-<t>mm_...        with CSI contours and bias lines; shapes are
   perfdiag_all_...                 models, colours thresholds
 
-`--no-bands` leaves out the bootstrap bands, crosses and error bars;
-`--max-thresh` (default 75 mm) drops the thinner, noisier thresholds above it.
+`--errorbars` picks the two sets of figures: `with` draws the 95 % window-bootstrap
+bands, crosses and error bars (written to <fig-dir>/with-errorbars/, names gain
+_errorbars); `without` draws the same figures with none of them
+(<fig-dir>/no-errorbars/, names gain _noerrorbars); `both` (default) writes both
+sets. `--no-bands` is the old spelling of `--errorbars without`, kept without the
+subfolder and name suffix. `--max-thresh` (default 75 mm) drops the thinner, noisier thresholds above it.
 The per-model figures of a score share one y range, set from the largest values
 across the models, so they compare at a glance.
 
@@ -509,26 +513,44 @@ def plot_all_performance(ctc, sample, fig_dir, tag, dpi):
 def make_all(pooled_dir, fig_dir, tag="_3km", only=("lead", "thresh", "perf"),
              dpi=150, log=print, bands=True, max_thresh=None,
              sample_set="matched", first_bucket="include",
-             fixed_set="standard"):
+             fixed_set="standard", bars_label=""):
     """[Path] of every figure written. `bands` draws the bootstrap bands and
     crosses; `max_thresh` drops thresholds above it (mm); `sample_set` is
     "matched" (same windows for every model) or "all" (every available window;
     figure names gain _allwindows). `first_bucket` "include" reads the
     _withspinup tables (HAFS 0-3 h bucket pooled) and adds _withspinup to the
-    figure names."""
+    figure names. `bars_label` ("_errorbars" / "_noerrorbars") is appended to
+    every figure name so the two sets can never be mistaken for each other."""
     SETTINGS["bands"], SETTINGS["max_thresh"] = bands, max_thresh
     SAMPLES.clear()
     SAMPLES.update(spinup_samples(SAMPLE_SETS[sample_set], fixed_set)
                    if first_bucket == "include" else SAMPLE_SETS[sample_set])
     tables = load(pooled_dir, tag)
     if not tables:
-        raise SystemExit(f"plot_stats: no boot_all_*{tag}*.csv tables in "
-                         f"{pooled_dir}; run bootstrap_stats.py first.")
+        wanted = sorted({f"boot_all_{lt}{tag}{e}.csv" for e, _ in
+                         SAMPLES.values() for lt in ("ctc", "sl1l2")})
+        have = sorted(p.name for p in Path(pooled_dir).glob("boot_all_*.csv"))
+        msg = [f"plot_stats: none of the tables this run reads are in "
+               f"{pooled_dir}.", "  it reads: " + ", ".join(wanted)]
+        if have:
+            msg.append("  there are: " + ", ".join(have[:6])
+                       + (" ..." if len(have) > 6 else ""))
+            msg.append("  names must match: --first-bucket include reads "
+                       "*_withspinup tables, --first-bucket exclude the plain "
+                       "ones; --tag must match too.")
+        else:
+            msg.append("  there are no boot_all_*.csv at all in that folder.")
+        msg.append("  bootstrap_stats.py writes beside the stat CSVs unless "
+                   "given --out-dir <the pooled folder>; run it with "
+                   "--out-dir, for --matched fixed, leads, and windows "
+                   "--pool-leads.")
+        raise SystemExit("\n".join(msg))
     # from here `tag` only names the figures
     tag = (("_allwindows" if sample_set == "all" else "") + tag
            + ("_withspinup" if first_bucket == "include" else "")
            + ("_fixedspinup" if first_bucket == "include"
-              and fixed_set == "spinup" else ""))
+              and fixed_set == "spinup" else "")
+           + bars_label)
     written = []
 
     def note(what, paths):
@@ -593,8 +615,15 @@ def main(argv=None):
     ap.add_argument("--only", nargs="+", choices=("lead", "thresh", "perf"),
                     default=["lead", "thresh", "perf"])
     ap.add_argument("--dpi", type=int, default=150)
+    ap.add_argument("--errorbars", choices=("both", "with", "without"),
+                    default="both",
+                    help="with: 95 %% window-bootstrap bands/error bars "
+                         "(<fig-dir>/with-errorbars, names gain _errorbars); "
+                         "without: none (<fig-dir>/no-errorbars, names gain "
+                         "_noerrorbars); default both sets")
     ap.add_argument("--no-bands", action="store_true",
-                    help="no bootstrap bands, crosses or error bars")
+                    help="same as --errorbars without, but writes straight "
+                         "into --fig-dir with unchanged names")
     ap.add_argument("--max-thresh", type=float, default=75.0,
                     help="highest 3 h threshold (mm) drawn; default 75, use "
                          "150 for all")
@@ -615,11 +644,24 @@ def main(argv=None):
                          "ones (3-51 h, fewer windows)")
     a = ap.parse_args(argv)
     sets = ("matched", "all") if a.sample_set == "both" else (a.sample_set,)
+    if a.no_bands:
+        runs = [(False, a.fig_dir, "")]
+    else:
+        runs = []
+        if a.errorbars in ("both", "with"):
+            runs.append((True, Path(a.fig_dir) / "with-errorbars",
+                         "_errorbars"))
+        if a.errorbars in ("both", "without"):
+            runs.append((False, Path(a.fig_dir) / "no-errorbars",
+                         "_noerrorbars"))
     for s in sets:
-        print(f"--- sample set: {s}")
-        make_all(a.pooled_dir, a.fig_dir, a.tag, tuple(a.only), a.dpi,
-                 bands=not a.no_bands, max_thresh=a.max_thresh, sample_set=s,
-                 first_bucket=a.first_bucket, fixed_set=a.fixed_set)
+        for bands, fig_dir, label in runs:
+            print(f"--- sample set: {s}; error bars: "
+                  f"{'with' if bands else 'without'}")
+            make_all(a.pooled_dir, fig_dir, a.tag, tuple(a.only), a.dpi,
+                     bands=bands, max_thresh=a.max_thresh, sample_set=s,
+                     first_bucket=a.first_bucket, fixed_set=a.fixed_set,
+                     bars_label=label)
 
 
 if __name__ == "__main__":

@@ -45,15 +45,15 @@ python analysis/run.py storms/<case>.yaml plot-hafs-check  # native vs regridded
 python analysis/run.py storms/<case>.yaml plot-mask-check    # validity mask vs truth windows
 python analysis/run.py storms/<case>.yaml grid-stat-test     # E1: grid_stat on one window
 python analysis/run.py storms/<case>.yaml grid-stat          # E2: every window, every run (one SLURM job per deployment)
-python analysis/run.py storms/<case>.yaml parse-stat         # E3: .stat files -> data/grid-stat/csvs/stat_<linetype>_<case>.csv
+python analysis/run.py storms/<case>.yaml parse-stat         # E3: .stat files -> data/grid-stat/csvs/stat_<linetype>_<case>_3km.csv
 python analysis/run.py storms/<case>.yaml storm-location     # G3 step 1: distance from the domain center to the TC and to landfall, per window (print only)
 python analysis/fetch_bdecks.py --adeck                      # download a-decks (HFSA/HFSB forecast tracks) into data/adeck/
 python analysis/fetch_hafs_aws.py --case ian --configs HFSA HFSB --tracks  # 2022 retro 3 h rain from NOAA's S3 bucket (laptop-friendly; --dry-run first; --cycles to limit; writes availability_<case>.csv)
 python analysis/run.py storms/<case>.yaml plot-hafs-tracks   # best track under the HAFS cycle tracks, per window
 python analysis/run.py storms/<case>.yaml plot-tc-location   # best track, domain, nearest fix and landfall with distances, per window
-python analysis/pool_stats.py --csv-dir data/grid-stat/csvs  # E4: pooled scores (laptop or Orion; no MET needed)
+python analysis/pool_stats.py --csv-dir data/grid-stat/csvs  # E4: pooled scores (laptop or Orion; no MET needed). On Orion data/ is $ROOT/data, so use --csv-dir $ROOT/data/grid-stat/csvs
 python analysis/bootstrap_stats.py --csv-dir data/grid-stat/csvs --matched leads  # E4b: window-bootstrap CIs, paired differences, leave-one-storm-out
-python analysis/plot_stats.py --pooled-dir data/grid-stat/csvs_pooled --fig-dir figures/stats-categorical-continuous  # F: score vs lead / threshold, performance diagrams
+python analysis/plot_stats.py --pooled-dir data/grid-stat/csvs_pooled --fig-dir figures/stats-categorical-continuous  # F: score vs lead / threshold, performance diagrams; writes with-errorbars/ and no-errorbars/ sets (--errorbars with|without for one)
 ```
 
 `plot-regrid` and `stats-regrid` are the obs-product checks. The regrid steps

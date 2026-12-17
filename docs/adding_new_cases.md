@@ -168,7 +168,7 @@ and keep the run's `*.parent.trak.atcfunix` files: they are the forecast tracks
 
 ```bash
 python analysis/fetch_bdecks.py --storms 2022-09l            # b-deck -> $ROOT/data/bdeck
-python analysis/fetch_bdecks.py --adeck --storms 2023-10l    # a-deck (HFSA/HFSB tracks) -> data/adeck
+python analysis/fetch_bdecks.py --adeck --storms 2023-10l    # a-deck (HFSA/HFSB tracks) -> $ROOT/data/adeck
 python analysis/fetch_bdecks.py --inventory                  # what is on disk
 ```
 
@@ -292,11 +292,30 @@ Run `grid-stat-test` (one window) alone first and check its row counts by hand.
 ### B8. Parse and pool **[login]**
 
 ```bash
-python analysis/run.py $CASE parse-stat                       # .stat -> data/grid-stat/csvs/*.csv
-python analysis/pool_stats.py --csv-dir data/grid-stat/csvs
-python analysis/bootstrap_stats.py --csv-dir data/grid-stat/csvs --matched leads
-python analysis/plot_stats.py --pooled-dir data/grid-stat/csvs_pooled --fig-dir figures/stats-categorical-continuous
+python analysis/run.py $CASE parse-stat      # .stat -> $ROOT/data/grid-stat/csvs/stat_*_<case>_3km.csv
+# data/ lives in $ROOT, not in the repo: always pass absolute paths to the pooling tools
+ls $ROOT/data/grid-stat/csvs | head          # check the *_3km.csv tables exist first
+CSV=$ROOT/data/grid-stat/csvs; POOLED=$ROOT/data/grid-stat/csvs_pooled   # always give --out-dir $POOLED
+python analysis/pool_stats.py --csv-dir $CSV --out-dir $POOLED
+# the bootstrap tables plot_stats.py reads (all five, each with --out-dir $POOLED):
+python analysis/bootstrap_stats.py --csv-dir $CSV --out-dir $POOLED --level all storm              # unmatched lead curves
+python analysis/bootstrap_stats.py --csv-dir $CSV --out-dir $POOLED --pool-leads --no-loo         # unmatched, all leads summed
+python analysis/bootstrap_stats.py --csv-dir $CSV --out-dir $POOLED --matched fixed --no-loo      # matched lead curves
+python analysis/bootstrap_stats.py --csv-dir $CSV --out-dir $POOLED --matched leads               # matched, lead 6 h (+ paired differences)
+python analysis/bootstrap_stats.py --csv-dir $CSV --out-dir $POOLED --matched windows --pool-leads --no-loo   # matched, all leads summed
+python analysis/plot_stats.py --pooled-dir $POOLED --fig-dir $ROOT/figures/stats-categorical-continuous
+# add --errorbars with|without to write only one set (default: both)
 ```
+
+`plot_stats.py` writes two sets of the same figures: with the 95 % window-bootstrap
+error bars/bands (`<fig-dir>/with-errorbars/`, names end `_errorbars`) and without
+them (`<fig-dir>/no-errorbars/`, names end `_noerrorbars`). `--errorbars with` or
+`--errorbars without` writes one set; `--no-bands` still works and writes unlabelled
+names straight into `--fig-dir`.
+
+If `pool_stats.py` prints `no stat_*_3km.csv ... skipped` for every line type, it found
+no tables at all (wrong `--csv-dir`, `parse-stat` not run, or a different resolution tag):
+nothing was pooled. The `Excluded :` line is only the exclude list.
 
 Pooling covers every case that has CSVs. To keep a case out of the pooled tables
 (different HAFS version, bad domain), add it to `EXCLUDED_CASES` in `pool_stats.py`.

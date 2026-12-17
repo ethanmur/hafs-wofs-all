@@ -240,3 +240,27 @@ def test_spinup_samples_read_the_withspinup_tables():
     got = pl.spinup_samples(pl.SAMPLE_SETS["all"])
     assert got["fixed"][0] == "_withspinup"
     assert got["allleads"][0] == "_allleads_withspinup"
+
+
+def test_errorbars_option_writes_two_labelled_sets(tables, tmp_path, capsys):
+    out = tmp_path / "figs"
+    base = ["--pooled-dir", str(tables), "--fig-dir", str(out), "--only",
+            "perf", "--dpi", "40", "--sample-set", "matched",
+            "--first-bucket", "exclude"]
+    pl.main(base)                                   # default: both sets
+    with_bars = sorted((out / "with-errorbars").glob("*.png"))
+    without = sorted((out / "no-errorbars").glob("*.png"))
+    assert with_bars and len(with_bars) == len(without)
+    assert all(p.stem.endswith("_errorbars") for p in with_bars)
+    assert all(p.stem.endswith("_noerrorbars") for p in without)
+    assert not list(out.glob("*.png"))              # nothing unlabelled
+    pl.main(base[:-4] + ["--sample-set", "matched", "--first-bucket",
+                         "exclude", "--errorbars", "with"])
+    assert pl.SETTINGS["bands"] is True
+    only_without = tmp_path / "w"
+    pl.main(["--pooled-dir", str(tables), "--fig-dir", str(only_without),
+             "--only", "perf", "--dpi", "40", "--sample-set", "matched",
+             "--first-bucket", "exclude", "--errorbars", "without"])
+    assert not (only_without / "with-errorbars").exists()
+    assert pl.SETTINGS["bands"] is False
+    pl.SETTINGS.update(bands=True, max_thresh=None)
