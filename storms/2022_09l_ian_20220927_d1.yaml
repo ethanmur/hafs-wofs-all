@@ -12,11 +12,25 @@ truth_source: mrms
 
 wofs:
   root: /work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/wofs-full/2022_IAN/20220927_d1
-  available: false   # no complete 3 h window in the archive
-  complete_windows: 0
+  available: true
+  complete_windows: 5
 
-# No scoring window: nothing complete to verify. Kept so the
-# deployment still shows up in every later table.
+# Scored period: first complete 3 h window start to last end.
+valid_start: 2022092718
+valid_end:   2022092809
+
+# HAFS members for a window: cycles of one configuration initialized
+# at most lookback_h before the window start and strictly before it.
+# A window is HAFS-eligible with at least min_members members, HFSA
+# and HFSB together; below that it is scored as WoFS-only.
+hafs:
+  lookback_h: 48
+  min_members: 8
+  init_start: 2022092518
+  init_end:   2022092806
+  models:
+    HFSA: /work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/hafs-2022-aws/2022-09l/HFSA
+    HFSB: /work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/hafs-2022-aws/2022-09l/HFSB
 
 # Obs products regridded onto the grid (truth_source is the one
 # the anomaly maps and comparisons are measured against).

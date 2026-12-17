@@ -19,10 +19,13 @@ wofs:
 valid_start: 2024092618
 valid_end:   2024092712
 
-# HAFS members for a window are the cycles of one configuration
-# initialized in (window_start - lookback_h, window_start].
+# HAFS members for a window: cycles of one configuration initialized
+# at most lookback_h before the window start and strictly before it.
+# A window is HAFS-eligible with at least min_members members, HFSA
+# and HFSB together; below that it is scored as WoFS-only.
 hafs:
   lookback_h: 48
+  min_members: 8
   init_start: 2024092418
   init_end:   2024092712
   models:
