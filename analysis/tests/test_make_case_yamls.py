@@ -60,12 +60,12 @@ def test_rendered_available_case_parses_with_expected_keys():
     assert cfg["wofs"]["root"].endswith("/2024_BERYL/20240708_d1")
 
 
-def test_2022_cases_read_hafs_from_the_retro_folder_and_others_do_not():
+def test_2022_cases_read_hafs_from_the_main_archive():
     win = [_win("2022-09-27 1800Z", "2022-09-27 2100Z")]
     ian = yaml.safe_load(mc.render_case(mc.build_case(
         {"storm": "2022_IAN", "deployment": "20220927_d1"}, win)))
     assert ian["storm_id"] == "2022-09l"
-    assert ian["hafs"]["models"]["HFSA"].endswith("/data/hafs-2022-aws/2022-09l/HFSA")
+    assert ian["hafs"]["models"]["HFSA"].endswith("/data/hafs/2022-09l/HFSA")
     assert ian["wofs"]["root"].endswith("/wofs-full/2022_IAN/20220927_d1")
     assert ian["best_track"].endswith("/bdeck/bal092022.dat")
     nicole = mc.build_case({"storm": "2022_NICOLE", "deployment": "20221109_d1"}, win)

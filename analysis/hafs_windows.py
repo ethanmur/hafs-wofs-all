@@ -198,6 +198,10 @@ def regrid_hafs_case(case, reader=None):
                          f"{case.res_km:g} km. Run build-grid first.")
 
     manifest = wm.build_manifest(case)
+    for note in manifest.notes:
+        if "not found" in note:
+            print(f"WARNING: {note}  (check hafs.models in {case.case_slug}"
+                  ".yaml)")
     jobs = work_list(case, manifest)
     cfgs = {c: _config(case, c, spec_string, grid_name)
             for c in case.hafs_models}

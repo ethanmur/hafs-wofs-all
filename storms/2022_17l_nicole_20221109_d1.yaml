@@ -29,8 +29,8 @@ hafs:
   init_start: 2022110718
   init_end:   2022111012
   models:
-    HFSA: /work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/hafs-2022-aws/2022-17l/HFSA
-    HFSB: /work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/hafs-2022-aws/2022-17l/HFSB
+    HFSA: /work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/hafs/2022-17l/HFSA
+    HFSB: /work2/noaa/aoml-hafs1/emurray/ppgc-hafs/data/hafs/2022-17l/HFSB
 
 # Obs products regridded onto the grid (truth_source is the one
 # the anomaly maps and comparisons are measured against).

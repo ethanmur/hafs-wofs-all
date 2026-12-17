@@ -49,12 +49,10 @@ STORMS = {
 }
 
 # HAFS archive folder under <orion>/data/ per WoFS storm folder; default "hafs".
-# The 2022 cases use NOAA's HAFSv1 retrospective rainfall, fetched with
-# fetch_hafs_aws.py, which is kept apart from the 2023-24 HAFSv2 archive.
-HAFS_DATA_DIR = {
-    "2022_IAN": "hafs-2022-aws",
-    "2022_NICOLE": "hafs-2022-aws",
-}
+# Override here for a storm kept apart from the main archive. The 2022 cases
+# (NOAA's HAFSv1 retro rainfall from fetch_hafs_aws.py) now sit in data/hafs
+# with the rest, so nothing is overridden.
+HAFS_DATA_DIR = {}
 DEFAULT_HAFS_DIR = "hafs"
 
 # The public MRMS archive (s3://noaa-mrms-pds) starts in October 2020, so the
