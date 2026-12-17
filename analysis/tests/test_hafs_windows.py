@@ -121,7 +121,7 @@ def test_files_are_named_like_the_wofs_files_in_a_folder_per_configuration(
     assert three.hafs_window_path("HFSA", T(2024, 10, 9, 21),
                                   T(2024, 10, 9, 12)).name.endswith("_3km.nc")
     assert case.hafs_budget_csv_path("HFSA").name == (
-        "regrid_budget_2024092600_2024092602.csv")
+        "regrid_budget_2024092600_2024092602_6km.csv")
 
 
 # --- the work list ----------------------------------------------------------

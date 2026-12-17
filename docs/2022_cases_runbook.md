@@ -16,14 +16,16 @@ Run on Orion from the repo, with `module load miniconda3; conda activate hafs`.
 
 ## 1. Put the laptop downloads in place
 
-Globus the laptop folder `hafs-2022-aws` to `$ROOT/data/hafs-2022-aws`, then:
+Globus the laptop folder `hafs-2022-aws` to Orion, move its storm folders
+(`2022-09l/`, `2022-17l/`) into `$ROOT/data/hafs/`, and keep `adeck/` where you can
+find it (below uses `$ROOT/data/hafs-2022-aws/adeck`). Then:
 
 ```bash
 mkdir -p $ROOT/data/adeck
 cp $ROOT/data/hafs-2022-aws/adeck/aal*2022.dat $ROOT/data/adeck/
 ```
 
-The cycle files must read `$ROOT/data/hafs-2022-aws/2022-09l/HFSA/<YYYYMMDDHH>/09l.<YYYYMMDDHH>.hfsa.parent.atm.f<LLL>.grb2`
+The cycle files must read `$ROOT/data/hafs/2022-09l/HFSA/<YYYYMMDDHH>/09l.<YYYYMMDDHH>.hfsa.parent.atm.f<LLL>.grb2`
 (the layout the case YAMLs point at). The two `aal*2022.dat` files are the retro
 HFSA/HFSB forecast tracks in a-deck format. **Do not run `fetch_bdecks.py --adeck`
 for these storms**: the NHC a-deck does not hold the retro forecasts.
@@ -39,19 +41,19 @@ python analysis/fetch_bdecks.py --inventory
 
 ```bash
 python analysis/wofs_inventory.py $ROOT/data/wofs-full --csv wofs_inventory.csv --windows-csv wofs_windows.csv
-python analysis/hafs_inventory.py $ROOT/data/hafs $ROOT/data/hafs-2022-aws --wofs-windows wofs_windows.csv --members-csv hafs_members.csv
+python analysis/hafs_inventory.py $ROOT/data/hafs --wofs-windows wofs_windows.csv --members-csv hafs_members.csv
 python analysis/make_case_yamls.py wofs_inventory.csv wofs_windows.csv --out-dir storms
 git diff --stat storms/ wofs_inventory.csv wofs_windows.csv hafs_members.csv
 ```
 
 `make_case_yamls.py` rewrites every YAML. Check that only the three 2022 files
 change among `storms/` (the 2023-24 ones should not). `hafs_inventory.py` takes
-both HAFS roots, so one members table covers all years.
+one or more HAFS roots; with 2022 in `data/hafs` one root covers all years.
 
 ## 4. Check the 2022 windows before going on
 
 - The three YAMLs should now say `wofs.available: true`, with `valid_start`,
-  `valid_end` and a `hafs:` block whose models point at `data/hafs-2022-aws/`.
+  `valid_end` and a `hafs:` block whose models point at `data/hafs/` (where the files are; a wrong path gives "0 pairs" in `regrid-hafs`).
 - Read the `hafs_members.csv` rows for 2022. The member rule needs 8 cycles
   (HFSA + HFSB together) initialized in the 48 h before each window. Nicole's
   server holds cycles only from 9 Nov 00Z, so early Nicole windows will be

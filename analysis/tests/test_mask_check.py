@@ -112,7 +112,7 @@ def test_both_figures_are_drawn_and_counts_printed(tmp_path, capsys):
     case = _case(tmp_path)
     files = mc.plot_mask_check(case)
     names = sorted(p.name for p in files)
-    base = "2024_02l_beryl_20240708_d1_mask_check"
+    base = "2024_02l_beryl_20240708_d1_6km_mask_check"
     assert names == [f"{base}_2024070821.png", f"{base}_2024070900.png",
                      f"{base}_coverage.png"]
     assert all(p.exists() and p.stat().st_size > 0 for p in files)

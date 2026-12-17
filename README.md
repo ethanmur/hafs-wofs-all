@@ -4,7 +4,8 @@ Case-driven tools for verifying 3 h tropical-cyclone rainfall from HAFS (HFSA,
 HFSB cycles) and the WoFS 18-member ensemble against MRMS (Stage IV is the
 sensitivity product). Each WoFS deployment is one case: every product is
 regridded to that deployment's 900 x 900 km domain on a common grid (3 km is
-the working resolution; 6 km is the default and `--res-km N` changes it), and
+the default and the working resolution; `--res-km 6` or `grid.res_km` changes it;
+every output name carries `_3km` or `_6km`), and
 scoring uses absolute-clock 3 h windows. `docs/analysis_plan.md` is the
 authoritative design, phase by phase.
 

@@ -18,6 +18,11 @@ echo "ROOT=$ROOT"   # must print the path; an empty ROOT turns $ROOT/data/... in
 CASE=storms/<year>_<id>_<name>_<deployment>.yaml   # e.g. storms/2022_09l_ian_20220927_d1.yaml
 ```
 
+Everything runs at **3 km by default** (the WoFS native grid), and **every** regridded file, grid, mask and
+grid_stat file carries `_3km` or `_6km` in its name. `--res-km 6` gives 6 km.
+Grids and masks built before this rule have no label and are not read: rerun
+`build-grid` and `build-mask` (B3) once per case.
+
 A **case** is one WoFS deployment (e.g. `20220927_d1`) of one storm. A storm with
 several deployments is several cases that share one HAFS archive.
 
@@ -46,7 +51,7 @@ STORMS = {
     ...
     "2022_IAN": ("2022-09l", "Ian", "bal092022.dat"),   # WoFS folder -> (HAFS id, name, b-deck)
 }
-HAFS_DATA_DIR = {"2022_IAN": "hafs-2022-aws"}            # only if not the default data/hafs
+HAFS_DATA_DIR = {}    # storm -> folder under data/, only for one kept apart from data/hafs
 ```
 
 The key is the WoFS folder name under `$ROOT/data/wofs-full/`. Add the HAFS id to
@@ -76,9 +81,10 @@ for every 6-hourly cycle from 48 h before the first WoFS window to the last.
 $ROOT/data/<hafs dir>/<YYYY>-<id>/<HFSA|HFSB>/<YYYYMMDDHH>/<id>.<YYYYMMDDHH>.<hfsa|hfsb>.parent.atm.f<LLL>.grb2
 ```
 
-`<hafs dir>` is `hafs` unless `HAFS_DATA_DIR` says otherwise. Check what landed
-with `python analysis/hafs_inventory.py $ROOT/data/hafs [$ROOT/data/hafs-2022-aws ...]`
-(several roots allowed).
+`<hafs dir>` is `hafs` (the 2022 retro files live there too) unless `HAFS_DATA_DIR`
+says otherwise. Check what landed with `python analysis/hafs_inventory.py $ROOT/data/hafs`
+(several roots allowed). The case YAML's `hafs.models` paths must match where the
+files are: `regrid-hafs` finding 0 pairs usually means they do not.
 
 ### A1. 2023-24: operational HAFSv2, pulled from storage
 
@@ -116,9 +122,10 @@ rainfall by byte range, so it is small enough for a laptop.
 # [laptop]  --dry-run first; --cycles to limit; --tracks also builds the retro a-deck
 python analysis/fetch_hafs_aws.py --case ian --configs HFSA HFSB --tracks --dry-run
 python analysis/fetch_hafs_aws.py --case ian --configs HFSA HFSB --tracks
-# then Globus  <laptop>/hafs-2022-aws  ->  $ROOT/data/hafs-2022-aws
+# then Globus  <laptop>/hafs-2022-aws/<YYYY>-<id>/*  ->  $ROOT/data/hafs/<YYYY>-<id>/
+#   (i.e. merge the storm folders into data/hafs; keep adeck/ for the next line)
 # [login]  retro a-decks go where plot-hafs-tracks looks
-mkdir -p $ROOT/data/adeck && cp $ROOT/data/hafs-2022-aws/adeck/a*2022.dat $ROOT/data/adeck/
+mkdir -p $ROOT/data/adeck && cp <where adeck/ landed>/a*2022.dat $ROOT/data/adeck/
 ```
 
 A storm other than Ian/Nicole needs a `CASES` entry in `fetch_hafs_aws.py`
@@ -173,7 +180,7 @@ a-deck must be built from your own run's `parent.trak.atcfunix` files:
 
 ```bash
 python analysis/wofs_inventory.py $ROOT/data/wofs-full --csv wofs_inventory.csv --windows-csv wofs_windows.csv
-python analysis/hafs_inventory.py $ROOT/data/hafs $ROOT/data/hafs-2022-aws \
+python analysis/hafs_inventory.py $ROOT/data/hafs \
     --wofs-windows wofs_windows.csv --members-csv hafs_members.csv
 python analysis/make_case_yamls.py wofs_inventory.csv wofs_windows.csv --out-dir storms
 git diff --stat storms/        # only the new/changed cases should differ
@@ -187,7 +194,7 @@ WoFS 3 h window is written with `wofs.available: false` and cannot be run.
 
 ```bash
 python analysis/run.py $CASE build-grid       # verification grid from the WoFS domain
-python analysis/run.py $CASE build-mask       # where the obs can be trusted
+python analysis/run.py $CASE build-mask       # where the obs can be trusted   # both build-grid and build-mask write _3km files, so rerun them once if you only have 6 km ones
 python analysis/run.py $CASE build-manifest   # every window and what is on disk for it
 
 # or build the grid for every case at once (~30 s each); check the maps and the grid json
@@ -232,7 +239,7 @@ hour (13 UTC): bucket labels are hour-ends.
 ### B5. Regrid everything onto the grid **[compute]**
 
 Needs `module load met` (eccodes comes with the conda env). Submit one job per
-case; add `--res-km N` or `--sources mrms` to any step if you use them. Your
+case; 3 km is the default, so no flag is needed; add `--res-km 6` or `--sources mrms` to any step only if you want them. Your
 existing example is `$ROOT/code-local/jobs/helene_regrid.sh` (runs one case's YAML):
 copy it and change the YAML, or use the template below. Check the output when done
 (one `.nc` per product per hour in `$ROOT/data/stage-iv-regrid/` and

@@ -22,7 +22,8 @@ Revised 2026-10-19 for the WoFS-domain scope (previous plan: best-track grid,
   WoFS files and keeps their projection (900 x 900 km). The test region is the
   full grid, so the statistics measure WoFS and HAFS skill for *all* rainfall
   in the box, not only TC rainfall.
-- **6 km resolution** (configurable), built by 2 x 2 aggregation of the native
+- **3 km resolution** (the default; `--res-km 6` gives 6 km), the native WoFS
+  grid. A 6 km run is built by 2 x 2 aggregation of the native
   3 km WoFS grid, so cell edges coincide with WoFS cells. HAFS parent is
   6.67 km north-south and 5.1–5.8 km east-west at landfall latitudes, so 6 km
   asks the least of HAFS's interpolation. The upscaling is of WoFS (3 -> 6 km)
@@ -79,17 +80,17 @@ Revised 2026-10-19 for the WoFS-domain scope (previous plan: best-track grid,
   `stage4_regrid_dir`, `mrms_regrid_dir`, `regrid_plot_dir`, `mask_dir`, `mask_plot_dir`, `manifest_dir`,
   `wofs_regrid_1h_dir`, `wofs_regrid_3h_dir`, `log_dir`).
 
-  **Resolution.** 6 km is the default and adds nothing to any name, so every
-  default path above is exactly as written. Another resolution (`grid.res_km` in
-  the YAML, or `--res-km N` on any `run.py` command, which needs no copy of the
-  YAML) adds its label only where names would collide with the default run's:
-  `<case>_3km_grid.json`, `<case>_3km_grid.png`,
-  `regrid_budget_<start>_<end>_3km.csv`, and the map folder
-  `<deployment>_<storm>_3km/`. The regridded files and `regrid_settings_*.txt`
-  already carry the label (`2024092707_stage4_3km.nc`) and share the
-  deployment's folder. `regrid-obs` stops if the grid JSON it reads is not the
-  resolution of the run, so files labelled 3km can never be written onto the
-  6 km grid.
+  **Resolution.** 3 km is the default (`grid.res_km` in the YAML, or `--res-km N`
+  on any `run.py` command, which needs no copy of the YAML). Every resolution,
+  the default included, labels every name that depends on it, so no file leaves
+  its resolution in doubt: `<case>_3km_grid.json`, `<case>_3km_grid.png`,
+  `<case>_3km_obs_valid.nc`, `regrid_budget_<start>_<end>_3km.csv`, the grid_stat
+  files, and the map folder `<deployment>_<storm>_3km/` (6 km: `_6km`). The
+  regridded files and `regrid_settings_*.txt` carry the label too
+  (`2024092707_stage4_3km.nc`) and share the deployment's folder. `regrid-obs`
+  stops if the grid JSON it reads is not the resolution of the run, so files
+  labelled 3km can never be written onto the 6 km grid. Names written before this
+  rule at 6 km, with no label, are not read.
 - **Simultaneous deployments are a feature.** A storm can have two WoFS
   domains running at once (separate `dN` runs, different grids), and each is
   verified on its own grid. The same valid window therefore appears once per

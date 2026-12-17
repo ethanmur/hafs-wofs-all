@@ -7,8 +7,9 @@
 
 Loads a per-deployment case (deployment_case.py) and runs one command:
   build-grid    build this deployment's verification grid: the WoFS domain
-                read from the WoFS files and coarsened to grid.res_km (6 km),
-                written to <grid_json_dir>/<case>_grid.json with the MET grid
+                read from the WoFS files and coarsened to grid.res_km (3 km, the WoFS
+                native grid, unless set; 6 km = 2 x 2 blocks),
+                written to <grid_json_dir>/<case>_3km_grid.json with the MET grid
                 spec, plus a sanity map in grid_plot_dir (grid outline, best
                 track by ATCF status)
   build-mask    the observation-validity mask on that grid: where Stage IV /
@@ -114,9 +115,10 @@ Obs products come from the case's regrid.sources (stage4 and mrms in the
 generated cases); --sources picks them for one run, e.g. `regrid-obs --sources
 mrms` regrids MRMS alone, without needing the raw Stage IV files.
 
-Resolution is 6 km unless a case sets grid.res_km or the run passes --res-km;
-only a non-default resolution adds its label to output names, so the default
-run's files never move.
+Resolution is 3 km unless a case sets grid.res_km or the run passes --res-km.
+Every resolution, the default included, labels its output names (_3km, _6km),
+so no file leaves its resolution in doubt. Names written by older runs at 6 km
+without a label are not read; rename or regenerate them.
 
 The mask buffer is 150 km unless a case sets masks.coast_buffer_km or the run
 passes --coast-km N (e.g. 50 for the sensitivity test); another buffer adds

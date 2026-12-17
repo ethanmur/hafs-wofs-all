@@ -14,7 +14,9 @@ from typing import Optional
 
 import yaml
 
-DEFAULT_RES_KM = 6.0
+DEFAULT_RES_KM = 3.0
+# Every resolution, the default included, labels every name it writes
+# (`_3km`, `_6km`), so a file never leaves its resolution in doubt.
 TRUTH_SOURCES = ("stage4", "mrms")
 TOP_KEYS = {"storm_name", "storm_id", "deployment", "best_track",
             "truth_source", "wofs", "valid_start", "valid_end", "hafs",
@@ -66,11 +68,8 @@ def _unknown(block, allowed, where):
 
 
 def _resolution_dir(path, res_km):
-    """A plot folder for the default resolution is used as written; another
-    resolution gets its own sibling (20240927_d1_helene_3km), so its maps never
-    overwrite the default run's."""
-    if res_km == DEFAULT_RES_KM:
-        return path
+    """A plot folder always carries its resolution, as a sibling of the YAML's
+    folder (20240927_d1_helene_3km), so no run's maps overwrite another's."""
     return path.with_name(f"{path.name}_{res_km:g}km")
 
 
@@ -184,10 +183,10 @@ class DeploymentCase:
 
     @property
     def res_suffix(self):
-        """"" at the default 6 km, so every default path is unchanged; any
-        other resolution adds `_<res>km` to the names that would otherwise
-        collide with the default run's (grid JSON, grid map, budget CSV)."""
-        return "" if self.res_km == DEFAULT_RES_KM else f"_{self.res_label}"
+        """`_<res>km` (`_3km`, `_6km`) on every name that depends on the
+        resolution (grid JSON, grid map, mask, budget CSV, grid_stat files),
+        the default resolution included."""
+        return f"_{self.res_label}"
 
     @property
     def mask_suffix(self):

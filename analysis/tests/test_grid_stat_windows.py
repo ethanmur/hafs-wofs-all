@@ -165,10 +165,10 @@ def test_settings_load_from_the_yaml_and_are_validated(tmp_path):
 
 def test_names_carry_resolution_and_buffer_only_off_default(tmp_path):
     path = _write(tmp_path, _generated(GOOD))
-    base = dc.from_yaml(path)
-    assert base.grid_stat_tag == ""
+    base = dc.from_yaml(path, res_km=6.0)   # every resolution is labelled
+    assert base.grid_stat_tag == "_6km"
     assert base.grid_stat_conf_path.name == (
-        "GridStat_2024_02l_beryl_20240708_d1.conf")
+        "GridStat_2024_02l_beryl_20240708_d1_6km.conf")
     both = dc.from_yaml(path, res_km=3.0, coast_km=50.0)
     assert both.grid_stat_tag == "_3km_coast50km"
     assert both.grid_stat_mask_path.name == (

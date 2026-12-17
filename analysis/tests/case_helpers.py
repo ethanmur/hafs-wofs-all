@@ -25,7 +25,8 @@ def make_case(tmp_path, **overrides):
         wofs_root=tmp_path / "wofs" / "2024_BERYL" / "20240708_d1",
         wofs_available=True, complete_windows=3,
         valid_start=datetime(2024, 9, 26, 0),
-        valid_end=datetime(2024, 9, 26, 2))
+        valid_end=datetime(2024, 9, 26, 2),
+        res_km=6.0)   # the fixtures are built on 6 km grids; the project default is 3 km
     kwargs.update({d: tmp_path / d for d in _DIRS})
     kwargs.update(overrides)
     return dc.DeploymentCase(**kwargs)

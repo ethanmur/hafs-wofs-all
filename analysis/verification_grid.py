@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-DEFAULT_RES_KM = 6.0
+DEFAULT_RES_KM = 3.0
 
 
 # =============================================================================

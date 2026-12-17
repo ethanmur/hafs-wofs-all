@@ -18,7 +18,7 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 
 - ✅ One grid per WoFS deployment; the unit of work is (storm, deployment).
 - ✅ The WoFS native domain is the verification domain (900 x 900 km, WoFS projection), all rainfall in the box.
-- ✅ Resolution is configurable (6 km default, 3 km used for the statistics), built by block-averaging the 3 km WoFS grid.
+- ✅ Resolution is configurable (3 km default, used for the statistics; 6 km by `--res-km 6`, built by block-averaging the 3 km WoFS grid).
 - ✅ No track swath; storm proximity is a per-window diagnostic, not a mask (G3).
 - ✅ Observation validity mask (150 km US-land buffer, `--coast-km` for sensitivity) excludes cells with no truth.
 - ✅ HAFS cycle range (`init_start`/`init_end`) is independent of the scored period (`valid_start`/`valid_end`).
