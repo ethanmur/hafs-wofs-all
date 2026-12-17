@@ -138,9 +138,24 @@ def index_stage4_hourly(cache_dir_str):
     run, so it's built once and reused for every hour requested.
     """
     idx = {}
+    unreadable = []
     for path in stage4_hourly_files(cache_dir_str):
-        for vt in _stage4_1h_valid_times(str(path)):
+        try:
+            times = _stage4_1h_valid_times(str(path))
+        except Exception as exc:   # one bad file must not hide the good ones
+            unreadable.append((Path(path).name, f"{type(exc).__name__}: {exc}"))
+            continue
+        for vt in times:
             idx.setdefault(vt, []).append(path)
+    if unreadable:
+        import sys
+        print(f"WARNING: {len(unreadable)} Stage IV file(s) in {cache_dir_str} "
+              "could not be read as GRIB and were skipped (hours that only "
+              "they hold will be reported missing):", file=sys.stderr)
+        for name, why in unreadable[:10]:
+            print(f"  {name}: {why}", file=sys.stderr)
+        if len(unreadable) > 10:
+            print(f"  ... and {len(unreadable) - 10} more", file=sys.stderr)
     return idx
 
 
