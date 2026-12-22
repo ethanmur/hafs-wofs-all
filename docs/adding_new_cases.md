@@ -278,6 +278,17 @@ python analysis/run.py $CASE plot-mask-check   # validity mask vs truth
 
 ### B7. Score **[compute: SLURM]**
 
+Optional but recommended first: the ensemble mean and probability-matched mean (PMM)
+fields. `build-ensembles` reads the regridded WoFS and HAFS members and writes
+`$ROOT/data/ensemble-regrid/<deployment>_<storm>/` (WoFS: one ensemble per init;
+HAFS: HFSA, HFSB and HFSA+HFSB lagged cycles per window, labelled by the youngest
+cycle). `grid-stat` then scores them like members; rerun it after any new regrid
+(only changed ensembles are rewritten and rescored).
+
+```bash
+python analysis/run.py $CASE build-ensembles
+```
+
 `grid-stat` runs `SLURM_CPUS_PER_TASK` MET calls at once and resumes where it
 stopped; one job per case.
 
@@ -304,8 +315,20 @@ python analysis/bootstrap_stats.py --csv-dir $CSV --out-dir $POOLED --matched fi
 python analysis/bootstrap_stats.py --csv-dir $CSV --out-dir $POOLED --matched leads               # matched, lead 6 h (+ paired differences)
 python analysis/bootstrap_stats.py --csv-dir $CSV --out-dir $POOLED --matched windows --pool-leads --no-loo   # matched, all leads summed
 python analysis/plot_stats.py --pooled-dir $POOLED --fig-dir $ROOT/figures/stats-categorical-continuous
-# add --errorbars with|without to write only one set (default: both)
+# error bars are off by default; --errorbars with|both adds the bootstrap bands
+# ensembles (after build-ensembles + grid-stat + parse-stat + pool + bootstrap):
+python analysis/plot_stats.py --pooled-dir $POOLED --fig-dir $ROOT/figures/stats-categorical-continuous \
+    --ensemble-mean true --ensemble-pmmean true            # members plus both ensemble products
+python analysis/plot_stats.py --pooled-dir $POOLED --fig-dir $ROOT/figures/stats-categorical-continuous \
+    --ensemble-mean true --ensemble-pmmean true --all-members false   # ensembles alone
 ```
+
+`--ensemble-mean` / `--ensemble-pmmean` (true or false, default false) add the
+ensemble mean / probability-matched mean of WoFS, HFSA, HFSB and pooled HAFS (dashed /
+dotted lines, names gain `_ensmean` / `_enspmm`); `--all-members` (default true) set to
+false leaves the single members out. The bootstrap tables then also hold paired
+differences such as `wofspmm - wofs` and `hafspmm - hafsmean`, which say whether
+averaging adds skill. A lagged HAFS ensemble is labelled by its youngest cycle's lead.
 
 `plot_stats.py` writes two sets of the same figures: with the 95 % window-bootstrap
 error bars/bands (`<fig-dir>/with-errorbars/`, names end `_errorbars`) and without
@@ -327,6 +350,22 @@ python analysis/run.py $CASE storm-location     # domain center vs best track an
 python analysis/run.py $CASE plot-tc-location
 python analysis/run.py $CASE plot-hafs-tracks   # needs the a-deck from B1
 ```
+
+### B10. Member maps and ensemble maps **[login]**
+
+```bash
+# percent of WoFS and HAFS members at or above 25 mm / 3 h, beside MRMS, per window
+python analysis/run.py $CASE plot-swaths                  # --thresh-mm 25 is the default
+# -> $ROOT/figures/ensemble-swaths/swaths_<case>_<window end>_ge25mm.png
+# ensemble mean and PM mean next to the observations (needs build-ensembles from B7)
+python analysis/run.py $CASE plot-ensembles
+# -> $ROOT/figures/ensemble-means/ensmean_<case>_<window end>.png and enspmm_...png
+#    six panels: WoFS | HAFS A+B | HFSA | HFSB | MRMS | Stage IV; a blank panel = not available
+```
+
+To see how the members performed for the 2022 cases, run both for each 2022 YAML
+(`for Y in "$REPO"/storms/2022*.yaml; do python analysis/run.py "$Y" plot-swaths; done`);
+the maps also sit in the same folders as the other cases, one file per window.
 
 > **Your notes** (job sizes that worked, queue times, gotchas per step):
 >

@@ -56,6 +56,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import accum_windows as aw
+import ens_sources as es
 import mask_check
 import masks
 import met_regrid
@@ -442,6 +443,11 @@ def work_list(case):
                                        w.end, config.lower(), case.res_label):
                 jobs.append(Job(w, f"{config.lower()}_c{init:%Y%m%d%H}",
                                 path, OBS_NAME, truth, out_dir))
+        for source in es.SOURCES:            # ensemble means and PM means
+            for init, path in runs_for(case.ensemble_regrid_dir, w.end, source,
+                                       case.res_label):
+                jobs.append(Job(w, es.ensemble_tag(source, init), path,
+                                OBS_NAME, truth, out_dir))
     return jobs, skipped
 
 

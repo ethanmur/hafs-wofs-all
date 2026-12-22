@@ -314,6 +314,14 @@ class DeploymentCase:
             f"{end:%Y%m%d%H}_i{init:%Y%m%d%H%M}_{config.lower()}_"
             f"{self.res_label}.nc")
 
+    @property
+    def ensemble_regrid_dir(self):
+        """Ensemble mean / probability-matched mean files of this deployment:
+        data/ensemble-regrid/<dep>_<storm>/, beside data/hafs-regrid/ (derived
+        from the YAML's hafs_regrid_dir, so no new key)."""
+        base = self.hafs_regrid_dir
+        return base.parent.parent / "ensemble-regrid" / base.name
+
     def hafs_budget_csv_path(self, config):
         """The HAFS regrid check, beside the files it describes."""
         return self.hafs_regrid_dir_for(config) / (

@@ -9,7 +9,7 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 
 1. 🔧 `plot-swaths` built: WoFS (blue, left) vs HAFS (vermillion, right, HFSA+HFSB pooled), percent of members at or above `--thresh-mm` (default 25 mm / 3 h), now 3 panels (WoFS | HAFS | MRMS with truth contour and full best track), larger fonts, darker 100% end, MRMS in mm with round ticks; rerun on Orion and check.
 2. ✅ 0-3 h HAFS period included by default (2026-12-04; `--no-spinup` / `--first-bucket exclude` to leave it out; included files end `_withspinup`); tables and figures to regenerate on Orion.
-3. ⏳ WoFS and HAFS ensembles (HFSA, HFSB, all HAFS): ensemble mean and PMM scored like members, then paired comparison with members.
+3. 🔧 WoFS and HAFS ensembles (HFSA, HFSB, all HAFS): `build-ensembles` + `grid-stat` score mean and PMM like members; `plot_stats --ensemble-mean/--ensemble-pmmean/--all-members` (error bars now off by default); `plot-ensembles` 6-panel maps (WoFS, HAFS A+B, HFSA, HFSB, MRMS, Stage IV). Built 2026-12-22, run on Orion pending.
 4. ⏳ Inland vs landfalling verification: you classify domains/windows from the storm-location tables, then repeat the statistics per class.
 - ⏳ G3 stratification (storm distance): step 1 (`storm-location` printout) done; check all 11 domains, then the stratification.
 - 🔧 `plot-tc-location`: built on synthetic data; check on the real domains (`plot-hafs-tracks` is confirmed).
@@ -41,7 +41,7 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 
 ### Deferred
 
-- ⏳ Probability-matched means and ensemble verification (now queued: item 3 above; probabilistic scores stay in G2).
+- 🔧 Probability-matched means and ensemble verification (built, item 3 above; probabilistic scores stay in G2).
 - ⏳ Storm-proximity stratification (now G3 in Phase F, To Complete).
 - ⏳ Object-based verification (MODE/MTD).
 - ⏳ TC-RMW storm-relative composites.

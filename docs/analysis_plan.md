@@ -1271,7 +1271,20 @@ under To Consider).
      windows. Whether to make `include` the default waits on the example plots.
      Unchecked: that the f003 file carries an `A3` APCP record (a missing one
      shows as `no_bucket` in the regrid budget CSV).
-  3. **WoFS and HAFS ensembles, mean and probability-matched mean (PMM), scored
+  3. **(built 2026-12-22; run on Orion pending)** `build-ensembles` writes the
+     eight products (`wofs`, `hfsa`, `hfsb`, `hafs` x `mean`, `pmm`; module
+     `ensemble_fields.py`, names in `ens_sources.py`) under
+     `data/ensemble-regrid/<dep>_<storm>/`; MODEL tags `wofsmean_i<init12>`,
+     `hfsapmm_c<youngest cycle10>`; `grid-stat` scores them, `parse-stat` reads the
+     tags, `pool_stats.matched` ignores them when choosing windows (they follow the
+     windows and leads of the members), `bootstrap_stats.ENSEMBLE_PAIRS` adds paired
+     differences (mean vs members, PMM vs members and vs mean, WoFS vs HAFS
+     ensembles). `plot_stats.py --ensemble-mean/--ensemble-pmmean/--all-members`
+     (true/false) choose the sources; error bars now default off. `plot-ensembles`
+     draws WoFS | HAFS A+B | HFSA | HFSB | MRMS | Stage IV maps per window, separate
+     figures for mean and PMM. Design: ensemble = all cycles in the window's sample,
+     labelled by the youngest cycle's lead. Original plan:
+     WoFS and HAFS ensembles, mean and probability-matched mean (PMM), scored
      like single members.** WoFS is designed as an ensemble, and single members
      understate it. Build, per window: the WoFS ensemble (the 18 members of one
      init); HAFS lagged ensembles from the cycles in the window's sample, HFSA

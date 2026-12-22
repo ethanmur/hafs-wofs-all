@@ -38,11 +38,19 @@ with its 95 % window-bootstrap band.
   perfdiag_thresh-<t>mm_...        with CSI contours and bias lines; shapes are
   perfdiag_all_...                 models, colours thresholds
 
+Ensembles: `--ensemble-mean true` and `--ensemble-pmmean true` (default false)
+add the ensemble mean / probability-matched mean of WoFS, HFSA, HFSB and the
+pooled HAFS (dashed / dotted lines, one marker shape each) from the sources
+build-ensembles + grid-stat + parse-stat + pool_stats + bootstrap_stats made;
+`--all-members false` (default true) leaves the single members out so the
+ensembles can be compared on their own. Names gain _ensmean, _enspmm, _nomembers.
+The HAFS ensembles are lagged cycles labelled by their youngest cycle's lead.
+
 `--errorbars` picks the two sets of figures: `with` draws the 95 % window-bootstrap
 bands, crosses and error bars (written to <fig-dir>/with-errorbars/, names gain
 _errorbars); `without` draws the same figures with none of them
-(<fig-dir>/no-errorbars/, names gain _noerrorbars); `both` (default) writes both
-sets. `--no-bands` is the old spelling of `--errorbars without`, kept without the
+(<fig-dir>/no-errorbars/, names gain _noerrorbars); `both` writes both
+sets; the default is `without` (no error bars). `--no-bands` is the old spelling of `--errorbars without`, kept without the
 subfolder and name suffix. `--max-thresh` (default 75 mm) drops the thinner, noisier thresholds above it.
 The per-model figures of a score share one y range, set from the largest values
 across the models, so they compare at a glance.
@@ -64,14 +72,56 @@ import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import ens_sources as es
+
 MIN_EVENTS = 1000
 # Set by make_all for one run: draw the bootstrap bands, and the highest
 # threshold (mm) plotted (None: all).
-SETTINGS = {"bands": True, "max_thresh": None}
-MODELS = ("hfsa", "hfsb", "wofs")
+SETTINGS = {"bands": True, "max_thresh": None, "models": None}
+MODELS = ("hfsa", "hfsb", "wofs")                    # the single members
+# Ensemble products (build-ensembles): same family colours, a dashed (mean) or
+# dotted (probability-matched mean) line, and one marker shape per source.
+ENSEMBLE_MODELS = {
+    "mean": ("hfsamean", "hfsbmean", "wofsmean", "hafsmean"),
+    "pmm": ("hfsapmm", "hfsbpmm", "wofspmm", "hafspmm"),
+}
 LABEL = {"hfsa": "HFSA", "hfsb": "HFSB", "wofs": "WoFS"}
-COLOR = {"hfsa": "#0072B2", "hfsb": "#E69F00", "wofs": "#222222"}
-MARKER = {"hfsa": "D", "hfsb": "s", "wofs": "o"}
+LABEL.update({s: es.label(s) for s in es.SOURCES})
+_FAMILY_COLOR = {"hfsa": "#0072B2", "hfsb": "#E69F00", "wofs": "#222222",
+                 "hafs": "#009E73"}          # Okabe-Ito blue, orange, black,
+COLOR = {m: _FAMILY_COLOR[m] for m in MODELS}      # bluish green (no red)
+COLOR.update({s: _FAMILY_COLOR[es.split(s)[0]] for s in es.SOURCES})
+MARKER = {"hfsa": "D", "hfsb": "s", "wofs": "o",
+          "hfsamean": "P", "hfsbmean": "X", "wofsmean": "*", "hafsmean": "^",
+          "hfsapmm": "p", "hfsbpmm": "h", "wofspmm": "8", "hafspmm": "v"}
+LINESTYLE = {m: "-" for m in MODELS}
+LINESTYLE.update({s: "--" if s.endswith("mean") else ":" for s in es.SOURCES})
+
+
+def active():
+    """The sources drawn by the current run (members and/or ensembles)."""
+    return tuple(SETTINGS["models"] or MODELS)
+
+
+def choose_models(all_members=True, ensemble_mean=False,
+                  ensemble_pmmean=False):
+    """The sources the three plot flags select, members first."""
+    models = (MODELS if all_members else ())
+    if ensemble_mean:
+        models += ENSEMBLE_MODELS["mean"]
+    if ensemble_pmmean:
+        models += ENSEMBLE_MODELS["pmm"]
+    return models
+
+
+def models_suffix(all_members=True, ensemble_mean=False, ensemble_pmmean=False):
+    """File-name ending for a non-default model choice ("" by default)."""
+    parts = ([] if all_members else ["nomembers"]) \
+        + (["ensmean"] if ensemble_mean else []) \
+        + (["enspmm"] if ensemble_pmmean else [])
+    return "_" + "-".join(parts) if parts else ""
 CELLS = {"all": "all cells", "wet": "wet cells"}
 
 SCORES = {                                  # key: (axis label, table)
@@ -164,7 +214,10 @@ def _windows_note(df, what):
     lo, hi = int(d["n_windows"].min()), int(d["n_windows"].max())
     n = f"{lo}" if lo == hi else f"{lo}-{hi}"
     band = "; 95 % window-bootstrap band" if SETTINGS["bands"] else ""
-    return f"{what}; {n} windows{band}; WoFS pools its members"
+    ens = ("; dashed = ensemble mean, dotted = probability-matched mean; HAFS "
+           "ensembles are lagged cycles, at the youngest cycle's lead"
+           if any(es.is_ensemble(m) for m in active()) else "")
+    return f"{what}; {n} windows{band}; WoFS pools its members{ens}"
 
 
 # =============================================================================
@@ -291,12 +344,12 @@ def plot_lead_by_threshold(df, score, t, fig_dir, tag, dpi):
     label, _ = SCORES[score]
     sub = df[df["thresh_mm"] == t]
     fig, ax = _axes()
-    for m in MODELS:
+    for m in active():
         d = sub[sub["source"] == m].sort_values("lead_h")
         if d.empty:
             continue
         _line(ax, d["lead_h"], d[score], d[f"{score}_lo"], d[f"{score}_hi"],
-              COLOR[m], label=LABEL[m], marker=MARKER[m],
+              COLOR[m], label=LABEL[m], marker=MARKER[m], ls=LINESTYLE[m],
               thin=d["obs_events"] < MIN_EVENTS)
     ax.set_xlabel("Lead time at window end (h)")
     ax.set_ylabel(label)
@@ -312,7 +365,7 @@ def plot_rmse_lead(sl, fig_dir, tag, dpi):
     ylim = lock_ylims(sl, ["rmse"])["rmse"]
     """RMSE vs lead: per model (all and wet cells) and per cell set (models)."""
     paths = []
-    for m in MODELS:
+    for m in active():
         d = sl[sl["source"] == m]
         if d.empty:
             continue
@@ -330,13 +383,14 @@ def plot_rmse_lead(sl, fig_dir, tag, dpi):
         paths.append(p)
     for cell in ("all", "wet"):
         fig, ax = _axes()
-        for m in MODELS:
+        for m in active():
             e = sl[(sl["source"] == m) & (sl["cell_set"] == cell)
                    ].sort_values("lead_h")
             if e.empty:
                 continue
             _line(ax, e["lead_h"], e["rmse"], e["rmse_lo"], e["rmse_hi"],
-                  COLOR[m], label=LABEL[m], marker=MARKER[m])
+                  COLOR[m], label=LABEL[m], marker=MARKER[m],
+                  ls=LINESTYLE[m])
         ax.set_xlabel("Lead time at window end (h)")
         ax.set_ylabel("RMSE (mm per 3 h)")
         p = _name(fig_dir, f"lead_rmse_cells-{cell}", tag)
@@ -358,13 +412,13 @@ def plot_threshold(df, score, sample, fig_dir, tag, dpi):
     sub = sub[sub["thresh_mm"].isin(ts)]
     pos = {t: i for i, t in enumerate(ts)}
     fig, ax = _axes()
-    for m in MODELS:
+    for m in active():
         d = sub[sub["source"] == m].sort_values("thresh_mm")
         if d.empty:
             continue
         _line(ax, d["thresh_mm"].map(pos), d[score], d[f"{score}_lo"],
               d[f"{score}_hi"], COLOR[m], label=LABEL[m], marker=MARKER[m],
-              thin=d["obs_events"] < MIN_EVENTS)
+              ls=LINESTYLE[m], thin=d["obs_events"] < MIN_EVENTS)
     ax.set_xticks(range(len(ts)))
     ax.set_xticklabels([_fmt_t(t) for t in ts])
     ax.set_xlabel("3 h rainfall threshold (mm)")
@@ -381,8 +435,9 @@ def plot_rmse_bars(sl, sample, fig_dir, tag, dpi):
     """RMSE for each model over all and wet cells, grouped bars with CIs."""
     sub = sl[sl["lead_h"].astype(str).isin(["6", "all"])]
     fig, ax = _axes()
-    width = 0.26
-    for k, m in enumerate(MODELS):
+    models = active()
+    width = min(0.26, 0.8 / len(models))
+    for k, m in enumerate(models):
         for i, cell in enumerate(("all", "wet")):
             e = sub[(sub["source"] == m) & (sub["cell_set"] == cell)]
             if e.empty:
@@ -390,7 +445,7 @@ def plot_rmse_bars(sl, sample, fig_dir, tag, dpi):
             r = e.iloc[0]
             err = ([[r["rmse"] - r["rmse_lo"]], [r["rmse_hi"] - r["rmse"]]]
                    if SETTINGS["bands"] else None)
-            ax.bar(i + (k - 1) * width, r["rmse"], width * 0.92,
+            ax.bar(i + (k - (len(models) - 1) / 2) * width, r["rmse"], width * 0.92,
                    color=COLOR[m], label=LABEL[m] if i == 0 else None,
                    yerr=err, ecolor="#666666", capsize=3, zorder=3)
     ax.set_xticks([0, 1])
@@ -433,10 +488,11 @@ def _perf_background(ax):
     ax.set_ylabel("Probability of detection")
 
 
-def plot_performance(df, sample, fig_dir, tag, dpi, models=MODELS,
+def plot_performance(df, sample, fig_dir, tag, dpi, models=None,
                      only_t=None, stem="perfdiag_all", ci=False,
                      title="Performance diagram"):
     """One performance diagram: shapes are models, colours are thresholds."""
+    models = tuple(models) if models else active()
     sub = df[df["lead_h"].astype(str).isin(["6", "all"])]
     sub = sub[sub["source"].isin(models)]
     all_ts = thresholds(df)
@@ -489,7 +545,7 @@ def plot_all_performance(ctc, sample, fig_dir, tag, dpi):
     """Per model, per threshold (all models) and everything on one plot."""
     paths = []
     what = SAMPLES[sample][1]
-    for m in MODELS:
+    for m in active():
         if (ctc["source"] == m).any():
             paths.append(plot_performance(
                 ctc, sample, fig_dir, tag, dpi, models=(m,), ci=True,
@@ -513,15 +569,26 @@ def plot_all_performance(ctc, sample, fig_dir, tag, dpi):
 def make_all(pooled_dir, fig_dir, tag="_3km", only=("lead", "thresh", "perf"),
              dpi=150, log=print, bands=True, max_thresh=None,
              sample_set="matched", first_bucket="include",
-             fixed_set="standard", bars_label=""):
+             fixed_set="standard", bars_label="", all_members=True,
+             ensemble_mean=False, ensemble_pmmean=False):
     """[Path] of every figure written. `bands` draws the bootstrap bands and
     crosses; `max_thresh` drops thresholds above it (mm); `sample_set` is
     "matched" (same windows for every model) or "all" (every available window;
     figure names gain _allwindows). `first_bucket` "include" reads the
     _withspinup tables (HAFS 0-3 h bucket pooled) and adds _withspinup to the
     figure names. `bars_label` ("_errorbars" / "_noerrorbars") is appended to
-    every figure name so the two sets can never be mistaken for each other."""
+    every figure name so the two sets can never be mistaken for each other.
+    `all_members` draws the single members (HFSA, HFSB, WoFS); `ensemble_mean`
+    and `ensemble_pmmean` add the ensemble mean / probability-matched mean of
+    WoFS, HFSA, HFSB and the pooled HAFS (names gain _nomembers, _ensmean,
+    _enspmm)."""
+    models = choose_models(all_members, ensemble_mean, ensemble_pmmean)
+    if not models:
+        raise SystemExit("plot_stats: nothing to plot: --all-members is false "
+                         "and neither --ensemble-mean nor --ensemble-pmmean "
+                         "is true.")
     SETTINGS["bands"], SETTINGS["max_thresh"] = bands, max_thresh
+    SETTINGS["models"] = models
     SAMPLES.clear()
     SAMPLES.update(spinup_samples(SAMPLE_SETS[sample_set], fixed_set)
                    if first_bucket == "include" else SAMPLE_SETS[sample_set])
@@ -545,11 +612,19 @@ def make_all(pooled_dir, fig_dir, tag="_3km", only=("lead", "thresh", "perf"),
                    "--out-dir, for --matched fixed, leads, and windows "
                    "--pool-leads.")
         raise SystemExit("\n".join(msg))
+    tables = {k: v[v["source"].isin(models)] for k, v in tables.items()}
+    for want, kind in ((ensemble_mean, "mean"), (ensemble_pmmean, "pmm")):
+        have = {s for t in tables.values() for s in t["source"].unique()}
+        if want and not have & set(ENSEMBLE_MODELS[kind]):
+            log(f"WARNING: no ensemble {kind} rows in the pooled tables; run "
+                "build-ensembles, grid-stat, parse-stat, then pool_stats and "
+                "bootstrap_stats again")
     # from here `tag` only names the figures
     tag = (("_allwindows" if sample_set == "all" else "") + tag
            + ("_withspinup" if first_bucket == "include" else "")
            + ("_fixedspinup" if first_bucket == "include"
               and fixed_set == "spinup" else "")
+           + models_suffix(all_members, ensemble_mean, ensemble_pmmean)
            + bars_label)
     written = []
 
@@ -563,7 +638,7 @@ def make_all(pooled_dir, fig_dir, tag="_3km", only=("lead", "thresh", "perf"),
             paths = []
             ylims = lock_ylims(ctc, list(SCORES), thresholds(ctc))
             for score in SCORES:
-                for m in MODELS:
+                for m in active():
                     if (ctc["source"] == m).any():
                         plot_lead_by_model(ctc, score, m, fig_dir, tag, dpi,
                                            ylim=ylims[score])
@@ -606,6 +681,15 @@ def make_all(pooled_dir, fig_dir, tag="_3km", only=("lead", "thresh", "perf"),
     return written
 
 
+def _bool(text):
+    t = str(text).strip().lower()
+    if t in ("true", "t", "yes", "y", "1"):
+        return True
+    if t in ("false", "f", "no", "n", "0"):
+        return False
+    raise argparse.ArgumentTypeError(f"expected true or false, got {text!r}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--pooled-dir", required=True,
@@ -616,11 +700,11 @@ def main(argv=None):
                     default=["lead", "thresh", "perf"])
     ap.add_argument("--dpi", type=int, default=150)
     ap.add_argument("--errorbars", choices=("both", "with", "without"),
-                    default="both",
+                    default="without",
                     help="with: 95 %% window-bootstrap bands/error bars "
                          "(<fig-dir>/with-errorbars, names gain _errorbars); "
                          "without: none (<fig-dir>/no-errorbars, names gain "
-                         "_noerrorbars); default both sets")
+                         "_noerrorbars); default without")
     ap.add_argument("--no-bands", action="store_true",
                     help="same as --errorbars without, but writes straight "
                          "into --fig-dir with unchanged names")
@@ -642,6 +726,18 @@ def main(argv=None):
                     help="fixed-lead curves with --first-bucket include: the "
                          "standard windows (HAFS 6-48 h) or the fixed-spinup "
                          "ones (3-51 h, fewer windows)")
+    for flag, default, text in (
+            ("ensemble-mean", "false", "also plot the ensemble mean of WoFS, "
+             "HFSA, HFSB and pooled HAFS (dashed lines; names gain _ensmean)"),
+            ("ensemble-pmmean", "false", "also plot the probability-matched "
+             "mean of the same ensembles (dotted lines; names gain _enspmm)"),
+            ("all-members", "true", "plot the single members (HFSA, HFSB, "
+             "WoFS); false leaves them out so the ensembles stand alone "
+             "(names gain _nomembers)")):
+        ap.add_argument(f"--{flag}", f"--{flag.replace('-', '_')}",
+                        dest=flag.replace("-", "_"), type=_bool,
+                        default=default == "true", metavar="true|false",
+                        help=f"{text}; default {default}")
     a = ap.parse_args(argv)
     sets = ("matched", "all") if a.sample_set == "both" else (a.sample_set,)
     if a.no_bands:
@@ -661,7 +757,9 @@ def main(argv=None):
             make_all(a.pooled_dir, fig_dir, a.tag, tuple(a.only), a.dpi,
                      bands=bands, max_thresh=a.max_thresh, sample_set=s,
                      first_bucket=a.first_bucket, fixed_set=a.fixed_set,
-                     bars_label=label)
+                     bars_label=label, all_members=a.all_members,
+                     ensemble_mean=a.ensemble_mean,
+                     ensemble_pmmean=a.ensemble_pmmean)
 
 
 if __name__ == "__main__":

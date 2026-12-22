@@ -177,11 +177,11 @@ def test_bands_can_be_turned_off_and_thresholds_capped(tables, tmp_path):
     # 3 thresholds (1, 10, 50) -> 2 under the cap: 5 x (3 + 2) + 5 RMSE
     assert len(full) == 5 * 6 + 5 and len(capped) == 5 * 5 + 5
     assert not any("thresh-50mm" in p.name for p in capped)
-    assert pl.SETTINGS == {"bands": False, "max_thresh": 10}
+    assert (pl.SETTINGS["bands"], pl.SETTINGS["max_thresh"]) == (False, 10)
     pl.make_all(tables, tmp_path / "c", "_3km", only=("perf",), dpi=60,
                 log=lambda *a: 0,
     first_bucket="exclude")             # defaults restore themselves
-    assert pl.SETTINGS == {"bands": True, "max_thresh": None}
+    assert (pl.SETTINGS["bands"], pl.SETTINGS["max_thresh"]) == (True, None)
 
 
 def test_per_model_figures_share_one_y_range_from_the_largest_values(tables):
@@ -247,15 +247,14 @@ def test_errorbars_option_writes_two_labelled_sets(tables, tmp_path, capsys):
     base = ["--pooled-dir", str(tables), "--fig-dir", str(out), "--only",
             "perf", "--dpi", "40", "--sample-set", "matched",
             "--first-bucket", "exclude"]
-    pl.main(base)                                   # default: both sets
+    pl.main(base + ["--errorbars", "both"])         # both sets
     with_bars = sorted((out / "with-errorbars").glob("*.png"))
     without = sorted((out / "no-errorbars").glob("*.png"))
     assert with_bars and len(with_bars) == len(without)
     assert all(p.stem.endswith("_errorbars") for p in with_bars)
     assert all(p.stem.endswith("_noerrorbars") for p in without)
     assert not list(out.glob("*.png"))              # nothing unlabelled
-    pl.main(base[:-4] + ["--sample-set", "matched", "--first-bucket",
-                         "exclude", "--errorbars", "with"])
+    pl.main(base + ["--errorbars", "with"])
     assert pl.SETTINGS["bands"] is True
     only_without = tmp_path / "w"
     pl.main(["--pooled-dir", str(tables), "--fig-dir", str(only_without),

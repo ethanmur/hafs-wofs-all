@@ -63,7 +63,7 @@ VALUES = {
 DERIVED = ("pod", "far", "csi", "ets", "fbias")     # CTC and NBRCTC only
 
 MODEL_RE = re.compile(r"^(?P<source>[a-z0-9]+)_(?:m(?P<member>\d+)_i"
-                      r"(?P<wofs>\d{12})|c(?P<cycle>\d{10}))$")
+                      r"(?P<wofs>\d{12})|i(?P<ens>\d{12})|c(?P<cycle>\d{10}))$")
 
 
 def extra_columns(line_type):
@@ -141,6 +141,9 @@ def parse_model(tag):
     if m.group("wofs"):
         init = datetime.strptime(m.group("wofs"), "%Y%m%d%H%M")
         member = f"m{int(m.group('member')):02d}"
+    elif m.group("ens"):                     # a WoFS ensemble mean / PM mean
+        init = datetime.strptime(m.group("ens"), "%Y%m%d%H%M")
+        member = ""
     else:
         init = datetime.strptime(m.group("cycle"), "%Y%m%d%H")
         member = ""
@@ -225,8 +228,8 @@ def parse_run(case, end, tag, path):
                     f"{sorted(models) or 'none'}, not {tag}"]
     parsed = parse_model(tag)
     if parsed is None:
-        return {}, [f"{end:%Y%m%d%H} {tag}: not a wofs_m<NN>_i<init> or "
-                    "<config>_c<cycle> tag"]
+        return {}, [f"{end:%Y%m%d%H} {tag}: not a wofs_m<NN>_i<init>, "
+                    "<ensemble>_i<init> or <config>_c<cycle> tag"]
     lead = (end - parsed["init"]).total_seconds() / 3600
     start = end - timedelta(hours=aw.DEFAULT_WINDOW_H)
     ident = {"case": case.case_slug, "storm": case.storm_name,

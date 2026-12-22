@@ -87,6 +87,15 @@ Loads a per-deployment case (deployment_case.py) and runs one command:
                 tracks (HFSA/HFSB a-deck) of every cycle in the window's sample,
                 each from its initialization to the window end. Needs the
                 storm's a-deck: fetch_bdecks.py --adeck
+  build-ensembles
+                the ensemble mean and probability-matched mean of each WoFS init
+                (18 members) and of the lagged HAFS cycles of each window (HFSA,
+                HFSB, both), written like member files under
+                data/ensemble-regrid/ for grid-stat; run after regrid-wofs and
+                regrid-hafs, before grid-stat
+  plot-ensembles
+                per 3 h window and kind (mean, PM mean): WoFS | HAFS A+B | HFSA |
+                HFSB | MRMS | Stage IV maps in mm, blank where not available
   plot-swaths   per 3 h window: WoFS (left, blue) and HAFS (right, vermillion)
                 maps of the percentage of members at or above --thresh-mm
                 (default 25 mm per 3 h) at each cell; member counts in the title
@@ -144,7 +153,8 @@ COMMANDS = ("build-grid", "build-mask", "build-manifest", "regrid-wofs",
             "regrid-hafs", "window-obs", "plot-eyeball",
             "plot-hafs-check", "plot-mask-check", "grid-stat-test", "grid-stat",
             "parse-stat", "storm-location", "plot-hafs-tracks",
-            "plot-tc-location", "plot-swaths", "download-obs", "regrid-obs", "plot-regrid",
+            "plot-tc-location", "plot-swaths", "build-ensembles",
+            "plot-ensembles", "download-obs", "regrid-obs", "plot-regrid",
             "stats-regrid")
 
 
@@ -290,6 +300,12 @@ def dispatch(case, command):
     if command == "plot-hafs-tracks":
         from track_plots import plot_hafs_tracks
         return plot_hafs_tracks(case)
+    if command == "build-ensembles":
+        from ensemble_fields import build_ensembles_case
+        return build_ensembles_case(case)
+    if command == "plot-ensembles":
+        from ensemble_plots import plot_ensembles
+        return plot_ensembles(case)
     if command == "plot-swaths":
         from swath_plots import plot_swaths
         return plot_swaths(case, **swath_options)
@@ -330,9 +346,10 @@ def main(argv):
     argv, plot = split_plot_options(argv)
     yaml_path, command, res_km, sources, coast_km = parse_args(argv)
     if plot and command not in ("plot-eyeball", "plot-hafs-check",
-                                "plot-swaths"):
+                                "plot-swaths", "plot-ensembles"):
         print(f"{', '.join('--' + k.replace('_', '-') for k in plot)} "
-              "only apply to plot-eyeball, plot-hafs-check and plot-swaths")
+              "only apply to plot-eyeball, plot-hafs-check, plot-swaths and "
+              "plot-ensembles")
         raise SystemExit(2)
     import dataclasses
     import deployment_case

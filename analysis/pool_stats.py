@@ -56,6 +56,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import ens_sources as es
+
 LEVELS = {"case": ["case", "storm", "deployment"], "storm": ["storm"],
           "all": []}
 BASE_KEYS = ["truth", "source", "lead_h"]
@@ -67,7 +71,11 @@ EXTRA_KEYS = {"ctc": ["thresh_mm"],
 LINE_TYPES = tuple(EXTRA_KEYS)
 FIRST_BUCKET = ("exclude", "include")
 DEFAULT_FIRST_BUCKET = "include"     # decided 2026-12-04 (was "exclude")
-HAFS_SOURCES = ("hfsa", "hfsb")
+# HAFS sources whose lead_h 3 rows hold the 0-3 h (spin-up) cycle: the members,
+# and the HAFS ensembles (labelled by their youngest cycle, so lead 3 means the
+# ensemble contains it)
+HAFS_SOURCES = ("hfsa", "hfsb") + tuple(
+    s for s in es.SOURCES if s.startswith(("hfs", "hafs")))
 CASE_RE = r"\d{4}_\d{2}[a-z]_[a-z]+_\d{8}_d\d+"
 
 # Cases left out of every pooled table unless asked back (--include-excluded).
@@ -178,17 +186,32 @@ def fixed_windows(df, leads=None):
 
 def matched(df, mode):
     """Rows restricted, per case, to the windows (mode "windows") or the
-    (window, lead_h) pairs (mode "leads") that every source in the table has
-    runs for; mode "fixed" keeps the windows with every FIXED_LEADS lead."""
-    if mode == "fixed":
-        return fixed_windows(df)
-    if mode == "fixed-spinup":
-        return fixed_windows(df, FIXED_LEADS_SPINUP)
-    keys = ["case", "valid_end"] + (["lead_h"] if mode == "leads" else [])
-    have = df.groupby(keys)["source"].nunique()
-    keep = have[have == df["source"].nunique()].index
-    idx = pd.MultiIndex.from_frame(df[keys])
-    return df[idx.isin(keep)]
+    (window, lead_h) pairs (mode "leads") that every member source in the table
+    has runs for; mode "fixed" keeps the windows with every FIXED_LEADS lead,
+    "fixed-spinup" those with every FIXED_LEADS_SPINUP lead. Ensemble sources
+    (wofsmean, hafspmm ...) never decide which windows count: their rows are
+    kept for the windows (and, for "leads", the leads) the members select, and
+    for "fixed" only the WoFS ensemble leads 3-6."""
+    is_ens = df["source"].isin(es.SOURCES)
+    base = df[~is_ens]
+    if mode in ("fixed", "fixed-spinup"):
+        kept = fixed_windows(base, FIXED_LEADS_SPINUP
+                             if mode == "fixed-spinup" else None)
+        keys = ["case", "valid_end"]
+    else:
+        keys = ["case", "valid_end"] + (["lead_h"] if mode == "leads" else [])
+        have = base.groupby(keys)["source"].nunique()
+        keep = have[have == base["source"].nunique()].index
+        kept = base[pd.MultiIndex.from_frame(base[keys]).isin(keep)]
+    ens = df[is_ens]
+    if ens.empty:
+        return kept
+    kept_keys = pd.MultiIndex.from_frame(kept[keys].drop_duplicates())
+    ens = ens[pd.MultiIndex.from_frame(ens[keys]).isin(kept_keys)]
+    if mode in ("fixed", "fixed-spinup"):
+        wofs = ens["source"].str.startswith("wofs")
+        ens = ens[~wofs | ens["lead_h"].isin(FIXED_LEADS["wofs"])]
+    return pd.concat([kept, ens]).sort_index()
 
 
 def coverage(df):

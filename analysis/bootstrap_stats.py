@@ -62,6 +62,19 @@ CI_SCORES = {
     "nbrcnt": ["fss", "fbs"],
 }
 PAIRS = (("wofs", "hfsa"), ("wofs", "hfsb"), ("hfsa", "hfsb"))
+# Ensemble pairs (only where both sides exist, i.e. after build-ensembles):
+# does averaging add skill (mean vs its own members, PMM vs members and vs the
+# mean), and how do the models compare as ensembles?
+ENSEMBLE_PAIRS = tuple(
+    [(f"{f}mean", f) for f in ("wofs", "hfsa", "hfsb")]
+    + [(f"{f}pmm", f) for f in ("wofs", "hfsa", "hfsb")]
+    + [(f"{f}pmm", f"{f}mean") for f in ("wofs", "hfsa", "hfsb", "hafs")]
+    + [("hafsmean", m) for m in ("hfsa", "hfsb")]
+    + [("hafspmm", m) for m in ("hfsa", "hfsb")]
+    + [("wofsmean", "hafsmean"), ("wofspmm", "hafspmm"),
+       ("wofsmean", "hfsamean"), ("wofsmean", "hfsbmean"),
+       ("wofspmm", "hfsapmm"), ("wofspmm", "hfsbpmm"),
+       ("hfsamean", "hfsbmean"), ("hfsapmm", "hfsbpmm")])
 ALPHA = 5.0                     # percent: 95 % intervals
 MIN_VALID_FRAC = 0.9
 CHUNK = 200                     # resamples scored at a time (memory)
@@ -147,7 +160,7 @@ def _differences(table, keys, names, point, draws, n_boot):
                               index=tag[table["source"] == s].to_numpy())
                  for s in table["source"].unique()}
     frames = []
-    for a, b in PAIRS:
+    for a, b in PAIRS + ENSEMBLE_PAIRS:
         if a not in by_source or b not in by_source:
             continue
         shared = by_source[a].index.intersection(by_source[b].index)
