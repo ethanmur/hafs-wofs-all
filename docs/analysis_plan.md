@@ -1447,12 +1447,19 @@ The earlier plan, kept as it was:
     (rank / (N + 1)) or by windows of one size.
   - **Dry cells.** Most cells are dry in every member and the observation; they
     produce rank ties and make every score look good. Rank histograms use the
-    cells where at least one member reaches `wet_thresh_mm` (a selection made from
-    the forecast alone, so a reliable ensemble stays flat; revised 2026-12-23: the
-    first draft used the deterministic "either field wet" rule, which drops the
-    dry-in-both cells, removes the middle ranks and leans toward a U shape by
-    itself, so it is kept only as a sensitivity set, `--cells either`). Ties are
-    split at random with a fixed seed, and the cell count is always reported.
+    cells where a member or the observation reaches `wet_thresh_mm` (`--cells
+    either`, the default). That selection treats the N members and the observation
+    alike, so a reliable ensemble stays exactly flat; only cells dry in all N + 1
+    values, which are ties spread evenly over the ranks, are left out. Corrected
+    2026-12-28: the first build selected cells where at least one member was wet
+    (`forecast`), which keeps unusually wet members while the observation is not
+    selected, so it puts the observation too low even for a reliable ensemble (a
+    rank-0 spike that grows with member count) and drops the misses; it is kept
+    only as a sensitivity set. A trace floor (`--trace-mm`, default 0.1 mm per 3 h)
+    counts smaller values as dry before ranking, so regridding residue in a member
+    does not put the observation strictly below it; `--trace-mm 0` is the
+    unfloored run (`_notrace` files). Ties are split at random with a fixed seed,
+    and the cell count is always reported.
   - **Cells are not independent**, so confidence intervals come from the window
     bootstrap, never a per-cell test.
 
@@ -1488,7 +1495,15 @@ The earlier plan, kept as it was:
     (share of cells with the observation below or above every member against the
     flat share). Member counts: native bins when one size, relative-rank bins
     (counts shared out by overlap over 10 equal bins) when sizes differ; titles
-    give the counts. No bootstrap bands yet. Original plan: Rank of the
+    give the counts. No bootstrap bands yet.
+    Run on Orion 2026-12-28. Revised the same day: default cells `either`, trace
+    floor (`--trace-mm`, default 0.1 mm), a `members` column, `rank_leads_*` (rows
+    by lead band: <= 4 h, 5-7 h, > 7 h) and `rank_full_K<K>_*` (only windows whose
+    pooled HAFS ensemble has exactly K members, default 16, HFSA and HFSB K / 2
+    each, WoFS 18, native bins, with a panel listing the members and the windows
+    used). The first results, on forecast-wet cells, showed every ensemble piled at
+    rank 0 and WoFS also high at the top ranks; the rank-0 pile is partly the
+    selection bias above, so they are to be redone. Original plan: Rank of the
     observation among the sorted members at each wet cell; shape reads as: flat is
     well dispersed, U is under-dispersed (too little spread), dome is
     over-dispersed, a slope is a wet or dry bias. Three aggregation levels in

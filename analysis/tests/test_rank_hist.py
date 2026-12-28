@@ -130,11 +130,78 @@ def test_case_counts_then_figures_on_synthetic_files(tmp_path):
     per = wofs.groupby(["window_end", "ens_init"])["count"].sum()
     assert (per == per.iloc[0]).all()                 # same cells per ensemble
     figs = tmp_path / "rank-figs"
-    written = rh.make_all(path.parent, figs, "6km", "exclude", "forecast",
-                          log=lambda *a: None)
+    written = rh.make_all(path.parent, figs, "6km", "exclude",
+                          full_members=(8,), log=lambda *a: None)
     names = sorted(p.name for p in written)
-    assert "rank_all_forecast_6km.png" in names
-    assert any(n.startswith("rank_storms_forecast_6km_p1") for n in names)
+    assert "rank_all_either_6km.png" in names
+    assert any(n.startswith("rank_storms_either_6km_p1") for n in names)
     assert any(n.startswith("rank_windows_2024_") for n in names)
     assert all(p.exists() for p in written)
-    assert (path.parent / "rank_summary_forecast_6km.csv").exists()
+    assert (path.parent / "rank_summary_either_6km.csv").exists()
+
+
+def test_trace_floor_makes_tiny_values_dry_and_ties():
+    x = np.array([0.0004, 0.2, 0.0, np.nan])
+    assert np.allclose(rh.floor_trace(x, 0.1)[:3], [0.0, 0.2, 0.0])
+    assert np.isnan(rh.floor_trace(x, 0.1)[3])
+    assert (rh.floor_trace(x, 0) == x).sum() == 3       # off: unchanged
+    members = np.full((4, 400, 1), 0.0004)              # drizzle residue
+    obs = np.zeros((400, 1))
+    bare = rh.observation_ranks(members, obs, _rng())
+    assert (bare == 0).all()                            # no floor: always rank 0
+    floored = rh.observation_ranks(rh.floor_trace(members, 0.1), obs, _rng())
+    assert np.bincount(floored.ravel(), minlength=5).min() > 50
+
+
+def test_trace_tag_and_counts_names(tmp_path):
+    assert rh.trace_tag(0.1) == "" and rh.trace_tag(0) == "_notrace"
+    assert rh.trace_tag(0.25) == "_trace0p25"
+    case = _case(tmp_path, truth_files="mrms")
+    assert rh.counts_path(case).name.endswith("_6km_withspinup.csv")
+    assert rh.counts_path(case, trace_mm=0).name.endswith(
+        "_6km_notrace_withspinup.csv")
+
+
+def test_lead_bands():
+    assert rh.lead_band(3) == "lead <= 4 h" and rh.lead_band(6) == "lead 5-7 h"
+    assert rh.lead_band(12) == "lead > 7 h"
+
+
+def test_full_windows_keep_only_exact_member_counts_and_list_members():
+    rows = []
+    for end, nh in (("w1", 16), ("w2", 12)):
+        rows += _rows("hafs", n=nh, end=end, case="c1")
+        rows += _rows("hfsa", n=nh // 2, end=end, case="c1")
+        rows += _rows("hfsb", n=nh // 2, end=end, case="c1")
+        rows += _rows("wofs", n=18, end=end, case="c1")
+    for r in rows:
+        r["members"] = ("m00-m17" if r["source"] == "wofs" else
+                        ";".join(f"{c}+{l}" for c in ("HFSA", "HFSB")
+                                 for l in (6, 12)))
+    df = pd.DataFrame(rows)
+    w = rh.full_windows(df, 16)
+    assert list(w.index.get_level_values("window_end")) == ["w1"]
+    assert rh.full_windows(df, 20).empty
+    comps = rh.compositions(df[df["source"] == "hfsa"])
+    assert comps[0][1] == 2 and "HFSA +6 +12 h" in comps[0][0]
+    assert rh.compositions(df[df["source"] == "wofs"])[0][0] == "m00-m17"
+
+
+def test_full_ensemble_figure_has_a_member_panel_and_a_window_list(tmp_path):
+    case = _case(tmp_path, truth_files="mrms")
+    case.truth_source = "mrms"
+    case.hafs_include_spinup = False
+    path = rh.rank_hist_case(case, log=lambda *a: None)
+    df = pd.read_csv(path)
+    assert (df["trace_mm"] == 0.1).all()
+    hafs = df[(df["source"] == "hafs") & (df["cells"] == "all")]
+    assert hafs["members"].str.contains(r"HFSA\+").all()
+    figs = tmp_path / "f"
+    made = rh.make_all(path.parent, figs, "6km", "exclude",
+                       only=("full", "leads"), full_members=(8, 16),
+                       log=lambda *a: None)
+    names = [p.name for p in made]
+    assert "rank_full_K8_either_6km.png" in names
+    assert not any("K16" in n for n in names)           # none qualifies
+    assert any(n.startswith("rank_leads_") for n in names)
+    assert (figs / "rank_full_K8_windows_6km.csv").exists()

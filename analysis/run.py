@@ -94,8 +94,9 @@ Loads a per-deployment case (deployment_case.py) and runs one command:
                 data/ensemble-regrid/ for grid-stat; run after regrid-wofs and
                 regrid-hafs, before grid-stat
   rank-hist     per case: the rank of the truth among the WoFS and HAFS members in
-                every window, counted to data/rank-hist/; draw the histograms
-                with rank_hist.py --csv-dir ... --fig-dir ...
+                every window, counted to data/rank-hist/ (--trace-mm V sets the trace-rain
+                floor, default 0.1 mm; 0 = none, files end _notrace); draw the
+                histograms with rank_hist.py --csv-dir ... --fig-dir ...
   plot-ensembles
                 per 3 h window and kind (mean, PM mean): WoFS | HAFS A+B | HFSA |
                 HFSB | MRMS | Stage IV maps in mm, blank where not available
@@ -257,6 +258,7 @@ def split_plot_options(argv):
 
 
 swath_options = {}        # set by main: {"thresh_mm": ...} for plot-swaths
+rank_options = {}         # set by main: {"trace_mm": ...} for rank-hist
 
 
 def dispatch(case, command):
@@ -308,7 +310,7 @@ def dispatch(case, command):
         return build_ensembles_case(case)
     if command == "rank-hist":
         from rank_hist import rank_hist_case
-        return rank_hist_case(case)
+        return rank_hist_case(case, **rank_options)
     if command == "plot-ensembles":
         from ensemble_plots import plot_ensembles
         return plot_ensembles(case)
@@ -340,6 +342,17 @@ def main(argv):
                 raise ValueError
         except (IndexError, ValueError):
             print("--thresh-mm needs a positive number, e.g. --thresh-mm 25")
+            raise SystemExit(2)
+        argv = argv[:i] + argv[i + 2:]
+    if "--trace-mm" in argv:              # rank-hist trace-rain floor
+        i = argv.index("--trace-mm")
+        try:
+            rank_options["trace_mm"] = float(argv[i + 1])
+            if rank_options["trace_mm"] < 0:
+                raise ValueError
+        except (IndexError, ValueError):
+            print("--trace-mm needs a number >= 0, e.g. --trace-mm 0.1 "
+                  "(0 = no floor)")
             raise SystemExit(2)
         argv = argv[:i] + argv[i + 2:]
     include_spinup = None

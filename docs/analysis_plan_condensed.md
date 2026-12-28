@@ -127,7 +127,7 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 - ⏳ G10 R-CLIPER-type analytic TC rain baseline (parked 2026-12-23): second BSS reference and a deterministic baseline; needs best-track intensity per window.
 - ⏳ G6 Probabilistic verification (proposed 2026-12-23; relevance 1-5 / effort S-M-L; build order G6e, G6a, G6d, G6b, G6c, G6f). Caveats: lagged HAFS is not a designed ensemble, ensemble sizes differ (use fair scores or equal size), score wet cells and break rank ties, window bootstrap for intervals.
   - ⏳ G6a Brier score, BSS, reliability and attributes diagram (5 / M); BSS reference = leave-one-storm-out climatological base rate (primary), analytic R-CLIPER-type track baseline later as a second reference.
-  - 🔧 G6b Rank histograms for WoFS, pooled HAFS, HFSA, HFSB: all data, per storm (paged), per deployment window grids (5 / M). Built 2026-12-23 (`run.py rank-hist` then `rank_hist.py`); cells = forecast-wet by default (`--cells either|all` sensitivity); native bins or relative-rank bins when member counts differ; Orion run pending.
+  - 🔧 G6b Rank histograms for WoFS, pooled HAFS, HFSA, HFSB: all data, per storm (paged), per-deployment window grids, by lead band, and a full-ensemble (exactly 16 HAFS members, native bins, member list panel) figure (5 / M). Run on Orion 2026-12-28; revised same day: default cells `either` (the first `forecast` default biased the observation low), `--trace-mm` floor (0.1 mm), counts need `rank-hist` rerun; results to be re-read.
   - ⏳ G6c CRPS, spread-skill plot, spread maps in `plot-ensembles` (4 / M).
   - ⏳ G6d ROC with bootstrap bands (3 / S, after G6a).
   - ⏳ G6e Ensemble-size fairness: fair Brier/CRPS or WoFS subsampled to HAFS size (5 / S).

@@ -20,14 +20,22 @@ is dry) are ties, and the rank is placed among them at random with a fixed seed
 
 Which cells. The choice matters, so three sets are stored and `--cells` picks one:
 
-  forecast  cells where at least one member reaches `wet_thresh_mm` (default). The
-            selection uses only the forecast, so a reliable ensemble still gives a
-            flat histogram. Misses where no member is wet are not in it.
-  either    cells where a member or the observation reaches `wet_thresh_mm`, the
-            rule of the deterministic `cnt_thresh`. Dropping the cells dry in both
-            removes the middle ranks, so it leans toward a U shape on its own:
-            read it as a sensitivity run.
+  either    cells where a member or the observation reaches `wet_thresh_mm`
+            (default). The selection treats the N members and the observation
+            alike, so a reliable ensemble still gives a flat histogram, and the
+            cells dry in all N + 1 values (tied, spread evenly over the ranks) are
+            the only ones left out.
+  forecast  cells where at least one member reaches `wet_thresh_mm`. Biased: it
+            keeps members that are unusually wet and the observation is not
+            selected, so even a reliable ensemble puts the observation too low (a
+            spike at rank 0, growing with the member count), and it drops the
+            misses (every member dry, observation wet). Kept as a sensitivity set.
   all       every valid cell. Dominated by dry ties, so it is nearly flat.
+
+Trace rain. Values below `--trace-mm` (default 0.1 mm per 3 h) count as dry before
+ranking, in the members and the truth, so tiny regridding residue in a member does
+not put the observation strictly below it. `--trace-mm 0` is the old behaviour
+(ties only within 1e-6 mm); its files end `_notrace`.
 
 Different member counts. A histogram has N + 1 bins, so ensembles of different
 sizes cannot be added bin by bin. A figure draws native rank bins when every
@@ -36,12 +44,19 @@ covers the part [k/(N+1), (k+1)/(N+1)) of the unit interval, and its count is
 shared out over `--bins` equal bins (default 10) in proportion to the overlap. The
 panel title says which, with the member counts.
 
-Figures (names carry the cell set, resolution and `_withspinup`):
+Figures (names carry the cell set, resolution, `_notrace` if used, and
+`_withspinup`):
   rank_all_*.png      one row: WoFS | HAFS (A+B) | HFSA | HFSB, all data
   rank_storms_*_pN.png  one row per storm (up to 5 rows a page), the same columns
   rank_windows_<case>_*.png  one per deployment: a panel per window (1-3 columns
                       by the number of windows), the four ensembles overlaid on
                       relative-rank bins
+  rank_leads_*.png    a row per lead band (the ensemble's lead: the youngest
+                      member for HAFS; <= 4 h, 5-7 h, > 7 h), the same columns
+  rank_full_K<K>_*.png  only the windows whose pooled HAFS ensemble has exactly K
+                      members (default 16; HFSA and HFSB K / 2 each) and WoFS
+                      18, so every histogram uses native bins; a fifth panel
+                      lists the members (their leads) and the windows used
 """
 
 import argparse
@@ -68,15 +83,25 @@ COLOR = {"wofs": "#222222", "hafs": "#009E73", "hfsa": "#0072B2",
          "hfsb": "#E69F00"}
 TIE_TOL_MM = 1e-6
 DEFAULT_BINS = 10
+DEFAULT_TRACE_MM = 0.1
+WOFS_FULL = 18
+LEAD_BANDS = (("lead <= 4 h", 0, 4.5), ("lead 5-7 h", 4.5, 7.5),
+              ("lead > 7 h", 7.5, 1e9))
 STORMS_PER_PAGE = 5
 COLUMNS = ("case", "storm", "deployment", "truth", "window_end", "source",
            "ens_init", "lead_h", "n_members", "cells", "n_cells", "rank",
-           "count")
+           "count", "trace_mm", "members")
 
 
 # =============================================================================
 # Ranks
 # =============================================================================
+
+def floor_trace(x, trace_mm):
+    """`x` with values below `trace_mm` set to 0 (NaN stays NaN)."""
+    x = np.asarray(x, dtype=float)
+    return np.where(x < trace_mm, 0.0, x) if trace_mm > 0 else x
+
 
 def observation_ranks(members, obs, rng, tol=TIE_TOL_MM):
     """(ny, nx) rank, 0..n, of `obs` among `members` (n, ny, nx), ties placed at
@@ -132,11 +157,19 @@ def _rng(case, end, source, tag):
         [int(f"{end:%Y%m%d%H}"), zlib.crc32(f"{source}{tag}".encode())])
 
 
-def counts_path(case, root=None):
-    """data/rank-hist/rank_counts_<case>_<res>[_withspinup].csv."""
+def trace_tag(trace_mm):
+    """"" for the default floor, _notrace for none, _trace<v> otherwise."""
+    if trace_mm == DEFAULT_TRACE_MM:
+        return ""
+    return "_notrace" if trace_mm == 0 else f"_trace{trace_mm:g}".replace(".", "p")
+
+
+def counts_path(case, root=None, trace_mm=DEFAULT_TRACE_MM):
+    """data/rank-hist/rank_counts_<case>_<res>[_notrace][_withspinup].csv."""
     folder = Path(root) if root else rank_hist_dir(case)
     spin = "_withspinup" if case.hafs_include_spinup else ""
-    return folder / f"rank_counts_{case.case_slug}{case.res_suffix}{spin}.csv"
+    return folder / (f"rank_counts_{case.case_slug}{case.res_suffix}"
+                     f"{trace_tag(trace_mm)}{spin}.csv")
 
 
 def rank_hist_dir(case):
@@ -144,8 +177,10 @@ def rank_hist_dir(case):
     return case.ensemble_regrid_dir.parent.parent / "rank-hist"
 
 
-def _rows(case, end, source, tag, init, members, obs, rng):
+def _rows(case, end, source, tag, init, members, obs, rng, trace_mm,
+          names):
     wet = case.grid_stat.wet_thresh_mm
+    members, obs = floor_trace(members, trace_mm), floor_trace(obs, trace_mm)
     out = []
     for cells, counts in rank_counts(members, obs, wet, rng).items():
         for k, c in enumerate(counts):
@@ -155,18 +190,19 @@ def _rows(case, end, source, tag, init, members, obs, rng):
                 "window_end": f"{end:%Y-%m-%d %H:%M}", "source": source,
                 "ens_init": tag, "lead_h": (end - init).total_seconds() / 3600,
                 "n_members": members.shape[0], "cells": cells,
-                "n_cells": int(counts.sum()), "rank": k, "count": int(c)})
+                "n_cells": int(counts.sum()), "rank": k, "count": int(c),
+                "trace_mm": trace_mm, "members": ";".join(names)})
     return out
 
 
-def rank_hist_case(case, log=print):
+def rank_hist_case(case, log=print, trace_mm=DEFAULT_TRACE_MM):
     """Driver for `rank-hist`: write the case's counts file, return its path."""
     log(f"Case   : {case.storm_name} {case.deployment}  ({case.case_slug})")
     if not case.wofs_available:
         raise SystemExit(f"rank-hist: {case.case_slug} has no complete WoFS "
                          "window; nothing to count.")
     log(f"Truth  : {case.truth_source}; wet threshold "
-        f"{case.grid_stat.wet_thresh_mm:g} mm"
+        f"{case.grid_stat.wet_thresh_mm:g} mm; trace floor {trace_mm:g} mm"
         + ("; 0-3 h HAFS cycle included" if case.hafs_include_spinup else ""))
     rows, skipped = [], []
     for w in aw.clock_windows(case.valid_start, case.valid_end):
@@ -182,7 +218,8 @@ def rank_hist_case(case, log=print):
             _check_same_grid(obs.shape, members[0], "the WoFS window")
             tag = f"{init:%Y%m%d%H%M}"
             rows += _rows(case, w.end, "wofs", tag, init, members, obs,
-                          _rng(case, w.end, "wofs", tag))
+                          _rng(case, w.end, "wofs", tag), trace_mm,
+                          [f"m{k:02d}" for k in range(members.shape[0])])
         for family in ("hafs", "hfsa", "hfsb"):
             cycles = hafs_family_members(case, w, "hafs" if family == "hafs"
                                          else family)
@@ -193,14 +230,16 @@ def rank_hist_case(case, log=print):
             _check_same_grid(obs.shape, members[0], f"the {family} window")
             youngest = max(i for i, _, _ in cycles)
             tag = f"{youngest:%Y%m%d%H}"
+            names = [f"{c}+{(w.end - i).total_seconds() / 3600:g}"
+                     for i, _, c in cycles]
             rows += _rows(case, w.end, family, tag, youngest, members, obs,
-                          _rng(case, w.end, family, tag))
+                          _rng(case, w.end, family, tag), trace_mm, names)
         log(f"  {w.end:%Y-%m-%d %HZ}  {len(rows) - n_before:>4} rows")
     for s in skipped:
         log(f"  skipped {s}")
     if not rows:
         raise SystemExit("rank-hist: no window had both members and truth.")
-    path = counts_path(case)
+    path = counts_path(case, trace_mm=trace_mm)
     path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows, columns=COLUMNS).to_csv(path, index=False)
     log(f"\nWrote {path}")
@@ -211,12 +250,19 @@ def rank_hist_case(case, log=print):
 # Reading and pooling
 # =============================================================================
 
-def load(csv_dir, res="3km", first_bucket="include"):
+def load(csv_dir, res="3km", first_bucket="include",
+         trace_mm=DEFAULT_TRACE_MM):
     """All the cases' counts in one table, or an empty one."""
     spin = "_withspinup" if first_bucket == "include" else ""
-    paths = sorted(Path(csv_dir).glob(f"rank_counts_*_{res}{spin}.csv"))
-    return (pd.concat([pd.read_csv(p) for p in paths], ignore_index=True)
-            if paths else pd.DataFrame(columns=COLUMNS))
+    paths = sorted(Path(csv_dir).glob(
+        f"rank_counts_*_{res}{trace_tag(trace_mm)}{spin}.csv"))
+    if not paths:
+        return pd.DataFrame(columns=COLUMNS)
+    df = pd.concat([pd.read_csv(p) for p in paths], ignore_index=True)
+    if "members" not in df:                  # counts made before members were kept
+        df["members"] = ""
+    df["members"] = df["members"].fillna("")
+    return df
 
 
 def by_size(df):
@@ -445,22 +491,152 @@ def plot_windows(df, cells, fig_dir, tag, bins, dpi=150, columns=None):
     return paths
 
 
+def lead_band(lead_h):
+    """The name of the band a lead (hours) falls in."""
+    for name, lo, hi in LEAD_BANDS:
+        if lo < lead_h <= hi:
+            return name
+    return LEAD_BANDS[-1][0]
+
+
+def plot_leads(df, cells, fig_dir, tag, bins, dpi=150):
+    """rank_leads: a row per lead band, the four ensembles across."""
+    plt = _plt()
+    d = df[df["cells"] == cells].copy()
+    d["band"] = d["lead_h"].map(lead_band)
+    bands = [b for b, _, _ in LEAD_BANDS if (d["band"] == b).any()]
+    if not bands:
+        return []
+    fig, axes = plt.subplots(len(bands), 4, figsize=(15, 3.1 * len(bands) + 0.7),
+                             squeeze=False)
+    for r, band in enumerate(bands):
+        sub = d[d["band"] == band]
+        for c, s in enumerate(SOURCES):
+            _draw(axes[r][c], sub[sub["source"] == s], s, bins,
+                  title_prefix=f"{band}: " if c == 0 else "", fontsize=9)
+            if c == 0:
+                axes[r][c].set_ylabel("Frequency (%)", fontsize=9)
+    fig.suptitle("Rank histograms by lead (HAFS: youngest member's lead)",
+                 fontsize=15)
+    fig.text(0.5, 0.0, _note(cells, d), ha="center", fontsize=8.5,
+             color="#555555")
+    fig.tight_layout(rect=(0, 0.02, 1, 0.97))
+    p = Path(fig_dir) / f"rank_leads_{cells}{tag}.png"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(p, dpi=dpi, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    return [p]
+
+
+def full_windows(df, k):
+    """DataFrame of the (case, window_end) pairs whose pooled HAFS ensemble has
+    exactly `k` members and HFSA and HFSB k / 2 each (a window-level filter on
+    the counts), empty when none."""
+    one = df.drop_duplicates(["case", "window_end", "source", "ens_init"])
+    n = one.pivot_table(index=["case", "window_end"], columns="source",
+                        values="n_members", aggfunc="max")
+    for s in ("hafs", "hfsa", "hfsb"):
+        if s not in n:
+            return n.iloc[0:0]
+    ok = (n["hafs"] == k) & (n["hfsa"] == k // 2) & (n["hfsb"] == k // 2)
+    return n[ok]
+
+
+def compositions(rows):
+    """[(text, windows)] the distinct member sets in `rows` (one source), most
+    common first. HAFS members are written config+lead (hours), WoFS m00-m17."""
+    seen = {}
+    for (case, end, init), g in rows.groupby(["case", "window_end", "ens_init"]):
+        names = g["members"].iloc[0].split(";") if len(g) else []
+        if names and names[0].startswith("m"):
+            text = (names[0] if len(names) == 1
+                    else f"{names[0]}-{names[-1]}")
+        else:
+            by = {}
+            for m in names:
+                cfg, lead = m.split("+")
+                by.setdefault(cfg, []).append(float(lead))
+            text = "; ".join(f"{cfg} +" + " +".join(f"{x:g}" for x in sorted(v))
+                             + " h" for cfg, v in sorted(by.items()))
+        seen[text] = seen.get(text, 0) + 1
+    return sorted(seen.items(), key=lambda kv: -kv[1])
+
+
+def member_panel(ax, d, windows, k):
+    """Text panel: the members used and the windows they came from."""
+    ax.axis("off")
+    lines = [f"Members used (windows with exactly {k} HAFS members):", ""]
+    for source in ("wofs", "hfsa", "hfsb"):
+        comps = compositions(d[(d["source"] == source)])
+        lines.append(LABEL[source] + ":")
+        for text, n in comps[:3]:
+            lines.append(f"  {text}   ({n} ensembles)")
+        if len(comps) > 3:
+            lines.append(f"  + {len(comps) - 3} other member sets")
+    lines += ["", "HAFS members are cycles, written as config +lead at the",
+              "window end; HAFS (A+B) is HFSA and HFSB together.", "",
+              f"{len(windows)} windows from "
+              f"{windows.index.get_level_values('case').nunique()} deployments"]
+    ax.text(0.0, 1.0, "\n".join(lines), transform=ax.transAxes, va="top",
+            ha="left", fontsize=7.8, family="monospace", linespacing=1.35)
+
+
+def plot_full(df, cells, fig_dir, tag, k, dpi=150, log=print):
+    """rank_full_K<k>: the windows with exactly k pooled HAFS members, native
+    bins throughout, with a member-list panel. [] when no window qualifies."""
+    plt = _plt()
+    windows = full_windows(df, k)
+    if windows.empty:
+        log(f"full-ensemble figure: no window has exactly {k} pooled HAFS "
+            "members")
+        return []
+    keep = pd.MultiIndex.from_frame(df[["case", "window_end"]]).isin(
+        windows.index)
+    d = df[keep & (df["cells"] == cells)]
+    d = d[~((d["source"] == "wofs") & (d["n_members"] != WOFS_FULL))]
+    fig = plt.figure(figsize=(19.5, 4.2))
+    gs = fig.add_gridspec(1, 5, width_ratios=[1, 1, 1, 1, 1.45])
+    axes = [fig.add_subplot(gs[0, c]) for c in range(4)]
+    for ax, s in zip(axes, SOURCES):
+        _draw(ax, d[d["source"] == s], s, DEFAULT_BINS)
+    axes[0].set_ylabel("Frequency (%)")
+    member_panel(fig.add_subplot(gs[0, 4]), d, windows, k)
+    fig.suptitle(f"Rank histograms: windows with a full {k}-member HAFS "
+                 "ensemble", fontsize=15)
+    fig.text(0.4, -0.02, _note(cells, d), ha="center", fontsize=8.5,
+             color="#555555")
+    fig.tight_layout()
+    p = Path(fig_dir) / f"rank_full_K{k}_{cells}{tag}.png"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(p, dpi=dpi, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    # which windows, for the record
+    wp = Path(fig_dir) / f"rank_full_K{k}_windows{tag}.csv"
+    windows.reset_index()[["case", "window_end"]].to_csv(wp, index=False)
+    return [p]
+
+
 def make_all(csv_dir, fig_dir, res="3km", first_bucket="include",
-             cells="forecast", bins=DEFAULT_BINS, only=("all", "storms",
-                                                        "windows"),
-             dpi=150, log=print):
+             cells="either", bins=DEFAULT_BINS,
+             only=("all", "storms", "windows", "leads", "full"), dpi=150,
+             log=print, trace_mm=DEFAULT_TRACE_MM, full_members=(16,)):
     """[Path] of the figures; also writes rank_summary_*.csv beside the counts."""
-    df = load(csv_dir, res, first_bucket)
+    df = load(csv_dir, res, first_bucket, trace_mm)
     if df.empty:
         spin = "_withspinup" if first_bucket == "include" else ""
         raise SystemExit(
-            f"rank_hist: no rank_counts_*_{res}{spin}.csv in {csv_dir}; run "
-            "`run.py <case> rank-hist` first (it writes under data/rank-hist/)"
+            f"rank_hist: no rank_counts_*_{res}{trace_tag(trace_mm)}{spin}.csv "
+            f"in {csv_dir}; run `run.py <case> rank-hist"
+            + ("" if trace_mm == DEFAULT_TRACE_MM
+               else f" --trace-mm {trace_mm:g}")
+            + "` first (it writes under data/rank-hist/)"
             + ("" if first_bucket == "include" else ", with --no-spinup"))
-    tag = f"_{res}" + ("_withspinup" if first_bucket == "include" else "")
+    tag = (f"_{res}" + trace_tag(trace_mm)
+           + ("_withspinup" if first_bucket == "include" else ""))
     d = df[df["cells"] == cells]
     log(f"Counts : {df['case'].nunique()} deployments, "
-        f"{d['window_end'].nunique()} window ends; cells = {cells}")
+        f"{d['window_end'].nunique()} window ends; cells = {cells}; trace "
+        f"floor {trace_mm:g} mm")
     table = summary(d, bins)
     if not table.empty:
         spath = Path(csv_dir) / f"rank_summary_{cells}{tag}.csv"
@@ -469,11 +645,16 @@ def make_all(csv_dir, fig_dir, res="3km", first_bucket="include",
         log(f"Wrote {spath}")
     written = []
     for name, fn in (("all", plot_all), ("storms", plot_storms),
-                     ("windows", plot_windows)):
+                     ("windows", plot_windows), ("leads", plot_leads)):
         if name in only:
             paths = fn(df, cells, fig_dir, tag, bins, dpi)
             written += paths
             log(f"{name:<8} {len(paths):>3} figures")
+    if "full" in only:
+        for k in full_members:
+            paths = plot_full(df, cells, fig_dir, tag, k, dpi, log)
+            written += paths
+            log(f"full K={k:<3}{len(paths):>3} figures")
     log(f"\n{len(written)} figures in {fig_dir}")
     return written
 
@@ -484,19 +665,30 @@ def main(argv=None):
                     help="folder with the rank_counts_*.csv (data/rank-hist)")
     ap.add_argument("--fig-dir", required=True)
     ap.add_argument("--res", default="3km", help="resolution label in names")
-    ap.add_argument("--cells", choices=CELL_SETS, default="forecast",
-                    help="cells counted: forecast (default), either, all")
+    ap.add_argument("--cells", choices=CELL_SETS, default="either",
+                    help="cells counted: either (default; unbiased), forecast "
+                         "(biased low, a sensitivity set), all")
+    ap.add_argument("--trace-mm", type=float, default=DEFAULT_TRACE_MM,
+                    help="which counts to read: the floor they were made with "
+                         "(default 0.1; 0 reads the _notrace files)")
     ap.add_argument("--first-bucket", choices=("exclude", "include"),
                     default="include",
                     help="read the _withspinup counts (default) or the plain ones")
     ap.add_argument("--bins", type=int, default=DEFAULT_BINS,
                     help="relative-rank bins when member counts differ")
-    ap.add_argument("--only", nargs="+", choices=("all", "storms", "windows"),
-                    default=["all", "storms", "windows"])
+    ap.add_argument("--full-members", type=int, nargs="+", default=[16],
+                    metavar="K", help="pooled HAFS member counts for the "
+                    "full-ensemble figure, one figure each (default 16; 18 "
+                    "with the 0-3 h cycle)")
+    ap.add_argument("--only", nargs="+", default=None,
+                    choices=("all", "storms", "windows", "leads", "full"),
+                    help="default: all of them")
     ap.add_argument("--dpi", type=int, default=150)
     a = ap.parse_args(argv)
+    kw = {"only": tuple(a.only)} if a.only else {}
     make_all(a.csv_dir, a.fig_dir, a.res, a.first_bucket, a.cells, a.bins,
-             tuple(a.only), a.dpi)
+             dpi=a.dpi, trace_mm=a.trace_mm, full_members=tuple(a.full_members),
+             **kw)
 
 
 if __name__ == "__main__":
