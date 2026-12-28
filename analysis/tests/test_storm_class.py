@@ -135,6 +135,27 @@ def test_only_us_landfalls_count_cuba_never_makes_a_window_post(case):
     assert rows[0]["position_class"] == "inland"        # over Cuba, still pre
 
 
+def test_leaving_the_us_over_canada_and_returning_is_not_a_new_landfall(case):
+    from shapely.ops import unary_union
+    south, canada, north = (box(-90, 29.05, -78, 35), box(-90, 35, -78, 40),
+                            box(-90, 40, -78, 46))
+    us, anyland = unary_union([south, north]), unary_union([south, canada,
+                                                             north])
+    case.valid_start, case.valid_end = T(2024, 9, 26, 18), T(2024, 9, 29, 6)
+    lats = [27, 28, 30, 33, 36, 38, 41, 43]            # 9 h apart: water, US,
+    pts = [(T(2024, 9, 26, 18) + timedelta(hours=9 * i), la, -84.0, 50.0, "HU")
+           for i, la in enumerate(lats)]              # Canada, then the US again
+    trk = [(t, la, lo, st) for t, la, lo, _, st in pts]
+    falls = sc.us_landfalls(trk, sc.Coast(us).on_land, sc.Coast(anyland).on_land)
+    assert len(falls) == 1 and falls[0][1] == pytest.approx(29.05, abs=0.1)
+    rows, _ = sc.classify_windows(case, pts, falls, sc.Coast(anyland),
+                                  (30.0, -84.0), {},
+                                  hafs_cycles=lambda c, w: {})
+    land = [r for r in rows if r.get("on_land") is True]
+    assert land and {r["stage"] for r in land} == {"post"}
+    assert {r["landfall_time"] for r in land} == {falls[0][0]}
+
+
 def test_windows_outside_the_track_are_marked_not_guessed(case):
     best, falls, coast = _classify(case)
     case.valid_start, case.valid_end = T(2024, 9, 28, 6), T(2024, 9, 28, 12)

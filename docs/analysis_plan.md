@@ -1324,7 +1324,7 @@ under To Consider).
      holds the landfall is decided by its median time, before the landfall time:
      pre, otherwise post), and only US landfalls count, found on Natural Earth
      admin-0 United States land, so Cuba or Mexico never make a window `post` (Ian
-     d1 crossed Cuba first); a track with no US landfall is `none`; (c)
+     d1 crossed Cuba first); a track with no US landfall is `none`. Revised 2026-12-31 after the Beryl check: a landfall is an ocean-to-US-land step only (leaving the US over Canada and coming back, as Beryl's remnants did at Lake Erie, is not one), and the median-time rule applies only over water; a center over land after a US landfall is `post`; (c)
      `region`, west (Pacific side, including Baja) / gulf / east / other (Mexico's
      Gulf coast, Yucatan, Cuba), from the active landfall point or, with no landfall,
      the nearest coast point. Stage follows the storm center, so rain bands and

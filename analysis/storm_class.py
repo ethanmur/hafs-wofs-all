@@ -21,7 +21,12 @@ statistics later:
                    midpoint. Only US landfalls count: Cuba, Mexico and other
                    non-US land never make a window `post`. A window that contains
                    the landfall is decided by its midpoint (before the landfall
-                   time: pre; at or after: post). `none`: the track has no US
+                   time: pre; at or after: post). That rule only applies over
+                   water: a center over land after a US landfall is `post`, so the
+                   nearest landfall in time cannot relabel a storm that is still
+                   inland (Beryl's remnants over the Midwest). A landfall is an
+                   ocean-to-US-land step; re-entering the US from Canada or
+                   Mexico is not one. `none`: the track has no US
                    landfall. `from_landfall_h` is midpoint minus landfall in hours.
                    Stage follows the storm, not the rain: rain bands and moisture
                    plumes ahead of the center can fall in a `pre` window, so check
@@ -197,6 +202,20 @@ def stage_of(mid, landfall_time):
     return "pre" if mid < landfall_time else "post"
 
 
+def us_landfalls(track, us_on_land, any_on_land):
+    """US landfalls of a track [(time, lat, lon, status)]: ocean-to-US-land steps
+    only. A step onto US land from other land (a storm that leaves the US over
+    Canada or Mexico and comes back, as Beryl's remnants did around Lake Erie) or
+    from a lake-side non-US shore is not a landfall."""
+    out = []
+    for f in sl.landfalls(track, us_on_land):
+        before = [p for p in track if p[0] <= f[0]]
+        if before and any_on_land(before[-1][1], before[-1][2]):
+            continue
+        out.append(f)
+    return out
+
+
 def active_landfall(falls, when):
     """The landfall (time, lat, lon) nearest in time to `when`, or None."""
     if not falls:
@@ -301,6 +320,13 @@ def classify_windows(case, best, falls, coast, center, adecks, land_km=LAND_KM,
             continue
         lat, lon, vmax, gap, status = fix
         on, km, clat, clon = coast.query(lat, lon)
+        before = [f for f in falls if f[0] <= mid]
+        if on and before:           # over land after a US landfall: post it
+            lf = before[-1]
+            row.update({"landfall_time": lf[0], "landfall_lat": lf[1],
+                        "landfall_lon": lf[2],
+                        "from_landfall_h": (mid - lf[0]).total_seconds() / 3600.0,
+                        "stage": stage_of(mid, lf[0])})
         row.update({
             "tc_lat": lat, "tc_lon": lon, "tc_vmax_kt": vmax,
             "tc_status": status, "fix_gap_h": gap,
@@ -368,8 +394,8 @@ def classify_case(case, land_km=LAND_KM, sea_km=SEA_KM, land=None, us_land=None,
     land = land if land is not None else sl.mainland_geometry()
     coast = Coast(land)
     us = Coast(us_land if us_land is not None else us_land_geometry(land))
-    falls = sl.landfalls([(t, la, lo, s) for t, la, lo, _, s in best],
-                         us.on_land)
+    falls = us_landfalls([(t, la, lo, s) for t, la, lo, _, s in best],
+                         us.on_land, coast.on_land)
     center = sl.domain_center(case)
     from track_plots import adeck_path
     ap = adeck_path(case)
