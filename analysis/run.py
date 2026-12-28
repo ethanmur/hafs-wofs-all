@@ -93,6 +93,16 @@ Loads a per-deployment case (deployment_case.py) and runs one command:
                 HFSB, both), written like member files under
                 data/ensemble-regrid/ for grid-stat; run after regrid-wofs and
                 regrid-hafs, before grid-stat
+  storm-class   per case and 3 h window: the best-track storm center classed as
+                open ocean / coastal / inland (--class-km, default 50, either side
+                of the coast), pre / at / post landfall, and landfall region (west,
+                gulf, east, other), with the HAFS cycle centers' distance from it;
+                writes data/storm-class/storm_class_<case>.csv (overrides.csv
+                there corrects by hand); counts over all cases:
+                storm_class.py --csv-dir data/storm-class
+  plot-storm-class
+                figures to check the table: the track colored by class and a map
+                per window with the best-track and HAFS centers
   rank-hist     per case: the rank of the truth among the WoFS and HAFS members in
                 every window, counted to data/rank-hist/ (--trace-mm V sets the trace-rain
                 floor, default 0.1 mm; 0 = none, files end _notrace); draw the
@@ -158,6 +168,7 @@ COMMANDS = ("build-grid", "build-mask", "build-manifest", "regrid-wofs",
             "plot-hafs-check", "plot-mask-check", "grid-stat-test", "grid-stat",
             "parse-stat", "storm-location", "plot-hafs-tracks",
             "plot-tc-location", "plot-swaths", "build-ensembles", "rank-hist",
+            "storm-class", "plot-storm-class",
             "plot-ensembles", "download-obs", "regrid-obs", "plot-regrid",
             "stats-regrid")
 
@@ -259,6 +270,7 @@ def split_plot_options(argv):
 
 swath_options = {}        # set by main: {"thresh_mm": ...} for plot-swaths
 rank_options = {}         # set by main: {"trace_mm": ...} for rank-hist
+class_options = {}        # set by main: {"class_km": ...} for storm-class
 
 
 def dispatch(case, command):
@@ -308,6 +320,12 @@ def dispatch(case, command):
     if command == "build-ensembles":
         from ensemble_fields import build_ensembles_case
         return build_ensembles_case(case)
+    if command == "storm-class":
+        from storm_class import classify_case
+        return classify_case(case, **class_options)
+    if command == "plot-storm-class":
+        from storm_class_plots import plot_storm_class
+        return plot_storm_class(case)
     if command == "rank-hist":
         from rank_hist import rank_hist_case
         return rank_hist_case(case, **rank_options)
@@ -342,6 +360,16 @@ def main(argv):
                 raise ValueError
         except (IndexError, ValueError):
             print("--thresh-mm needs a positive number, e.g. --thresh-mm 25")
+            raise SystemExit(2)
+        argv = argv[:i] + argv[i + 2:]
+    if "--class-km" in argv:              # storm-class coastal half-width
+        i = argv.index("--class-km")
+        try:
+            class_options["class_km"] = float(argv[i + 1])
+            if class_options["class_km"] <= 0:
+                raise ValueError
+        except (IndexError, ValueError):
+            print("--class-km needs a positive number, e.g. --class-km 50")
             raise SystemExit(2)
         argv = argv[:i] + argv[i + 2:]
     if "--trace-mm" in argv:              # rank-hist trace-rain floor

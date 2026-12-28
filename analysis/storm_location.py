@@ -59,14 +59,12 @@ def domain_center(case):
     return float(lat[rows, cols].mean()), float(lon[rows, cols].mean())
 
 
-def mainland_land_test(min_km2=MAINLAND_KM2):
-    """A function (lat, lon) -> True over mainland land, from Natural Earth's
-    50 m land polygons (cartopy downloads them once)."""
+def mainland_geometry(min_km2=MAINLAND_KM2):
+    """The union of Natural Earth's 50 m land polygons larger than `min_km2`
+    (cartopy downloads them once), as one shapely geometry."""
     import cartopy.io.shapereader as shpreader
     from pyproj import Geod
     from shapely.ops import unary_union
-    from shapely.prepared import prep
-    from shapely.geometry import Point
     path = shpreader.natural_earth(resolution="50m", category="physical",
                                    name="land")
     geod = Geod(ellps="WGS84")
@@ -75,7 +73,15 @@ def mainland_land_test(min_km2=MAINLAND_KM2):
         for part in getattr(geom, "geoms", [geom]):
             if abs(geod.geometry_area_perimeter(part)[0]) / 1e6 >= min_km2:
                 polys.append(part)
-    land = prep(unary_union(polys))
+    return unary_union(polys)
+
+
+def mainland_land_test(min_km2=MAINLAND_KM2):
+    """A function (lat, lon) -> True over mainland land, from Natural Earth's
+    50 m land polygons (cartopy downloads them once)."""
+    from shapely.geometry import Point
+    from shapely.prepared import prep
+    land = prep(mainland_geometry(min_km2))
     return lambda lat, lon: land.contains(Point(lon, lat))
 
 

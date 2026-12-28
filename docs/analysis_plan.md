@@ -1311,6 +1311,27 @@ under To Consider).
      the matched samples will be small. Open choices for you: per domain or per
      window (the distance changes as the storm moves; per window with hours from
      landfall is the finer option), and the cutoffs.
+     **Revised 2026-12-29: classification built, the partition of the statistics
+     still to do.** Instead of a hand-made table, `storm-class` classes every window
+     from the best track (`storm_class.py`, tests in `test_storm_class.py`), on three
+     independent axes: (a) `position_class`, open ocean / coastal / inland, from the
+     signed distance of the interpolated TC center to the nearest mainland coast
+     (coastal within `--class-km`, default 50 km, either side; same Natural Earth
+     land as the landfall test); (b) `stage`, pre / at / post landfall against the
+     active landfall (the one nearest in time), with hours from landfall; (c)
+     `region`, west (Pacific side, including Baja) / gulf / east / other (Mexico's
+     Gulf coast, Yucatan, Cuba), from the active landfall point or, with no landfall,
+     the nearest coast point. Stage follows the storm center, so rain bands and
+     moisture plumes ahead of it fall in `pre` windows (the row keeps `tc_km`, the
+     domain-center distance to the TC, to subset them). The table also gives the TC
+     intensity and the HAFS cycle centers' distance from the best-track center
+     (`hfsa_err_km_*`, `hfsb_err_km_*`); WoFS has no tracked center. Hand
+     corrections: `data/storm-class/overrides.csv`. `plot-storm-class` draws the
+     track colored by class and a map per window; `storm_class.py --csv-dir` counts
+     windows by class, stage and region. Next, after you check the figures: a
+     `class` level in `pool_stats`, `bootstrap_stats` and `plot_stats` that repeats
+     the statistics per class (one axis, or a combination), with
+     `--sample-set all` as the main view since the matched samples will be small.
   *Recommended order:* 1, then 2, then 3, then 4 (4 waits on your classification).
   Item 1 is small and independent; 2 changes which HAFS cycles are scored, so it
   comes before building ensembles from them; 3 is the largest.

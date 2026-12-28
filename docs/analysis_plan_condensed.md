@@ -10,7 +10,7 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 1. ✅ (checked on Orion 2026-12-23) `plot-swaths` built: WoFS (blue, left) vs HAFS (vermillion, right, HFSA+HFSB pooled), percent of members at or above `--thresh-mm` (default 25 mm / 3 h), now 3 panels (WoFS | HAFS | MRMS with truth contour and full best track), larger fonts, darker 100% end, MRMS in mm with round ticks; rerun on Orion and check.
 2. ✅ 0-3 h HAFS period included by default (2026-12-04; `--no-spinup` / `--first-bucket exclude` to leave it out; included files end `_withspinup`); tables and figures to regenerate on Orion.
 3. ✅ (run and checked on Orion 2026-12-23) WoFS and HAFS ensembles (HFSA, HFSB, all HAFS): `build-ensembles` + `grid-stat` score mean and PMM like members; `plot_stats --ensemble-mean/--ensemble-pmmean/--all-members` (error bars now off by default); `plot-ensembles` 6-panel maps (WoFS, HAFS A+B, HFSA, HFSB, MRMS, Stage IV). Built 2026-12-22, run on Orion pending.
-4. ⏸ (on hold, reminder each session) Inland vs landfalling verification: you classify domains/windows from the storm-location tables, then repeat the statistics per class.
+4. 🔧 Storm-position classification built 2026-12-29: `storm-class` (ocean/coastal/inland by `--class-km` 50, pre/at/post landfall, region west/gulf/east/other, HAFS center errors) and `plot-storm-class` figures to check it; Orion run and your check pending, then the `class` level in pool/bootstrap/plot partitions the statistics.
 5. 🔧 Probabilistic verification (G6): rank histograms (G6b) built, Orion run pending; next G6e (ensemble-size fairness) and G6a (Brier, attributes diagram).
 - ⏳ G3 stratification (storm distance): step 1 (`storm-location` printout) done; check all 11 domains, then the stratification.
 - 🔧 `plot-tc-location`: built on synthetic data; check on the real domains (`plot-hafs-tracks` is confirmed).
@@ -121,7 +121,7 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 
 - ⏳ G1 Probability-matched mean of WoFS members (queued in the work queue, item 3).
 - ⏳ G2 WoFS and lagged HAFS ensembles; deterministic part queued (item 3), probabilistic scores are G6.
-- 🔧 G3 Storm-location stratification: moved to Phase F, To Complete.
+- 🔧 G3 Storm-location stratification: now Phase F item 4 (`storm-class`, built; partition of the statistics to do).
 - ⏳ G4 Stage IV sensitivity: repeat E on `truth_source: stage4`.
 - ⏳ G5 Mixing HAFS-A and HAFS-B as an explicit experiment.
 - ⏳ G10 R-CLIPER-type analytic TC rain baseline (parked 2026-12-23): second BSS reference and a deterministic baseline; needs best-track intensity per window.
