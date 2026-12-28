@@ -1316,9 +1316,15 @@ under To Consider).
      from the best track (`storm_class.py`, tests in `test_storm_class.py`), on three
      independent axes: (a) `position_class`, open ocean / coastal / inland, from the
      signed distance of the interpolated TC center to the nearest mainland coast
-     (coastal within `--class-km`, default 50 km, either side; same Natural Earth
-     land as the landfall test); (b) `stage`, pre / at / post landfall against the
-     active landfall (the one nearest in time), with hours from landfall; (c)
+     (coastal within `--land-km`, default 25 km inland, or `--sea-km`, default 75 km
+     offshore, since structure changes faster over land; same Natural Earth land as
+     the landfall test); (b) `stage`, pre / post landfall against the active **US**
+     landfall (the one nearest in time), with hours from landfall. Revised
+     2026-12-30 after the first Orion check: there is no `at` class (a window that
+     holds the landfall is decided by its median time, before the landfall time:
+     pre, otherwise post), and only US landfalls count, found on Natural Earth
+     admin-0 United States land, so Cuba or Mexico never make a window `post` (Ian
+     d1 crossed Cuba first); a track with no US landfall is `none`; (c)
      `region`, west (Pacific side, including Baja) / gulf / east / other (Mexico's
      Gulf coast, Yucatan, Cuba), from the active landfall point or, with no landfall,
      the nearest coast point. Stage follows the storm center, so rain bands and

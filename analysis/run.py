@@ -94,8 +94,9 @@ Loads a per-deployment case (deployment_case.py) and runs one command:
                 data/ensemble-regrid/ for grid-stat; run after regrid-wofs and
                 regrid-hafs, before grid-stat
   storm-class   per case and 3 h window: the best-track storm center classed as
-                open ocean / coastal / inland (--class-km, default 50, either side
-                of the coast), pre / at / post landfall, and landfall region (west,
+                open ocean / coastal / inland (--land-km, default 25 inland, and
+                --sea-km, default 75 offshore, of the coast), pre / post US
+                landfall (Cuba and other non-US land never count), and region (west,
                 gulf, east, other), with the HAFS cycle centers' distance from it;
                 writes data/storm-class/storm_class_<case>.csv (overrides.csv
                 there corrects by hand); counts over all cases:
@@ -270,7 +271,7 @@ def split_plot_options(argv):
 
 swath_options = {}        # set by main: {"thresh_mm": ...} for plot-swaths
 rank_options = {}         # set by main: {"trace_mm": ...} for rank-hist
-class_options = {}        # set by main: {"class_km": ...} for storm-class
+class_options = {}        # set by main: {"land_km", "sea_km"} for storm-class
 
 
 def dispatch(case, command):
@@ -362,16 +363,17 @@ def main(argv):
             print("--thresh-mm needs a positive number, e.g. --thresh-mm 25")
             raise SystemExit(2)
         argv = argv[:i] + argv[i + 2:]
-    if "--class-km" in argv:              # storm-class coastal half-width
-        i = argv.index("--class-km")
-        try:
-            class_options["class_km"] = float(argv[i + 1])
-            if class_options["class_km"] <= 0:
-                raise ValueError
-        except (IndexError, ValueError):
-            print("--class-km needs a positive number, e.g. --class-km 50")
-            raise SystemExit(2)
-        argv = argv[:i] + argv[i + 2:]
+    for flag, key in (("--land-km", "land_km"), ("--sea-km", "sea_km")):
+        if flag in argv:                  # storm-class coastal band widths
+            i = argv.index(flag)
+            try:
+                class_options[key] = float(argv[i + 1])
+                if class_options[key] <= 0:
+                    raise ValueError
+            except (IndexError, ValueError):
+                print(f"{flag} needs a positive number, e.g. {flag} 25")
+                raise SystemExit(2)
+            argv = argv[:i] + argv[i + 2:]
     if "--trace-mm" in argv:              # rank-hist trace-rain floor
         i = argv.index("--trace-mm")
         try:

@@ -40,17 +40,19 @@ def test_region_rules_on_known_landfalls():
 
 def test_class_and_stage_rules():
     assert sc.position_class(False, 120.0) == "ocean"
-    assert sc.position_class(False, 30.0) == "coastal"
-    assert sc.position_class(True, 49.9) == "coastal"
-    assert sc.position_class(True, 80.0) == "inland"
-    assert sc.position_class(True, 80.0, class_km=100) == "coastal"
+    assert sc.position_class(False, 74.0) == "coastal"      # offshore: 75 km
+    assert sc.position_class(False, 76.0) == "ocean"
+    assert sc.position_class(True, 24.0) == "coastal"       # inland: 25 km
+    assert sc.position_class(True, 26.0) == "inland"
+    assert sc.position_class(True, 60.0, land_km=100) == "coastal"
     assert sc.position_class(True, np.nan) == "inland"
     assert sc.position_class(False, np.nan) == "ocean"
     lf = T(2024, 9, 27, 0, 30)
-    assert sc.stage_of(T(2024, 9, 26, 21), T(2024, 9, 27, 0), lf) == "pre"
-    assert sc.stage_of(T(2024, 9, 27, 0), T(2024, 9, 27, 3), lf) == "at"
-    assert sc.stage_of(T(2024, 9, 27, 3), T(2024, 9, 27, 6), lf) == "post"
-    assert sc.stage_of(T(2024, 9, 27, 3), T(2024, 9, 27, 6), None) == "none"
+    assert sc.stage_of(T(2024, 9, 26, 22, 30), lf) == "pre"
+    assert sc.stage_of(T(2024, 9, 27, 0, 29), lf) == "pre"   # window holds it
+    assert sc.stage_of(T(2024, 9, 27, 0, 30), lf) == "post"
+    assert sc.stage_of(T(2024, 9, 27, 4, 30), lf) == "post"
+    assert sc.stage_of(T(2024, 9, 27, 4, 30), None) == "none"
     falls = [(T(2024, 9, 1), 1, 1), (T(2024, 9, 5), 2, 2)]
     assert sc.active_landfall(falls, T(2024, 9, 4)) == falls[1]
     assert sc.active_landfall([], T(2024, 9, 4)) is None
@@ -97,18 +99,40 @@ def test_windows_get_class_stage_region_and_hafs_distances(case, tmp_path):
     df = pd.DataFrame(rows).set_index(pd.to_datetime(
         pd.Series([r["window_end"] for r in rows])))
     got = list(zip(df["position_class"], df["stage"]))
-    assert got == [("ocean", "pre"), ("coastal", "pre"), ("coastal", "at"),
-                   ("coastal", "post"), ("inland", "post"), ("inland", "post")]
+    assert got == [("coastal", "pre"), ("coastal", "pre"), ("coastal", "post"),
+                   ("inland", "post"), ("inland", "post"), ("inland", "post")]
     assert set(df["region"]) == {"gulf"} and set(df["region_basis"]) == {
         "landfall"}
     assert df["coast_km_signed"].iloc[0] < 0 < df["coast_km_signed"].iloc[-1]
     assert df["from_landfall_h"].iloc[2] == pytest.approx(1.0, abs=0.2)
+    assert set(df["stage"]) == {"pre", "post"}      # no "at" class
     # the two HFSA cycles: one on the best track, one 0.3 degree east
     assert (df["hfsa_n"] == 2).all() and (df["hfsb_n"] == 1).all()
     assert df["hfsa_err_km_max"].iloc[0] == pytest.approx(29, abs=4)
     assert df["hfsb_err_km_mean"].iloc[0] < 2
     assert len(hrows) == 6 * 3 and {r["config"] for r in hrows} == {"HFSA",
                                                                      "HFSB"}
+
+
+def test_only_us_landfalls_count_cuba_never_makes_a_window_post(case):
+    cuba = box(-90.0, 19.0, -78.0, 23.0)               # land south of the storm
+    us = LAND
+    case.valid_start, case.valid_end = T(2024, 9, 26, 18), T(2024, 9, 27, 12)
+    # a track over Cuba, back over the water, then onto the US coast
+    pts = [(T(2024, 9, 26, 18) + timedelta(hours=3 * i), la, -84.0, 50.0, "HU")
+           for i, la in enumerate([21.0, 22.0, 25.0, 27.0, 28.5, 30.0, 31.0])]
+    from shapely.ops import unary_union
+    both = sc.Coast(unary_union([cuba, us]))
+    falls_all = sc.sl.landfalls([(t, la, lo, s) for t, la, lo, _, s in pts],
+                                both.on_land)
+    falls_us = sc.sl.landfalls([(t, la, lo, s) for t, la, lo, _, s in pts],
+                               sc.Coast(us).on_land)
+    assert len(falls_all) == 1 and len(falls_us) == 1   # first fix is on Cuba
+    rows, _ = sc.classify_windows(case, pts, falls_us, both, (28.0, -84.0), {},
+                                  hafs_cycles=lambda c, w: {})
+    stages = [r["stage"] for r in rows]
+    assert stages[:3] == ["pre"] * 3 and stages[-1] == "post"
+    assert rows[0]["position_class"] == "inland"        # over Cuba, still pre
 
 
 def test_windows_outside_the_track_are_marked_not_guessed(case):
@@ -140,7 +164,7 @@ def test_overrides_change_only_the_named_cells(tmp_path):
 
 def test_case_tables_summary_and_figures(case, tmp_path, capsys):
     case.valid_start, case.valid_end = T(2024, 9, 26, 18), T(2024, 9, 27, 12)
-    df = sc.classify_case(case, land=LAND, log=lambda *a: None)
+    df = sc.classify_case(case, land=LAND, us_land=LAND, log=lambda *a: None)
     path = sc.table_path(case)
     assert path.exists() and sc.hafs_path(case).exists()
     assert path.parent.name == "storm-class" and path.parent.parent.name == "data" \

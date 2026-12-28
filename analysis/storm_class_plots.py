@@ -45,8 +45,8 @@ except ImportError:                                  # pragma: no cover
 
 CLASS_COLOR = {"ocean": "#0072B2", "coastal": "#E69F00", "inland": "#CC79A7",
                "no_track": "#999999"}
-STAGE_MARKER = {"pre": "^", "at": "*", "post": "s", "none": "o"}
-STAGE_SIZE = {"pre": 8, "at": 15, "post": 7, "none": 7}
+STAGE_MARKER = {"pre": "^", "post": "s", "none": "o"}
+STAGE_SIZE = {"pre": 8, "post": 7, "none": 7}
 HAFS_STYLE = {"HFSA": ("D", "#56B4E9"), "HFSB": ("s", "#D55E00")}
 PER_PAGE, COLS = 12, 3
 
@@ -96,7 +96,7 @@ def plot_track(df, best, olat, olon, center, out_path, dpi=130):
                if k in set(d["position_class"])]
     handles += [Line2D([], [], marker=STAGE_MARKER[k], ls="none", mfc="white",
                        mec="black", label=f"{k} landfall")
-                for k in ("pre", "at", "post") if k in set(d["stage"])]
+                for k in ("pre", "post") if k in set(d["stage"])]
     handles += [Line2D([], [], marker="X", ls="none", mfc="white", mec="black",
                        label="landfall"),
                 Line2D([], [], color="#777777", label="verification domain")]
@@ -106,8 +106,10 @@ def plot_track(df, best, olat, olon, center, out_path, dpi=130):
     ax.set_title(f"{r0['storm']} {r0['deployment']}: storm position class "
                  "at each 3 h window midpoint (best track)", fontsize=11,
                  loc="left")
-    fig.text(0.06, 0.02, f"coastal = within {df['class_km'].dropna().iloc[0]:g}"
-             " km of the coast; labels are the window end (day hour Z); "
+    fig.text(0.06, 0.02, "coastal = within "
+             f"{df['class_land_km'].dropna().iloc[0]:g} km inland or "
+             f"{df['class_sea_km'].dropna().iloc[0]:g} km offshore; US "
+             "landfalls only; labels are the window end (day hour Z); "
              "windows outside the best track are not drawn",
              fontsize=7.5, color="#555555")
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)

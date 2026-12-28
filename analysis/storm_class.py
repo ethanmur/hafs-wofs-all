@@ -11,19 +11,22 @@ statistics later:
 
   position_class   open ocean / coastal / inland, from the signed distance of the
                    TC center to the nearest mainland coast: coastal when within
-                   `--class-km` (default 50 km, either side), otherwise inland
-                   (over land) or ocean (over water). Natural Earth 50 m land
-                   polygons larger than 100 000 km2, the landfall test of
-                   `storm-location` (so Baja California, Yucatan and Cuba count as
-                   land, small islands do not).
-  stage            pre / at / post landfall from the window against the active
-                   landfall, the ocean-to-land step of the track nearest in time to
-                   the window midpoint (`at`: the landfall falls inside the
-                   window; `none`: the track has no landfall). `from_landfall_h` is
-                   midpoint minus landfall in hours. Stage follows the storm, not
-                   the rain: rain bands and moisture plumes ahead of the center can
-                   fall in a `pre` window, so check `tc_km` (domain center to TC).
-  region           west / gulf / east / other, from the active landfall point (the
+                   `--land-km` (default 25) inland or `--sea-km` (default 75) out
+                   over the water (structure changes faster over land), otherwise
+                   inland or ocean. Natural Earth 50 m land polygons larger than
+                   100 000 km2 (so Baja California, Yucatan and Cuba count as land
+                   here, small islands do not).
+  stage            pre / post landfall, against the active US landfall: the
+                   ocean-to-US-land step of the track nearest in time to the window
+                   midpoint. Only US landfalls count: Cuba, Mexico and other
+                   non-US land never make a window `post`. A window that contains
+                   the landfall is decided by its midpoint (before the landfall
+                   time: pre; at or after: post). `none`: the track has no US
+                   landfall. `from_landfall_h` is midpoint minus landfall in hours.
+                   Stage follows the storm, not the rain: rain bands and moisture
+                   plumes ahead of the center can fall in a `pre` window, so check
+                   `tc_km` (domain center to TC).
+  region           west / gulf / east / other, from the active US landfall point (the
                    nearest coast point to the TC center when the track has no
                    landfall); rules in `region_of`. `west` is the Pacific side
                    (US west coast and Baja), `other` is Mexico's Gulf coast, the
@@ -60,9 +63,10 @@ import adeck
 import best_track as bt
 import storm_location as sl
 
-CLASS_KM = 50.0
+LAND_KM = 25.0                      # coastal: this far inland or less
+SEA_KM = 75.0                       # coastal: this far offshore or less
 POSITION_CLASSES = ("ocean", "coastal", "inland")
-STAGES = ("pre", "at", "post", "none")
+STAGES = ("pre", "post", "none")
 REGIONS = ("west", "gulf", "east", "other")
 HAFS_COLUMNS = ["case", "window_end", "config", "init", "lat", "lon", "err_km"]
 REACH_DEG = 6.0                     # coast search box, degrees of latitude
@@ -119,9 +123,26 @@ class Coast:
         return on, hit.distance(origin) / 1000.0, nlat, nlon
 
 
-def position_class(on_land, km, class_km=CLASS_KM):
+def us_land_geometry(land):
+    """The part of `land` that is contiguous United States (Natural Earth
+    admin-0 'United States of America', clipped to the lower 48), the test for
+    a landfall that counts. Alaska, Hawaii and Puerto Rico are left out."""
+    import cartopy.io.shapereader as shpreader
+    from shapely.geometry import box
+    from shapely.ops import unary_union
+    path = shpreader.natural_earth(resolution="50m", category="cultural",
+                                   name="admin_0_countries")
+    us = unary_union([r.geometry for r in shpreader.Reader(path).records()
+                      if r.attributes.get("ADMIN") == "United States of America"
+                      or r.attributes.get("NAME") == "United States of America"])
+    # a margin of one coast-width so a coast point is not lost to the 50 m shape
+    return land.intersection(us.buffer(0.05).intersection(
+        box(-130.0, 23.0, -60.0, 50.0)))
+
+
+def position_class(on_land, km, land_km=LAND_KM, sea_km=SEA_KM):
     """ocean, coastal or inland (see the module docstring)."""
-    if np.isfinite(km) and km <= class_km:
+    if np.isfinite(km) and km <= (land_km if on_land else sea_km):
         return "coastal"
     return "inland" if on_land else "ocean"
 
@@ -147,15 +168,12 @@ def region_of(lat, lon):
     return "east" if lon > -81.5 else "gulf"
 
 
-def stage_of(start, end, landfall_time):
-    """pre / at / post for a window (start, end] against a landfall time."""
+def stage_of(mid, landfall_time):
+    """pre / post for a window midpoint against a landfall time (a window that
+    holds the landfall is thus decided by its median time), none without one."""
     if landfall_time is None:
         return "none"
-    if end <= landfall_time:
-        return "pre"
-    if start >= landfall_time:
-        return "post"
-    return "at"
+    return "pre" if mid < landfall_time else "post"
 
 
 def active_landfall(falls, when):
@@ -236,8 +254,8 @@ def apply_overrides(df, path):
     return df
 
 
-def classify_windows(case, best, falls, coast, center, adecks, class_km=CLASS_KM,
-                     hafs_cycles=None):
+def classify_windows(case, best, falls, coast, center, adecks, land_km=LAND_KM,
+                     sea_km=SEA_KM, hafs_cycles=None):
     """(rows, hafs_rows): the per-window table and the per-cycle HAFS centers."""
     from track_plots import hafs_cycles as _cycles
     cycles_of = hafs_cycles or _cycles
@@ -254,7 +272,7 @@ def classify_windows(case, best, falls, coast, center, adecks, class_km=CLASS_KM
                     "landfall_lon": lf[2] if lf else np.nan,
                     "from_landfall_h": ((mid - lf[0]).total_seconds() / 3600.0
                                         if lf else np.nan),
-                    "stage": stage_of(w.start, w.end, lf[0] if lf else None)})
+                    "stage": stage_of(mid, lf[0] if lf else None)})
         if fix is None:
             row.update({"position_class": "no_track", "region": "none",
                         "region_basis": ""})
@@ -267,8 +285,9 @@ def classify_windows(case, best, falls, coast, center, adecks, class_km=CLASS_KM
             "tc_status": status, "fix_gap_h": gap,
             "tc_km": sl.distance_km(center[0], center[1], lat, lon),
             "on_land": on, "coast_km_signed": (km if on else -km),
-            "coast_lat": clat, "coast_lon": clon, "class_km": class_km,
-            "position_class": position_class(on, km, class_km)})
+            "coast_lat": clat, "coast_lon": clon, "class_land_km": land_km,
+            "class_sea_km": sea_km,
+            "position_class": position_class(on, km, land_km, sea_km)})
         if lf is not None:
             row.update({"region": region_of(lf[1], lf[2]),
                         "region_basis": "landfall"})
@@ -317,7 +336,8 @@ def print_table(df, log=print):
     log(show.to_string(index=False))
 
 
-def classify_case(case, class_km=CLASS_KM, land=None, log=print):
+def classify_case(case, land_km=LAND_KM, sea_km=SEA_KM, land=None, us_land=None,
+                  log=print):
     """Driver for `storm-class`: write the case's tables, return the DataFrame."""
     log(f"Case   : {case.storm_name} {case.deployment}  ({case.case_slug})")
     if not case.wofs_available:
@@ -326,22 +346,24 @@ def classify_case(case, class_km=CLASS_KM, land=None, log=print):
     best = best_points(case.best_track)
     land = land if land is not None else sl.mainland_geometry()
     coast = Coast(land)
+    us = Coast(us_land if us_land is not None else us_land_geometry(land))
     falls = sl.landfalls([(t, la, lo, s) for t, la, lo, _, s in best],
-                         coast.on_land)
+                         us.on_land)
     center = sl.domain_center(case)
     from track_plots import adeck_path
     ap = adeck_path(case)
     adecks = adeck.parse_adeck(ap) if ap.exists() else {}
     log(f"Track  : {len(best)} best-track fixes {best[0][0]:%Y-%m-%d %HZ} to "
-        f"{best[-1][0]:%Y-%m-%d %HZ}; {len(falls)} landfall(s)"
+        f"{best[-1][0]:%Y-%m-%d %HZ}; {len(falls)} US landfall(s)"
         + "".join(f"\n         {t:%Y-%m-%d %H:%MZ} at {la:.2f}, {lo:.2f} "
                   f"({region_of(la, lo)})" for t, la, lo in falls))
     log(f"HAFS   : {len(adecks)} a-deck cycles" if adecks else
         f"HAFS   : no a-deck at {ap} (fetch_bdecks.py --adeck); HAFS center "
         "columns left empty")
-    log(f"Classes: coastal = within {class_km:g} km of the coast\n")
+    log(f"Classes: coastal = within {land_km:g} km inland or {sea_km:g} km "
+        "offshore of the coast; landfalls are US only\n")
     rows, hrows = classify_windows(case, best, falls, coast, center, adecks,
-                                   class_km)
+                                   land_km, sea_km)
     df = apply_overrides(pd.DataFrame(rows),
                          table_dir(case) / "overrides.csv")
     out = table_path(case)
