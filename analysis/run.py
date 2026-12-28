@@ -93,6 +93,9 @@ Loads a per-deployment case (deployment_case.py) and runs one command:
                 HFSB, both), written like member files under
                 data/ensemble-regrid/ for grid-stat; run after regrid-wofs and
                 regrid-hafs, before grid-stat
+  rank-hist     per case: the rank of the truth among the WoFS and HAFS members in
+                every window, counted to data/rank-hist/; draw the histograms
+                with rank_hist.py --csv-dir ... --fig-dir ...
   plot-ensembles
                 per 3 h window and kind (mean, PM mean): WoFS | HAFS A+B | HFSA |
                 HFSB | MRMS | Stage IV maps in mm, blank where not available
@@ -153,7 +156,7 @@ COMMANDS = ("build-grid", "build-mask", "build-manifest", "regrid-wofs",
             "regrid-hafs", "window-obs", "plot-eyeball",
             "plot-hafs-check", "plot-mask-check", "grid-stat-test", "grid-stat",
             "parse-stat", "storm-location", "plot-hafs-tracks",
-            "plot-tc-location", "plot-swaths", "build-ensembles",
+            "plot-tc-location", "plot-swaths", "build-ensembles", "rank-hist",
             "plot-ensembles", "download-obs", "regrid-obs", "plot-regrid",
             "stats-regrid")
 
@@ -303,6 +306,9 @@ def dispatch(case, command):
     if command == "build-ensembles":
         from ensemble_fields import build_ensembles_case
         return build_ensembles_case(case)
+    if command == "rank-hist":
+        from rank_hist import rank_hist_case
+        return rank_hist_case(case)
     if command == "plot-ensembles":
         from ensemble_plots import plot_ensembles
         return plot_ensembles(case)

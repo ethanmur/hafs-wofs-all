@@ -7,10 +7,11 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 
 ## Next up (Phase F work queue, in order)
 
-1. 🔧 `plot-swaths` built: WoFS (blue, left) vs HAFS (vermillion, right, HFSA+HFSB pooled), percent of members at or above `--thresh-mm` (default 25 mm / 3 h), now 3 panels (WoFS | HAFS | MRMS with truth contour and full best track), larger fonts, darker 100% end, MRMS in mm with round ticks; rerun on Orion and check.
+1. ✅ (checked on Orion 2026-12-23) `plot-swaths` built: WoFS (blue, left) vs HAFS (vermillion, right, HFSA+HFSB pooled), percent of members at or above `--thresh-mm` (default 25 mm / 3 h), now 3 panels (WoFS | HAFS | MRMS with truth contour and full best track), larger fonts, darker 100% end, MRMS in mm with round ticks; rerun on Orion and check.
 2. ✅ 0-3 h HAFS period included by default (2026-12-04; `--no-spinup` / `--first-bucket exclude` to leave it out; included files end `_withspinup`); tables and figures to regenerate on Orion.
-3. 🔧 WoFS and HAFS ensembles (HFSA, HFSB, all HAFS): `build-ensembles` + `grid-stat` score mean and PMM like members; `plot_stats --ensemble-mean/--ensemble-pmmean/--all-members` (error bars now off by default); `plot-ensembles` 6-panel maps (WoFS, HAFS A+B, HFSA, HFSB, MRMS, Stage IV). Built 2026-12-22, run on Orion pending.
-4. ⏳ Inland vs landfalling verification: you classify domains/windows from the storm-location tables, then repeat the statistics per class.
+3. ✅ (run and checked on Orion 2026-12-23) WoFS and HAFS ensembles (HFSA, HFSB, all HAFS): `build-ensembles` + `grid-stat` score mean and PMM like members; `plot_stats --ensemble-mean/--ensemble-pmmean/--all-members` (error bars now off by default); `plot-ensembles` 6-panel maps (WoFS, HAFS A+B, HFSA, HFSB, MRMS, Stage IV). Built 2026-12-22, run on Orion pending.
+4. ⏸ (on hold, reminder each session) Inland vs landfalling verification: you classify domains/windows from the storm-location tables, then repeat the statistics per class.
+5. 🔧 Probabilistic verification (G6): rank histograms (G6b) built, Orion run pending; next G6e (ensemble-size fairness) and G6a (Brier, attributes diagram).
 - ⏳ G3 stratification (storm distance): step 1 (`storm-location` printout) done; check all 11 domains, then the stratification.
 - 🔧 `plot-tc-location`: built on synthetic data; check on the real domains (`plot-hafs-tracks` is confirmed).
 
@@ -119,10 +120,21 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 ## Phase G — Later analyses
 
 - ⏳ G1 Probability-matched mean of WoFS members (queued in the work queue, item 3).
-- ⏳ G2 WoFS and lagged HAFS ensembles; deterministic part queued (item 3), probabilistic scores (`ensemble_stat`) remain.
+- ⏳ G2 WoFS and lagged HAFS ensembles; deterministic part queued (item 3), probabilistic scores are G6.
 - 🔧 G3 Storm-location stratification: moved to Phase F, To Complete.
 - ⏳ G4 Stage IV sensitivity: repeat E on `truth_source: stage4`.
 - ⏳ G5 Mixing HAFS-A and HAFS-B as an explicit experiment.
+- ⏳ G10 R-CLIPER-type analytic TC rain baseline (parked 2026-12-23): second BSS reference and a deterministic baseline; needs best-track intensity per window.
+- ⏳ G6 Probabilistic verification (proposed 2026-12-23; relevance 1-5 / effort S-M-L; build order G6e, G6a, G6d, G6b, G6c, G6f). Caveats: lagged HAFS is not a designed ensemble, ensemble sizes differ (use fair scores or equal size), score wet cells and break rank ties, window bootstrap for intervals.
+  - ⏳ G6a Brier score, BSS, reliability and attributes diagram (5 / M); BSS reference = leave-one-storm-out climatological base rate (primary), analytic R-CLIPER-type track baseline later as a second reference.
+  - 🔧 G6b Rank histograms for WoFS, pooled HAFS, HFSA, HFSB: all data, per storm (paged), per deployment window grids (5 / M). Built 2026-12-23 (`run.py rank-hist` then `rank_hist.py`); cells = forecast-wet by default (`--cells either|all` sensitivity); native bins or relative-rank bins when member counts differ; Orion run pending.
+  - ⏳ G6c CRPS, spread-skill plot, spread maps in `plot-ensembles` (4 / M).
+  - ⏳ G6d ROC with bootstrap bands (3 / S, after G6a).
+  - ⏳ G6e Ensemble-size fairness: fair Brier/CRPS or WoFS subsampled to HAFS size (5 / S).
+  - ⏳ G6f Neighborhood probabilities (4 / M).
+- ⏳ G7 Rain-rate framework, exploratory only (2-3): a 3 h mean-rate relabel is small, a real hourly rate verification repeats phases C-E at 1 h; check hourly HAFS output and ask the forecaster which thresholds matter first.
+- ⏳ G8 Timing errors, to define (3 / M-L): track and landfall time from a-decks (`TC-Pairs`) first, then rain-series lag; MTD later.
+- ⏳ G9 Other suggestions: rain volume and peak errors (3 / S), quantile bias curves (3 / S), MODE/MTD shape (3 / L), landfalling vs inland partition of the scores above (4 / M).
 
 ## Phase H — Final cleanup
 

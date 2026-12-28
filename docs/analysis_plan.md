@@ -1271,7 +1271,7 @@ under To Consider).
      windows. Whether to make `include` the default waits on the example plots.
      Unchecked: that the f003 file carries an `A3` APCP record (a missing one
      shows as `no_bucket` in the regrid budget CSV).
-  3. **(built 2026-12-22; run on Orion pending)** `build-ensembles` writes the
+  3. **(built 2026-12-22; run on Orion and checked 2026-12-23)** `build-ensembles` writes the
      eight products (`wofs`, `hfsa`, `hfsb`, `hafs` x `mean`, `pmm`; module
      `ensemble_fields.py`, names in `ens_sources.py`) under
      `data/ensemble-regrid/<dep>_<storm>/`; MODEL tags `wofsmean_i<init12>`,
@@ -1401,10 +1401,171 @@ The earlier plan, kept as it was:
 - **G2.** WoFS ensemble and lagged HAFS ensemble (several cycles of one
   configuration, valid at the same window); `gen_ens_prod`, `ensemble_stat`.
   The deterministic part (ensemble mean and PMM scored like members) is queued
-  in Phase F, To Complete, item 3; probabilistic scores stay here.
+  in Phase F, To Complete, item 3; probabilistic scores are G6 below.
 - **G3.** Storm-location stratification: moved to Phase F, *To Complete*.
 - **G4.** Stage IV sensitivity: repeat E on `truth_source: stage4`.
 - **G5.** Mixing HAFS-A and HAFS-B as an explicit experiment.
+- **G6. Probabilistic verification** (proposed 2026-12-23; designed, nothing built).
+  Scores the WoFS ensemble and the lagged HAFS ensembles (HFSA, HFSB, pooled) as
+  forecasts of exceedance probability, per 3 h window, at the same thresholds as
+  the deterministic tests. Weights are scientific relevance (1-5) and effort
+  (S/M/L); the build order is below the table.
+
+  | Test | Relevance | Effort | Note |
+  |---|---|---|---|
+  | Brier score, BSS, reliability and attributes diagram (G6a) | 5 | M | the shared core; ROC and the sharpness histogram come from the same counts |
+  | Rank histograms (G6b) | 5 | M | the direct answer to "is the spread right"; the A vs B question |
+  | CRPS, spread-skill and spread maps (G6c) | 4 | M | the continuous companion; links to the deterministic MAE |
+  | ROC (G6d) | 3 | S | cheap once G6a exists; overlaps reliability and resolution |
+  | Ensemble-size fairness (G6e) | 5 | S | not a plot, a condition for every score above |
+  | Neighborhood probabilities (G6f) | 4 | M | variant of G6a at 3 km, where point probabilities from 18 members are noisy |
+  | Timing errors (G8) | 3 | M-L | needs a definition first |
+  | Rain-rate framework (G7) | 2-3 | S (relabel) to L (hourly) | exploratory only |
+
+  *Shared design.* Truth is MRMS on the 3 km grid, the same validity mask, windows
+  and bootstrap (resample whole windows) as E4b; counts are pooled by summing, so
+  probability-bin counts (reliability, ROC) and rank counts add across windows,
+  storms and cases the way contingency counts do. MET can produce them
+  (`Ensemble-Stat`: ranks `RHIST`, spread-skill `SSVAR`, CRPS in `ECNT`; `Grid-Stat`
+  on a probability field: `PSTD` with the Brier score, `PJC`/`PRC` for reliability and
+  ROC), reading the member files the pipeline already regrids; the alternative is
+  numpy on the stacked members, which is simpler for random tie-breaking and
+  fair-score corrections. Check the exact line types in MET 12.2 before choosing.
+  Which route to take is open.
+
+  *Caveats that apply to everything in G6.*
+  - **A lagged HAFS ensemble is not a designed ensemble.** Its members are cycles
+    at different leads of one configuration (HFSA or HFSB alone), so its spread
+    measures cycle-to-cycle forecast change, not perturbation spread, and it is
+    expected to differ from WoFS. HFSA vs HFSB spread is therefore a statement about
+    lagged variability. HAFS pooled mixes two physics configurations.
+  - **Ensemble size varies.** WoFS has 18 members; a HAFS ensemble has a different
+    number of cycles per window (2 to about 18 with the 0-3 h cycle). Brier score,
+    CRPS and rank histograms depend on the size (fair versions: Ferro 2014). Either
+    use the fair Brier score and fair CRPS, or compare at equal size by subsampling
+    WoFS to the HAFS count, and bin the rank histogram by relative rank
+    (rank / (N + 1)) or by windows of one size.
+  - **Dry cells.** Most cells are dry in every member and the observation; they
+    produce rank ties and make every score look good. Rank histograms use the
+    cells where at least one member reaches `wet_thresh_mm` (a selection made from
+    the forecast alone, so a reliable ensemble stays flat; revised 2026-12-23: the
+    first draft used the deterministic "either field wet" rule, which drops the
+    dry-in-both cells, removes the middle ranks and leans toward a U shape by
+    itself, so it is kept only as a sensitivity set, `--cells either`). Ties are
+    split at random with a fixed seed, and the cell count is always reported.
+  - **Cells are not independent**, so confidence intervals come from the window
+    bootstrap, never a per-cell test.
+
+  - **G6a. Brier score, Brier skill score, reliability and attributes diagram.**
+    One probability per cell, threshold and window: the fraction of members at or
+    above the threshold (`exceedance_percent` in `swath_plots.py` already computes
+    it for 25 mm). Brier score per source and threshold, pooled by summing squared
+    errors. The Brier decomposition (reliability, resolution, uncertainty) comes
+    from the same bin counts, and the attributes diagram is that data drawn with the
+    no-resolution and no-skill lines, a sharpness histogram of forecast
+    probabilities, and bootstrap consistency bars. *Reference for the skill score:*
+    use the **climatological base rate**, one value per threshold, computed leave-
+    one-storm-out (the reference is not built from the storm it is scoring). It is
+    standard, comparable to the literature, and reuses the leave-one-storm-out
+    machinery. A pooled in-sample climatology flatters the forecasts when storms
+    differ much in base rate (they do: wet-storm dominance is already finding 10).
+    An analytic TC rain solution (R-CLIPER-type: rain rate as a function of
+    radius and intensity from the best track) is the better reference for the
+    question "does the model beat what you know from the track alone", but it is a
+    deterministic pattern, so it has to be turned into probabilities (a 0/1 field
+    or a neighborhood fraction), needs the storm intensity per window, and adds a
+    model of its own to validate. Recommended: climatology as the primary BSS and
+    the analytic baseline as a later, separate "track-only" reference, in the same
+    figures as a second set of BSS bars.
+  - **G6b. Rank histograms** (WoFS, pooled HAFS, HFSA, HFSB). **Built 2026-12-23,
+    Orion run pending:** `run.py <case> rank-hist` writes
+    `data/rank-hist/rank_counts_<case>_<res>[_withspinup].csv` (rank counts per
+    window, ensemble, lead and cell set: `forecast`, `either`, `all`);
+    `rank_hist.py --csv-dir ... --fig-dir ...` pools them and draws
+    `rank_all_*`, `rank_storms_*_pN` (5 storms a page) and one
+    `rank_windows_<case>_*` per deployment (a panel per window, 1-3 columns by the
+    window count, the four ensembles overlaid), plus `rank_summary_*.csv`
+    (share of cells with the observation below or above every member against the
+    flat share). Member counts: native bins when one size, relative-rank bins
+    (counts shared out by overlap over 10 equal bins) when sizes differ; titles
+    give the counts. No bootstrap bands yet. Original plan: Rank of the
+    observation among the sorted members at each wet cell; shape reads as: flat is
+    well dispersed, U is under-dispersed (too little spread), dome is
+    over-dispersed, a slope is a wet or dry bias. Three aggregation levels in
+    separate figures, as asked: all data together, one panel per storm, and one
+    small-multiple panel per window (about 47 windows; paged figures). Reading
+    across levels is the point: a consistent shape means a systematic spread
+    problem, a different shape for each storm means the answer depends on the case.
+    Because ranks are counts, they pool by addition and the all-data histogram is
+    exact. Every figure states the member count, or uses relative-rank bins.
+  - **G6c. CRPS, spread-skill and spread maps.** CRPS per source, window and
+    storm (mm; with one member it equals the absolute error, so CRPS next to the
+    ensemble-mean MAE shows what the distribution adds; CRPS of the PMM and the
+    mean from the ensemble work is the deterministic comparison). CRPS is
+    dominated by the wettest cells, so report wet cells and log-scaled rain as
+    variants. "How members are distributed around the mean at a location" is a
+    spread question: plot the ensemble spread (standard deviation of members)
+    against the ensemble-mean RMSE (a spread-skill plot, binned by spread; MET's
+    `SSVAR`) and add a map of spread beside the mean map in `plot-ensembles`.
+  - **G6d. ROC.** Hit rate against false-alarm rate across probability thresholds
+    (the member fractions), area under the curve with window-bootstrap bands, one
+    curve per source at 10, 25 and 50 mm. False-alarm rate uses all correct
+    negatives, so for rare heavy rain the curve sits high; the performance diagram
+    (already built) is the companion that ignores them.
+  - **G6e. Ensemble-size fairness.** Implemented as the fair scores above and as a
+    sensitivity run (WoFS subsampled to the HAFS size).
+  - **G6f. Neighborhood probabilities.** Fraction of members exceeding the threshold
+    anywhere in a square around each cell (the `nbrhd` widths already in the
+    `grid_stat` configuration), then G6a-G6d on that probability field. At 3 km
+    with 18 members, point probabilities are coarse and punish small displacements
+    that the FSS already treats as acceptable.
+
+  *Build order:* G6e decided first, then G6a with the shared probability field and
+  counts, then G6d (nearly free), G6b, then G6c, then G6f.
+- **G7. Rain-rate framework (exploratory, not scheduled).** A forecaster prefers
+  HAFS rain rate to totals. Two things can be meant, with very different cost.
+  (1) The 3 h mean rate (total / 3): the same field, so every score except the
+  threshold labels is unchanged (an ETS at 25 mm / 3 h is an ETS at 8.3 mm / h); it
+  is a relabelling of thresholds and axes in `plot_stats`, a small change and no new
+  information. (2) A real rate verification, at hourly or finer resolution, tests
+  intensity and the peak within the 3 h, which is what the totals hide. The
+  pipeline would need hourly windows (the accumulation, regrid-wofs/hafs, MRMS and
+  Stage IV window builders, the manifest, the `grid_stat` window tags and the
+  pooling keys all assume a 3 h window ending on the 00/03/06Z clock); the WoFS
+  1 h regrid folder already exists, and whether the HAFS output carries hourly
+  accumulations (not only the 3 h bucket) has to be checked first. It would add
+  roughly the cost of repeating phases C-E at 1 h with thresholds in mm/h, about
+  three times the windows, and much of the `grid_stat`, parse, pool and plot code
+  would be reused because it keys on a window end and a tag rather than on the 3 h
+  length. Decide after the totals are finished; ask the forecaster which
+  thresholds (and which hour of the peak) matter before any design.
+- **G8. Timing errors (to define).** "Timing" can mean the rain (when the heavy
+  rain arrives and leaves) or the storm (landfall time, position at a given time).
+  Candidate definitions: (a) the lag of maximum cross-correlation and the
+  peak-hour offset between the observed and forecast domain-mean (or wet-area)
+  rain series per case, from the existing 3 h windows, limited to 3 h resolution;
+  (b) landfall-time and track errors from the a-deck against the best track
+  (`TC-Pairs`, currently not used; the track plots and a-decks already exist),
+  which would explain the rain timing; (c) object-based time-shifts with
+  `MTD`. Recommended: (b) first because the data are in hand, then (a) to connect
+  track timing to rainfall timing. Needs a decision on what "timing" is before
+  design.
+- **G10. R-CLIPER-type analytic TC rain baseline** (parked 2026-12-23; liked,
+  not scheduled). A rain field from the best track and intensity alone (rain rate
+  as a function of radius and maximum wind), used as a second reference in the
+  Brier skill score (G6a) and as a deterministic baseline for ETS, FSS and RMSE:
+  "does the model beat the track alone". It is deterministic, so for probabilities
+  it needs a 0/1 or neighborhood-fraction treatment, and it needs the storm's
+  intensity per window (best track exists). Revisit after G6a.
+- **G9. Other tests suggested** (relevance / effort): spread-skill and spread maps
+  (4 / S, in G6c); fair-score size sensitivity (5 / S, G6e); rain volume and peak
+  value errors per window (domain-mean rain, domain maximum, area above a
+  threshold; 3 / S, from the fields already read); quantile-quantile and
+  quantile-bias curves of forecast against observed rain (3 / S, which E5 already
+  lists); object-based MODE/MTD verification of rain-area shape and displacement
+  (3 / L, already listed under "not used"; the shape-metric port in memory is the
+  starting plan); landfalling vs inland partitions of every score above (4 / M,
+  waits on item 4 of Phase F, To Complete).
 
 ---
 

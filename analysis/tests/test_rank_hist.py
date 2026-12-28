@@ -1,0 +1,140 @@
+"""Tests for the rank histograms: ranks and ties, the cell sets, relative-rank
+rebinning, pooling and the figures."""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import rank_hist as rh
+from test_eyeball_plots import _case
+
+
+def _rng():
+    return np.random.default_rng(0)
+
+
+def test_rank_counts_members_below_the_observation():
+    members = np.array([1., 2., 3., 4.]).reshape(4, 1, 1)
+    for obs, want in ((0.5, 0), (2.5, 2), (9.0, 4)):
+        r = rh.observation_ranks(members, np.array([[obs]]), _rng())
+        assert r[0, 0] == want
+
+
+def test_ties_are_split_at_random_not_to_one_end():
+    members = np.zeros((4, 400, 1))                    # everything dry
+    r = rh.observation_ranks(members, np.zeros((400, 1)), _rng())
+    counts = np.bincount(r.ravel(), minlength=5)
+    assert counts.min() > 50 and counts.sum() == 400   # all five ranks used
+    again = rh.observation_ranks(members, np.zeros((400, 1)), _rng())
+    assert (r == again).all()                          # seeded: repeatable
+
+
+def test_nan_cells_are_marked_and_left_out_of_every_set():
+    members = np.ones((3, 2, 2))
+    members[0, 0, 0] = np.nan
+    obs = np.ones((2, 2))
+    obs[1, 1] = np.nan
+    r = rh.observation_ranks(members, obs, _rng())
+    assert r[0, 0] == -1 and r[1, 1] == -1
+    sets = rh.cell_sets(members, obs, 0.5)
+    assert sets["all"].sum() == 2 and sets["forecast"].sum() == 2
+
+
+def test_cell_sets_forecast_vs_either():
+    members = np.zeros((3, 1, 3))
+    members[2, 0, 0] = 5.0            # a member wet, observation dry
+    obs = np.array([[0.0, 5.0, 0.0]])  # cell 1: only the observation is wet
+    s = rh.cell_sets(members, obs, 0.5)
+    assert s["forecast"].tolist() == [[True, False, False]]
+    assert s["either"].tolist() == [[True, True, False]]
+    assert s["all"].all()
+
+
+def test_rank_counts_total_equals_cells_in_each_set():
+    rng = np.random.default_rng(2)
+    members = np.maximum(rng.normal(1, 3, (6, 20, 20)), 0)
+    obs = np.maximum(rng.normal(1, 3, (20, 20)), 0)
+    got = rh.rank_counts(members, obs, 0.5, _rng())
+    sets = rh.cell_sets(members, obs, 0.5)
+    for k, counts in got.items():
+        assert counts.size == 7 and counts.sum() == sets[k].sum()
+
+
+def test_a_reliable_ensemble_is_flat_in_the_forecast_cells():
+    rng = np.random.default_rng(5)
+    truth = rng.gamma(0.6, 4, (1, 300, 300))
+    members = rng.gamma(0.6, 4, (9, 300, 300))        # same distribution
+    counts = rh.rank_counts(members, truth[0], 0.5, _rng())["forecast"]
+    share = counts / counts.sum()
+    assert np.abs(share - 0.1).max() < 0.012
+
+
+def test_rebin_keeps_the_total_and_maps_equal_sizes_to_equal_shares():
+    c = np.array([5, 0, 3, 2, 10, 0, 0])
+    out = rh.rebin(c, 10)
+    assert out.size == 10 and np.isclose(out.sum(), c.sum())
+    flat = rh.rebin(np.ones(19), 10)
+    assert np.allclose(flat, 1.9)
+    assert np.allclose(rh.rebin(np.arange(1., 6.), 5), np.arange(1., 6.))
+
+
+def _rows(source="wofs", n=3, counts=(1, 2, 3, 4), cells="forecast",
+          case="2024_x_20240701_d1", storm="X", end="2024-07-01 21:00"):
+    return [{"case": case, "storm": storm, "deployment": "d1", "truth": "mrms",
+             "window_end": end, "source": source, "ens_init": "i",
+             "lead_h": 3, "n_members": n, "cells": cells,
+             "n_cells": sum(counts), "rank": k, "count": c}
+            for k, c in enumerate(counts)]
+
+
+def test_histogram_is_native_for_one_size_and_relative_for_mixed_sizes():
+    one = pd.DataFrame(_rows(n=3) + _rows(n=3, end="2024-07-02 00:00"))
+    freq, x, kind, members, n = rh.histogram(one)
+    assert kind == "native" and members == "3 members" and n == 20
+    assert np.isclose(freq.sum(), 100) and list(freq[:2]) == [10.0, 20.0]
+    mixed = pd.DataFrame(_rows(n=3) + _rows(n=1, counts=(4, 6)))
+    freq, x, kind, members, n = rh.histogram(mixed, bins=5)
+    assert kind == "relative" and members == "1-3 members" and n == 20
+    assert freq.size == 5 and np.isclose(freq.sum(), 100)
+
+
+def test_summary_reports_the_end_ranks_against_flat():
+    df = pd.DataFrame(_rows(counts=(40, 10, 10, 40)))
+    t = rh.summary(df)
+    r = t.iloc[0]
+    assert r["below_all_pct"] == 40 and r["above_all_pct"] == 40
+    assert r["flat_pct"] == 25 and r["outer_ratio"] == 1.6
+
+
+def test_window_columns_follow_the_number_of_windows():
+    assert [rh.window_columns(n) for n in (1, 3, 4, 8, 9, 30)] == \
+        [1, 1, 2, 2, 3, 3]
+
+
+def test_case_counts_then_figures_on_synthetic_files(tmp_path):
+    case = _case(tmp_path, truth_files="mrms")
+    case.truth_source = "mrms"
+    case.hafs_include_spinup = False
+    path = rh.rank_hist_case(case, log=lambda *a: None)
+    assert path.name.endswith("_6km.csv") and path.exists()
+    assert path.parent.name == "rank-hist"
+    df = pd.read_csv(path)
+    assert set(df["source"]) == {"wofs", "hafs", "hfsa", "hfsb"}
+    assert set(df["cells"]) == set(rh.CELL_SETS)
+    wofs = df[(df["source"] == "wofs") & (df["cells"] == "all")]
+    assert set(wofs["n_members"]) == {12}
+    per = wofs.groupby(["window_end", "ens_init"])["count"].sum()
+    assert (per == per.iloc[0]).all()                 # same cells per ensemble
+    figs = tmp_path / "rank-figs"
+    written = rh.make_all(path.parent, figs, "6km", "exclude", "forecast",
+                          log=lambda *a: None)
+    names = sorted(p.name for p in written)
+    assert "rank_all_forecast_6km.png" in names
+    assert any(n.startswith("rank_storms_forecast_6km_p1") for n in names)
+    assert any(n.startswith("rank_windows_2024_") for n in names)
+    assert all(p.exists() for p in written)
+    assert (path.parent / "rank_summary_forecast_6km.csv").exists()
