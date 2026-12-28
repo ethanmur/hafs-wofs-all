@@ -123,6 +123,16 @@ class Coast:
         return on, hit.distance(origin) / 1000.0, nlat, nlon
 
 
+def _online(host="naturalearth.s3.amazonaws.com", timeout=5.0):
+    """True when `host` answers on port 443 (a compute node has no route)."""
+    import socket
+    try:
+        socket.create_connection((host, 443), timeout=timeout).close()
+        return True
+    except OSError:
+        return False
+
+
 def us_land_geometry(land):
     """The part of `land` that is contiguous United States (Natural Earth
     admin-0 'United States of America', clipped to the lower 48), the test for
@@ -130,6 +140,17 @@ def us_land_geometry(land):
     import cartopy.io.shapereader as shpreader
     from shapely.geometry import box
     from shapely.ops import unary_union
+    import cartopy
+    dl = cartopy.io.Downloader.from_config(
+        ("shapefiles", "natural_earth", "50m_cultural", "admin_0_countries"))
+    fmt = {"config": cartopy.config, "category": "cultural",
+           "name": "admin_0_countries", "resolution": "50m"}
+    if not Path(dl.target_path(fmt)).exists() and not _online():
+        raise SystemExit(
+            "storm-class: the Natural Earth country boundaries are not cached "
+            f"({dl.target_path(fmt)}) and there is no internet here (a compute "
+            "node). Run once on the login node, which downloads them:\n"
+            "  python analysis/run.py storms/<any case>.yaml storm-class")
     path = shpreader.natural_earth(resolution="50m", category="cultural",
                                    name="admin_0_countries")
     us = unary_union([r.geometry for r in shpreader.Reader(path).records()

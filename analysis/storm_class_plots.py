@@ -56,6 +56,25 @@ def _geod_line(ax, a, b, color="#444444", ls="--"):
             transform=ccrs.PlateCarree(), zorder=3)
 
 
+def _grid_ticks(ax, size=6):
+    """Latitude / longitude ticks and light grid lines on a PlateCarree axis
+    without cartopy's labelled gridliner: its title-placement step crashes in some
+    cartopy / matplotlib / shapely combinations ("Points of LinearRing do not form
+    a closed linestring") on small multi-panel pages."""
+    from cartopy.mpl.ticker import LatitudeFormatter, LongitudeFormatter
+    lo0, lo1, la0, la1 = ax.get_extent(crs=ccrs.PlateCarree())
+
+    def ticks(a, b):
+        step = next(t for t in (0.5, 1, 2, 5, 10, 20) if (b - a) / t <= 5)
+        return np.arange(np.ceil(a / step) * step, b + 1e-9, step)
+    ax.set_xticks(ticks(lo0, lo1), crs=ccrs.PlateCarree())
+    ax.set_yticks(ticks(la0, la1), crs=ccrs.PlateCarree())
+    ax.xaxis.set_major_formatter(LongitudeFormatter())
+    ax.yaxis.set_major_formatter(LatitudeFormatter())
+    ax.tick_params(labelsize=size, length=2)
+    ax.grid(True, linewidth=0.2, alpha=0.5, color="#555555")
+
+
 def plot_track(df, best, olat, olon, center, out_path, dpi=130):
     """The overview figure; returns `out_path`."""
     d = df[df["position_class"] != "no_track"]
@@ -154,9 +173,7 @@ def plot_windows(df, hafs, olat, olon, center, out_dir, case_slug, dpi=120):
             ax.plot(r["tc_lon"], r["tc_lat"], marker="*", ms=17,
                     mfc=CLASS_COLOR[r["position_class"]], mec="black", mew=1.0,
                     ls="none", transform=ccrs.PlateCarree(), zorder=7)
-            gl = ax.gridlines(draw_labels=True, linewidth=0.2, alpha=0.5)
-            gl.top_labels = gl.right_labels = False
-            gl.xlabel_style = gl.ylabel_style = {"size": 6}
+            _grid_ticks(ax)
             lf = ("" if not np.isfinite(r["from_landfall_h"])
                   else f" {r['from_landfall_h']:+.0f} h")
             ax.set_title(f"{pd.Timestamp(r['window_end']):%b %d %HZ}  "
