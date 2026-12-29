@@ -1540,6 +1540,19 @@ The earlier plan, kept as it was:
     problem, a different shape for each storm means the answer depends on the case.
     Because ranks are counts, they pool by addition and the all-data histogram is
     exact. Every figure states the member count, or uses relative-rank bins.
+    **Threshold ladder, built 2026-12-29.** The histograms depend on the rain
+    threshold at the low end (a floor turns light values into ties, which are split
+    at random, so it also flattens the histogram; raising it from 0.1 to 1 mm took
+    HAFS's first bin from about 22% to 12.6%), while the WoFS top-rank excess (12-13%
+    against 5.3% if flat) and the HAFS slope's sign hold at every threshold.
+    `run.py <case> rank-hist --rain-mm T` sets the trace floor and the wet
+    threshold to the same T (files `_rain<T>`). A single-panel figure shows the
+    below-all and above-all shares over the flat share against T (0.1, 0.5, 1, 2,
+    5, 10 mm per 3 h, 1 = flat). It lives in a separate, small figure project
+    (`Hurricane-Rainfall-Figures-AMS-2027/rank_hist_threshold_ladder.py`), fed by
+    `trim_data_ams_2027.py rank-ladder`, which pools the counts into
+    `example-data/rank_ladder_3km.csv`; that script takes further operations as more
+    example figures are added there.
   - **G6c. CRPS, spread-skill and spread maps.** CRPS per source, window and
     storm (mm; with one member it equals the absolute error, so CRPS next to the
     ensemble-mean MAE shows what the distribution adds; CRPS of the PMM and the

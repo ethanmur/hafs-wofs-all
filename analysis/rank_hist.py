@@ -37,6 +37,12 @@ ranking, in the members and the truth, so tiny regridding residue in a member do
 not put the observation strictly below it. `--trace-mm 0` is the old behaviour
 (ties only within 1e-6 mm); its files end `_notrace`.
 
+Rain threshold ladder. `run.py <case> rank-hist --rain-mm T` sets the trace floor
+and the wet threshold to the same T (values below T are dry, cells are kept when a
+member or the observation reaches T), so one number defines "rain" in the whole
+test; its files end `_rain<T>` (e.g. `_rain1`, `_rain0p5`). The ladder of
+thresholds is drawn by the AMS 2027 figure project from `trim_data_ams_2027.py`.
+
 Different member counts. A histogram has N + 1 bins, so ensembles of different
 sizes cannot be added bin by bin. A figure draws native rank bins when every
 window in it has the same N, and otherwise relative-rank bins: a rank k of N
@@ -90,7 +96,7 @@ LEAD_BANDS = (("lead <= 4 h", 0, 4.5), ("lead 5-7 h", 4.5, 7.5),
 STORMS_PER_PAGE = 5
 COLUMNS = ("case", "storm", "deployment", "truth", "window_end", "source",
            "ens_init", "lead_h", "n_members", "cells", "n_cells", "rank",
-           "count", "trace_mm", "members")
+           "count", "trace_mm", "members", "wet_mm")
 
 
 # =============================================================================
@@ -157,19 +163,27 @@ def _rng(case, end, source, tag):
         [int(f"{end:%Y%m%d%H}"), zlib.crc32(f"{source}{tag}".encode())])
 
 
-def trace_tag(trace_mm):
-    """"" for the default floor, _notrace for none, _trace<v> otherwise."""
+def num_tag(v):
+    """1 -> "1", 0.5 -> "0p5"."""
+    return f"{v:g}".replace(".", "p")
+
+
+def trace_tag(trace_mm, rain_mm=None):
+    """"" for the default floor, _notrace for none, _trace<v> otherwise;
+    _rain<T> when one threshold T sets both the floor and the wet threshold."""
+    if rain_mm is not None:
+        return f"_rain{num_tag(rain_mm)}"
     if trace_mm == DEFAULT_TRACE_MM:
         return ""
     return "_notrace" if trace_mm == 0 else f"_trace{trace_mm:g}".replace(".", "p")
 
 
-def counts_path(case, root=None, trace_mm=DEFAULT_TRACE_MM):
+def counts_path(case, root=None, trace_mm=DEFAULT_TRACE_MM, rain_mm=None):
     """data/rank-hist/rank_counts_<case>_<res>[_notrace][_withspinup].csv."""
     folder = Path(root) if root else rank_hist_dir(case)
     spin = "_withspinup" if case.hafs_include_spinup else ""
     return folder / (f"rank_counts_{case.case_slug}{case.res_suffix}"
-                     f"{trace_tag(trace_mm)}{spin}.csv")
+                     f"{trace_tag(trace_mm, rain_mm)}{spin}.csv")
 
 
 def rank_hist_dir(case):
@@ -178,8 +192,8 @@ def rank_hist_dir(case):
 
 
 def _rows(case, end, source, tag, init, members, obs, rng, trace_mm,
-          names):
-    wet = case.grid_stat.wet_thresh_mm
+          names, wet=None):
+    wet = case.grid_stat.wet_thresh_mm if wet is None else wet
     members, obs = floor_trace(members, trace_mm), floor_trace(obs, trace_mm)
     out = []
     for cells, counts in rank_counts(members, obs, wet, rng).items():
@@ -191,18 +205,23 @@ def _rows(case, end, source, tag, init, members, obs, rng, trace_mm,
                 "ens_init": tag, "lead_h": (end - init).total_seconds() / 3600,
                 "n_members": members.shape[0], "cells": cells,
                 "n_cells": int(counts.sum()), "rank": k, "count": int(c),
-                "trace_mm": trace_mm, "members": ";".join(names)})
+                "trace_mm": trace_mm, "members": ";".join(names),
+                "wet_mm": wet})
     return out
 
 
-def rank_hist_case(case, log=print, trace_mm=DEFAULT_TRACE_MM):
-    """Driver for `rank-hist`: write the case's counts file, return its path."""
+def rank_hist_case(case, log=print, trace_mm=DEFAULT_TRACE_MM, rain_mm=None):
+    """Driver for `rank-hist`: write the case's counts file, return its path.
+    `rain_mm` sets both the trace floor and the wet threshold to one value."""
+    wet = case.grid_stat.wet_thresh_mm
+    if rain_mm is not None:
+        trace_mm = wet = float(rain_mm)
     log(f"Case   : {case.storm_name} {case.deployment}  ({case.case_slug})")
     if not case.wofs_available:
         raise SystemExit(f"rank-hist: {case.case_slug} has no complete WoFS "
                          "window; nothing to count.")
     log(f"Truth  : {case.truth_source}; wet threshold "
-        f"{case.grid_stat.wet_thresh_mm:g} mm; trace floor {trace_mm:g} mm"
+        f"{wet:g} mm; trace floor {trace_mm:g} mm"
         + ("; 0-3 h HAFS cycle included" if case.hafs_include_spinup else ""))
     rows, skipped = [], []
     for w in aw.clock_windows(case.valid_start, case.valid_end):
@@ -219,7 +238,7 @@ def rank_hist_case(case, log=print, trace_mm=DEFAULT_TRACE_MM):
             tag = f"{init:%Y%m%d%H%M}"
             rows += _rows(case, w.end, "wofs", tag, init, members, obs,
                           _rng(case, w.end, "wofs", tag), trace_mm,
-                          [f"m{k:02d}" for k in range(members.shape[0])])
+                          [f"m{k:02d}" for k in range(members.shape[0])], wet)
         for family in ("hafs", "hfsa", "hfsb"):
             cycles = hafs_family_members(case, w, "hafs" if family == "hafs"
                                          else family)
@@ -233,13 +252,13 @@ def rank_hist_case(case, log=print, trace_mm=DEFAULT_TRACE_MM):
             names = [f"{c}+{(w.end - i).total_seconds() / 3600:g}"
                      for i, _, c in cycles]
             rows += _rows(case, w.end, family, tag, youngest, members, obs,
-                          _rng(case, w.end, family, tag), trace_mm, names)
+                          _rng(case, w.end, family, tag), trace_mm, names, wet)
         log(f"  {w.end:%Y-%m-%d %HZ}  {len(rows) - n_before:>4} rows")
     for s in skipped:
         log(f"  skipped {s}")
     if not rows:
         raise SystemExit("rank-hist: no window had both members and truth.")
-    path = counts_path(case, trace_mm=trace_mm)
+    path = counts_path(case, trace_mm=trace_mm, rain_mm=rain_mm)
     path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows, columns=COLUMNS).to_csv(path, index=False)
     log(f"\nWrote {path}")

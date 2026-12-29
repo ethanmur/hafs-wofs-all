@@ -106,7 +106,8 @@ Loads a per-deployment case (deployment_case.py) and runs one command:
                 per window with the best-track and HAFS centers
   rank-hist     per case: the rank of the truth among the WoFS and HAFS members in
                 every window, counted to data/rank-hist/ (--trace-mm V sets the trace-rain
-                floor, default 0.1 mm; 0 = none, files end _notrace); draw the
+                floor, default 0.1 mm; 0 = none, files end _notrace; --rain-mm T sets the
+                floor and the wet threshold to T, files end _rain<T>); draw the
                 histograms with rank_hist.py --csv-dir ... --fig-dir ...
   plot-ensembles
                 per 3 h window and kind (mean, PM mean): WoFS | HAFS A+B | HFSA |
@@ -383,6 +384,16 @@ def main(argv):
         except (IndexError, ValueError):
             print("--trace-mm needs a number >= 0, e.g. --trace-mm 0.1 "
                   "(0 = no floor)")
+            raise SystemExit(2)
+        argv = argv[:i] + argv[i + 2:]
+    if "--rain-mm" in argv:               # rank-hist: one threshold for "rain"
+        i = argv.index("--rain-mm")
+        try:
+            rank_options["rain_mm"] = float(argv[i + 1])
+            if rank_options["rain_mm"] <= 0:
+                raise ValueError
+        except (IndexError, ValueError):
+            print("--rain-mm needs a positive number, e.g. --rain-mm 1")
             raise SystemExit(2)
         argv = argv[:i] + argv[i + 2:]
     include_spinup = None
