@@ -1561,6 +1561,15 @@ The earlier plan, kept as it was:
     to `example-data/snapshot_<case>_<YYYYMMDDHH>.nc`; the notebook
     `snapshot_maps.ipynb` in the figure project reads it (case and window set in
     its first cell, with an optional dropdown). Orion run pending.
+    Revised 2026-12-30: the notebook uses the example plot's colour ladder with a
+    switch (`COLORBAR = "scaled"` log bar or `"linear"`), "Longitude / Latitude
+    (degrees)" labels, default matplotlib fonts at 24 pt, no time stamp, the NHC best
+    track and a star at the window midpoint on the MRMS map (titled "MRMS"), and the
+    a-deck track of the HAFS cycle on the HAFS map (the snapshot file now carries
+    both tracks). The full-ensemble rank figure can be drawn for every rain
+    threshold (`rank_hist.py --rain-mm T [T ...] --only full --styles full
+    presentation`), the presentation style having bare panel names, no suptitle, cell
+    counts, flat line or member list, and larger fonts (`..._presentation.png`).
   - **G6c. CRPS, spread-skill and spread maps.** CRPS per source, window and
     storm (mm; with one member it equals the absolute error, so CRPS next to the
     ensemble-mean MAE shows what the distribution adds; CRPS of the PMM and the

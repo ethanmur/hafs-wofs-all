@@ -21,7 +21,9 @@ snapshot      one 3 h window of one WoFS member, one HAFS cycle and the truth on
                       --window-end "2024-07-08 15" --wofs-member 3 \\
                       --hafs-config HFSB --hafs-init 2024070700
               Writes snapshot_<case>_<YYYYMMDDHH>.nc (variables wofs, hafs, truth in
-              mm per 3 h, lat, lon; attributes name the sources) to example-data.
+              mm per 3 h, lat, lon; attributes name the sources; best_* and hafs_track_*
+              hold the NHC best track and the HAFS cycle's a-deck track, as hours
+              from the window end, lat and lon) to example-data.
 """
 
 import argparse
@@ -88,6 +90,37 @@ def _pick(runs, init, what):
                      + ", ".join(f"{t:%Y%m%d%H%M}" for t, _ in runs))
 
 
+def _tracks(case, hafs_config, hafs_init, end, log):
+    """{name: (hours relative to `end`, lat, lon)} for the NHC best track and the
+    a-deck track of the HAFS cycle; a track is left out when its file or cycle is
+    missing."""
+    out = {}
+    best = getattr(case, "best_track", None)
+    if best and Path(best).exists():
+        import best_track as bt
+        rows = bt.parse_bdeck_full(best)
+        out["best"] = ([(r["t"] - end).total_seconds() / 3600 for r in rows],
+                       [r["lat"] for r in rows], [r["lon"] for r in rows])
+    else:
+        log("  no best-track file: the MRMS map will have no track")
+    try:
+        import adeck
+        from track_plots import adeck_path
+        path = adeck_path(case)
+        fixes = (adeck.parse_adeck(path).get((hafs_config.upper(), hafs_init))
+                 if path.exists() else None)
+    except (AttributeError, TypeError):
+        fixes = None
+    if fixes:
+        out["hafs_track"] = ([(t - end).total_seconds() / 3600
+                              for t, _, _, _ in fixes],
+                             [la for _, la, _, _ in fixes],
+                             [lo for _, _, lo, _ in fixes])
+    else:
+        log("  no a-deck track for that HAFS cycle: the HAFS map will have none")
+    return out
+
+
 def snapshot(case_yaml, window_end, out_dir, wofs_member=3, wofs_init=None,
              hafs_config="HFSB", hafs_init=None, res_km=3, log=print):
     """Write snapshot_<case>_<end>.nc; returns its path."""
@@ -136,6 +169,15 @@ def snapshot(case_yaml, window_end, out_dir, wofs_member=3, wofs_init=None,
         nc.hafs_config, nc.hafs_init = hafs_config.upper(), f"{t_h:%Y-%m-%d %H}Z"
         nc.hafs_lead_h = float(lead)
         nc.truth = case.truth_source.upper()
+        for name, (hours, tlat, tlon) in _tracks(case, hafs_config, t_h, end,
+                                                 log).items():
+            nc.createDimension(f"{name}_n", len(hours))
+            for suffix, vals, unit in (("hours", hours, "hours since window end"),
+                                       ("lat", tlat, "degrees"),
+                                       ("lon", tlon, "degrees")):
+                v = nc.createVariable(f"{name}_{suffix}", "f8", (f"{name}_n",))
+                v[:] = vals
+                v.units = unit
     log(f"Wrote {path} ({path.stat().st_size / 1024:.0f} kB): WoFS m"
         f"{wofs_member:02d} init {t_w:%m-%d %H%M}Z, {hafs_config.upper()} init "
         f"{t_h:%m-%d %HZ} (+{lead - 3:g}-{lead:g} h), {case.truth_source.upper()}")

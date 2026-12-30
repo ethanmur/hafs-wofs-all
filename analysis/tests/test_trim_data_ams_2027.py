@@ -120,8 +120,21 @@ def test_snapshot_writes_the_three_fields_for_the_picked_runs(tmp_path,
     case = SimpleNamespace(
         wofs_regrid_3h_dir=wd, res_label="3km", case_slug="2024_02l_beryl_x",
         storm_name="Beryl", deployment="20240708_d1", truth_source="mrms",
+        best_track=tmp_path / "bal022024.dat",
         hafs_regrid_dir_for=lambda c: hd, obs_window_path=lambda s, e: od / "mrms.nc")
     monkeypatch.setattr(deployment_case, "from_yaml", lambda *a, **k: case)
+    import best_track as bt
+    import adeck
+    monkeypatch.setattr(bt, "parse_bdeck_full", lambda p: [
+        {"t": datetime(2024, 7, 8, h), "lat": 28.0 + h / 10, "lon": -96.0}
+        for h in (6, 12, 18)])
+    (tmp_path / "bal022024.dat").write_text("x")
+    monkeypatch.setattr(adeck, "parse_adeck", lambda p: {("HFSB", datetime(
+        2024, 7, 7, 0)): [(datetime(2024, 7, 8, h), 27.5, -95.5, 50.0)
+                          for h in (12, 15, 18)]})
+    import track_plots
+    monkeypatch.setattr(track_plots, "adeck_path", lambda c: tmp_path / "a.dat")
+    (tmp_path / "a.dat").write_text("x")
     out = trim.snapshot("x.yaml", "2024-07-08 15", tmp_path / "out", 3,
                         wofs_init="202407081200", hafs_init="2024070700",
                         log=lambda *a: None)
@@ -130,6 +143,9 @@ def test_snapshot_writes_the_three_fields_for_the_picked_runs(tmp_path,
         assert nc["truth"][:].mean() == 9
         assert nc.hafs_lead_h == 39 and nc.wofs_member == 3
         assert nc.window_start == "2024-07-08 12Z" and nc.truth == "MRMS"
+        assert list(nc["best_hours"][:]) == [-9, -3, 3]
+        assert list(nc["hafs_track_hours"][:]) == [-3, 0, 3]
+        assert nc["hafs_track_lat"][:].mean() == 27.5
     with pytest.raises(SystemExit, match="available"):
         trim.snapshot("x.yaml", "2024-07-08 15", tmp_path / "out",
                       hafs_init="2024070600", log=lambda *a: None)

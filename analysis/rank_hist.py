@@ -270,11 +270,11 @@ def rank_hist_case(case, log=print, trace_mm=DEFAULT_TRACE_MM, rain_mm=None):
 # =============================================================================
 
 def load(csv_dir, res="3km", first_bucket="include",
-         trace_mm=DEFAULT_TRACE_MM):
+         trace_mm=DEFAULT_TRACE_MM, rain_mm=None):
     """All the cases' counts in one table, or an empty one."""
     spin = "_withspinup" if first_bucket == "include" else ""
     paths = sorted(Path(csv_dir).glob(
-        f"rank_counts_*_{res}{trace_tag(trace_mm)}{spin}.csv"))
+        f"rank_counts_*_{res}{trace_tag(trace_mm, rain_mm)}{spin}.csv"))
     if not paths:
         return pd.DataFrame(columns=COLUMNS)
     df = pd.concat([pd.read_csv(p) for p in paths], ignore_index=True)
@@ -350,23 +350,30 @@ def _plt():
     return plt
 
 
+PLAIN_LABEL = {"wofs": "WoFS", "hafs": "HAFS", "hfsa": "HFSA", "hfsb": "HFSB"}
+
+
 def _draw(ax, df, source, bins, title_prefix="", force_relative=False,
-          fontsize=10):
-    """One ensemble's histogram on `ax`; False when it has no rows."""
+          fontsize=10, plain=False):
+    """One ensemble's histogram on `ax`; False when it has no rows. `plain`
+    (presentation style): the bare name as the title, no member counts, cell
+    count or flat-histogram line."""
     h = histogram(df, bins, force_relative) if not df.empty else None
     if h is None:
         ax.text(0.5, 0.5, "not available", transform=ax.transAxes, ha="center",
                 va="center", color="#999999", fontsize=fontsize)
         ax.set_xticks([])
         ax.set_yticks([])
-        ax.set_title(f"{title_prefix}{LABEL[source]}", fontsize=fontsize + 1)
+        ax.set_title(f"{title_prefix}{(PLAIN_LABEL if plain else LABEL)[source]}",
+                     fontsize=fontsize + 1)
         return False
     freq, x, kind, members, n = h
     width = 0.85 if kind == "native" else 0.9 / bins
     flat = 100 / len(x)
     ax.bar(x, freq, width=width, color=COLOR[source],
            alpha=0.9, zorder=3)
-    ax.axhline(flat, color="#555555", lw=1.1, ls="--", zorder=4)
+    if not plain:
+        ax.axhline(flat, color="#555555", lw=1.1, ls="--", zorder=4)
     ax.set_ylim(0, max(freq.max() * 1.15, flat * 1.6))
     if kind == "native":
         step = max(1, len(x) // 6)
@@ -376,6 +383,10 @@ def _draw(ax, df, source, bins, title_prefix="", force_relative=False,
         ax.set_xticks([0, 0.5, 1])
         ax.set_xlabel("Relative rank", fontsize=fontsize)
     ax.tick_params(labelsize=fontsize - 1)
+    if plain:
+        ax.set_title(f"{title_prefix}{PLAIN_LABEL[source]}",
+                     fontsize=fontsize + 1)
+        return True
     ax.set_title(f"{title_prefix}{LABEL[source]} ({members})",
                  fontsize=fontsize + 1)
     ax.text(0.98, 0.96, f"n = {n:,} cells\n" + ("" if kind == "native"
@@ -600,9 +611,15 @@ def member_panel(ax, d, windows, k):
             ha="left", fontsize=7.8, family="monospace", linespacing=1.35)
 
 
-def plot_full(df, cells, fig_dir, tag, k, dpi=150, log=print):
+STYLES = ("full", "presentation")
+
+
+def plot_full(df, cells, fig_dir, tag, k, dpi=150, log=print, style="full"):
     """rank_full_K<k>: the windows with exactly k pooled HAFS members, native
-    bins throughout, with a member-list panel. [] when no window qualifies."""
+    bins throughout. `style` "full": member-list panel, titles and notes;
+    "presentation": the four histograms only, bare names, no suptitle, cell
+    counts, flat line or member information, larger fonts (file name ends
+    `_presentation`). [] when no window qualifies."""
     plt = _plt()
     windows = full_windows(df, k)
     if windows.empty:
@@ -613,49 +630,69 @@ def plot_full(df, cells, fig_dir, tag, k, dpi=150, log=print):
         windows.index)
     d = df[keep & (df["cells"] == cells)]
     d = d[~((d["source"] == "wofs") & (d["n_members"] != WOFS_FULL))]
-    fig = plt.figure(figsize=(19.5, 4.2))
-    gs = fig.add_gridspec(1, 5, width_ratios=[1, 1, 1, 1, 1.45])
-    axes = [fig.add_subplot(gs[0, c]) for c in range(4)]
-    for ax, s in zip(axes, SOURCES):
-        _draw(ax, d[d["source"] == s], s, DEFAULT_BINS)
-    axes[0].set_ylabel("Frequency (%)")
-    member_panel(fig.add_subplot(gs[0, 4]), d, windows, k)
-    fig.suptitle(f"Rank histograms: windows with a full {k}-member HAFS "
-                 "ensemble", fontsize=15)
-    fig.text(0.4, -0.02, _note(cells, d), ha="center", fontsize=8.5,
-             color="#555555")
-    fig.tight_layout()
-    p = Path(fig_dir) / f"rank_full_K{k}_{cells}{tag}.png"
+    pres = style == "presentation"
+    if pres:
+        plt.rcParams.update({"font.size": 18})
+        fig = plt.figure(figsize=(18.0, 5.2))
+        gs = fig.add_gridspec(1, 4)
+        axes = [fig.add_subplot(gs[0, c]) for c in range(4)]
+        for ax, s in zip(axes, SOURCES):
+            _draw(ax, d[d["source"] == s], s, DEFAULT_BINS, fontsize=19,
+                  plain=True)
+        axes[0].set_ylabel("Frequency (%)", fontsize=19)
+        fig.tight_layout()
+    else:
+        fig = plt.figure(figsize=(19.5, 4.2))
+        gs = fig.add_gridspec(1, 5, width_ratios=[1, 1, 1, 1, 1.45])
+        axes = [fig.add_subplot(gs[0, c]) for c in range(4)]
+        for ax, s in zip(axes, SOURCES):
+            _draw(ax, d[d["source"] == s], s, DEFAULT_BINS)
+        axes[0].set_ylabel("Frequency (%)")
+        member_panel(fig.add_subplot(gs[0, 4]), d, windows, k)
+        fig.suptitle(f"Rank histograms: windows with a full {k}-member HAFS "
+                     "ensemble", fontsize=15)
+        fig.text(0.4, -0.02, _note(cells, d), ha="center", fontsize=8.5,
+                 color="#555555")
+        fig.tight_layout()
+    p = Path(fig_dir) / (f"rank_full_K{k}_{cells}{tag}"
+                         + ("_presentation" if pres else "") + ".png")
     p.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(p, dpi=dpi, bbox_inches="tight", facecolor="white")
     plt.close(fig)
-    # which windows, for the record
-    wp = Path(fig_dir) / f"rank_full_K{k}_windows{tag}.csv"
-    windows.reset_index()[["case", "window_end"]].to_csv(wp, index=False)
+    if pres:
+        plt.rcdefaults()
+    else:        # which windows, for the record (the same for both styles)
+        wp = Path(fig_dir) / f"rank_full_K{k}_windows{tag}.csv"
+        windows.reset_index()[["case", "window_end"]].to_csv(wp, index=False)
     return [p]
 
 
 def make_all(csv_dir, fig_dir, res="3km", first_bucket="include",
              cells="either", bins=DEFAULT_BINS,
              only=("all", "storms", "windows", "leads", "full"), dpi=150,
-             log=print, trace_mm=DEFAULT_TRACE_MM, full_members=(16,)):
-    """[Path] of the figures; also writes rank_summary_*.csv beside the counts."""
-    df = load(csv_dir, res, first_bucket, trace_mm)
+             log=print, trace_mm=DEFAULT_TRACE_MM, full_members=(16,),
+             rain_mm=None, styles=("full",)):
+    """[Path] of the figures; also writes rank_summary_*.csv beside the counts.
+    `rain_mm` reads the counts made with `rank-hist --rain-mm T` instead of the
+    `--trace-mm` ones; `styles` are the full-ensemble figure styles."""
+    df = load(csv_dir, res, first_bucket, trace_mm, rain_mm)
     if df.empty:
         spin = "_withspinup" if first_bucket == "include" else ""
         raise SystemExit(
-            f"rank_hist: no rank_counts_*_{res}{trace_tag(trace_mm)}{spin}.csv "
-            f"in {csv_dir}; run `run.py <case> rank-hist"
-            + ("" if trace_mm == DEFAULT_TRACE_MM
+            f"rank_hist: no rank_counts_*_{res}{trace_tag(trace_mm, rain_mm)}"
+            f"{spin}.csv in {csv_dir}; run `run.py <case> rank-hist"
+            + (f" --rain-mm {rain_mm:g}" if rain_mm is not None else
+               "" if trace_mm == DEFAULT_TRACE_MM
                else f" --trace-mm {trace_mm:g}")
             + "` first (it writes under data/rank-hist/)"
             + ("" if first_bucket == "include" else ", with --no-spinup"))
-    tag = (f"_{res}" + trace_tag(trace_mm)
+    tag = (f"_{res}" + trace_tag(trace_mm, rain_mm)
            + ("_withspinup" if first_bucket == "include" else ""))
     d = df[df["cells"] == cells]
     log(f"Counts : {df['case'].nunique()} deployments, "
-        f"{d['window_end'].nunique()} window ends; cells = {cells}; trace "
-        f"floor {trace_mm:g} mm")
+        f"{d['window_end'].nunique()} window ends; cells = {cells}; "
+        + (f"rain threshold {rain_mm:g} mm" if rain_mm is not None
+           else f"trace floor {trace_mm:g} mm"))
     table = summary(d, bins)
     if not table.empty:
         spath = Path(csv_dir) / f"rank_summary_{cells}{tag}.csv"
@@ -671,7 +708,9 @@ def make_all(csv_dir, fig_dir, res="3km", first_bucket="include",
             log(f"{name:<8} {len(paths):>3} figures")
     if "full" in only:
         for k in full_members:
-            paths = plot_full(df, cells, fig_dir, tag, k, dpi, log)
+            paths = []
+            for style in styles:
+                paths += plot_full(df, cells, fig_dir, tag, k, dpi, log, style)
             written += paths
             log(f"full K={k:<3}{len(paths):>3} figures")
     log(f"\n{len(written)} figures in {fig_dir}")
@@ -690,6 +729,14 @@ def main(argv=None):
     ap.add_argument("--trace-mm", type=float, default=DEFAULT_TRACE_MM,
                     help="which counts to read: the floor they were made with "
                          "(default 0.1; 0 reads the _notrace files)")
+    ap.add_argument("--rain-mm", type=float, nargs="+", default=None,
+                    metavar="T", help="read the counts made with `rank-hist "
+                    "--rain-mm T` (files _rain<T>), one set of figures per T; "
+                    "thresholds with no counts are skipped")
+    ap.add_argument("--styles", nargs="+", choices=STYLES, default=["full"],
+                    help="style of the full-ensemble figure: full (as before) "
+                    "and/or presentation (names only, larger fonts, no "
+                    "suptitle, counts, flat line or member list)")
     ap.add_argument("--first-bucket", choices=("exclude", "include"),
                     default="include",
                     help="read the _withspinup counts (default) or the plain ones")
@@ -705,9 +752,16 @@ def main(argv=None):
     ap.add_argument("--dpi", type=int, default=150)
     a = ap.parse_args(argv)
     kw = {"only": tuple(a.only)} if a.only else {}
-    make_all(a.csv_dir, a.fig_dir, a.res, a.first_bucket, a.cells, a.bins,
-             dpi=a.dpi, trace_mm=a.trace_mm, full_members=tuple(a.full_members),
-             **kw)
+    for t in (a.rain_mm or [None]):
+        try:
+            make_all(a.csv_dir, a.fig_dir, a.res, a.first_bucket, a.cells,
+                     a.bins, dpi=a.dpi, trace_mm=a.trace_mm,
+                     full_members=tuple(a.full_members), rain_mm=t,
+                     styles=tuple(a.styles), **kw)
+        except SystemExit as err:
+            if t is None:
+                raise
+            print(f"skipped {t:g} mm: {err}")
 
 
 if __name__ == "__main__":

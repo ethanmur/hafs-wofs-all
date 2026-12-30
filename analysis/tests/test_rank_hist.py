@@ -205,3 +205,25 @@ def test_full_ensemble_figure_has_a_member_panel_and_a_window_list(tmp_path):
     assert not any("K16" in n for n in names)           # none qualifies
     assert any(n.startswith("rank_leads_") for n in names)
     assert (figs / "rank_full_K8_windows_6km.csv").exists()
+
+
+def test_rain_threshold_counts_and_presentation_style_of_the_full_figure(tmp_path):
+    case = _case(tmp_path, truth_files="mrms")
+    case.truth_source = "mrms"
+    case.hafs_include_spinup = False
+    path = rh.rank_hist_case(case, log=lambda *a: None, rain_mm=1.0)
+    assert path.name.endswith("_6km_rain1.csv")
+    df = pd.read_csv(path)
+    assert (df["trace_mm"] == 1.0).all() and (df["wet_mm"] == 1.0).all()
+    figs = tmp_path / "f"
+    made = rh.make_all(path.parent, figs, "6km", "exclude", only=("full",),
+                       full_members=(8,), rain_mm=1.0,
+                       styles=("full", "presentation"), log=lambda *a: None)
+    names = sorted(p.name for p in made)
+    assert names == ["rank_full_K8_either_6km_rain1.png",
+                     "rank_full_K8_either_6km_rain1_presentation.png"]
+    assert all((figs / n).stat().st_size > 3000 for n in names)
+    # a threshold with no counts is skipped, not fatal, from the command line
+    rh.main(["--csv-dir", str(path.parent), "--fig-dir", str(figs), "--res",
+             "6km", "--first-bucket", "exclude", "--only", "full",
+             "--full-members", "8", "--rain-mm", "1", "7"])
