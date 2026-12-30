@@ -164,6 +164,11 @@ def snapshot(case_yaml, window_end, out_dir, wofs_member=3, wofs_init=None,
         raise SystemExit("snapshot: the three fields are on different grids")
     path = Path(out_dir) / f"snapshot_{case.case_slug}_{end:%Y%m%d%H}.nc"
     path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        path.unlink(missing_ok=True)       # a read-only old copy cannot be opened "w"
+    except PermissionError:
+        raise SystemExit(f"snapshot: cannot replace {path} (the folder is not "
+                         "writable for you); check `ls -ld` on it")
     lead = (end - t_h).total_seconds() / 3600
     with netCDF4.Dataset(path, "w") as nc:
         nc.createDimension("y", lat.shape[0])
