@@ -14,7 +14,7 @@ import trim_data_ams_2027 as trim
 
 FIGURE_CODE = (Path(__file__).resolve().parents[3] / "ams-2027-creation"
                / "Hurricane-Rainfall-Figures-AMS-2027"
-               / "rank_hist_threshold_ladder.py")
+               / "rank_hist_threshold_ladder.ipynb")
 
 
 def _counts(path, rows):
@@ -55,9 +55,20 @@ def test_ladder_without_any_counts_says_what_to_run(tmp_path):
 
 
 def test_figure_tails_are_one_when_flat_and_the_plot_renders(tmp_path):
-    spec = importlib.util.spec_from_file_location("ladder", FIGURE_CODE)
-    ladder = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(ladder)
+    import json
+    import matplotlib
+    matplotlib.use("Agg")
+    cells = json.load(open(FIGURE_CODE))["cells"]
+    ladder = importlib.util.module_from_spec(
+        importlib.util.spec_from_loader("ladder", loader=None))
+    ladder.__dict__.update(DATA=tmp_path, FIG=tmp_path, RES="3km")
+    pd.DataFrame([{"storm": "A", "rain_mm": 1.0, "source": "wofs", "n_members": 2,
+                   "rank": k, "count": 1} for k in range(3)]).to_csv(
+        tmp_path / "rank_ladder_3km.csv", index=False)
+    code = ["".join(c["source"]) for c in cells if c["cell_type"] == "code"]
+    for src in code[:3]:                      # settings, imports + load, functions
+        exec(src.replace('Path("../example-data")', "DATA")
+                .replace('Path("../example-figures")', "FIG"), ladder.__dict__)
     rows = []
     for t, tail in ((0.5, 1.0), (1.0, 2.0)):             # tail factor of the ends
         for src, n in (("wofs", 18), ("hafs", 8)):
@@ -73,5 +84,55 @@ def test_figure_tails_are_one_when_flat_and_the_plot_renders(tmp_path):
     assert two["above"] == pytest.approx(two["below"])
     flat = t[(t.rain_mm == 0.5) & (t.source == "wofs")].iloc[0]
     assert flat["below"] == pytest.approx(19 / (17 + 2.0))             # tail = 1
-    png = ladder.plot(df, tmp_path / "fig.png")
-    assert Path(png).stat().st_size > 5000
+    ladder.plot(df, tmp_path / "fig.png")
+    assert (tmp_path / "fig.png").stat().st_size > 5000
+
+
+def _write_nc(path, fields, lat, lon):
+    import netCDF4
+    ny, nx = lat.shape
+    with netCDF4.Dataset(path, "w") as nc:
+        nc.createDimension("y", ny)
+        nc.createDimension("x", nx)
+        for name, arr in (("lat", lat), ("lon", lon)):
+            nc.createVariable(name, "f4", ("y", "x"))[:] = arr
+        for name, arr in fields.items():
+            nc.createVariable(name, "f4", ("y", "x"))[:] = arr
+
+
+def test_snapshot_writes_the_three_fields_for_the_picked_runs(tmp_path,
+                                                              monkeypatch):
+    from datetime import datetime
+    from types import SimpleNamespace
+    import deployment_case
+    import netCDF4
+    lat, lon = np.meshgrid(np.linspace(27, 30, 4), np.linspace(-97, -94, 5),
+                           indexing="ij")
+    wd, hd, od = tmp_path / "wofs", tmp_path / "hafs", tmp_path / "obs"
+    for d in (wd, hd, od):
+        d.mkdir()
+    members = {f"rain_mm_m{k:02d}": np.full(lat.shape, float(k)) for k in range(5)}
+    _write_nc(wd / "2024070815_i202407081200_wofs_3km.nc", members, lat, lon)
+    _write_nc(wd / "2024070815_i202407081500_wofs_3km.nc", members, lat, lon)
+    _write_nc(hd / "2024070815_i2024070700_hfsb_3km.nc",
+              {"precip": np.full(lat.shape, 7.0)}, lat, lon)
+    _write_nc(od / "mrms.nc", {"precip": np.full(lat.shape, 9.0)}, lat, lon)
+    case = SimpleNamespace(
+        wofs_regrid_3h_dir=wd, res_label="3km", case_slug="2024_02l_beryl_x",
+        storm_name="Beryl", deployment="20240708_d1", truth_source="mrms",
+        hafs_regrid_dir_for=lambda c: hd, obs_window_path=lambda s, e: od / "mrms.nc")
+    monkeypatch.setattr(deployment_case, "from_yaml", lambda *a, **k: case)
+    out = trim.snapshot("x.yaml", "2024-07-08 15", tmp_path / "out", 3,
+                        wofs_init="202407081200", hafs_init="2024070700",
+                        log=lambda *a: None)
+    with netCDF4.Dataset(out) as nc:
+        assert nc["wofs"][:].mean() == 3 and nc["hafs"][:].mean() == 7
+        assert nc["truth"][:].mean() == 9
+        assert nc.hafs_lead_h == 39 and nc.wofs_member == 3
+        assert nc.window_start == "2024-07-08 12Z" and nc.truth == "MRMS"
+    with pytest.raises(SystemExit, match="available"):
+        trim.snapshot("x.yaml", "2024-07-08 15", tmp_path / "out",
+                      hafs_init="2024070600", log=lambda *a: None)
+    with pytest.raises(SystemExit, match="member 9"):
+        trim.snapshot("x.yaml", "2024-07-08 15", tmp_path / "out", 9,
+                      log=lambda *a: None)

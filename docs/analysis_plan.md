@@ -1549,10 +1549,18 @@ The earlier plan, kept as it was:
     threshold to the same T (files `_rain<T>`). A single-panel figure shows the
     below-all and above-all shares over the flat share against T (0.1, 0.5, 1, 2,
     5, 10 mm per 3 h, 1 = flat). It lives in a separate, small figure project
-    (`Hurricane-Rainfall-Figures-AMS-2027/rank_hist_threshold_ladder.py`), fed by
+    (`Hurricane-Rainfall-Figures-AMS-2027/rank_hist_threshold_ladder.ipynb`), fed by
     `trim_data_ams_2027.py rank-ladder`, which pools the counts into
     `example-data/rank_ladder_3km.csv`; that script takes further operations as more
     example figures are added there.
+  - **AMS 2027 example snapshot maps, built 2026-12-30.** One 3 h window (Beryl,
+    2024-07-08 12-15Z: WoFS member 3, HAFS-B cycle 2024-07-07 00Z at 36-39 h, MRMS)
+    as three separate figures, each with its own vertical colour bar, in inches on
+    the project's QPF colour ladder (log scale 0.05-8 in), large fonts, lat/lon
+    labels and short titles. `trim_data_ams_2027.py snapshot` writes the three fields
+    to `example-data/snapshot_<case>_<YYYYMMDDHH>.nc`; the notebook
+    `snapshot_maps.ipynb` in the figure project reads it (case and window set in
+    its first cell, with an optional dropdown). Orion run pending.
   - **G6c. CRPS, spread-skill and spread maps.** CRPS per source, window and
     storm (mm; with one member it equals the absolute error, so CRPS next to the
     ensemble-mean MAE shows what the distribution adds; CRPS of the PMM and the

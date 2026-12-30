@@ -14,6 +14,14 @@ rank-ladder   the rain-threshold ladder of the rank histograms. Needs the counts
               member count and rank:
                   storm, rain_mm, source, n_members, rank, count
               (the `either` cells only; counts add, so any pooling is a sum).
+snapshot      one 3 h window of one WoFS member, one HAFS cycle and the truth on
+              the case grid, for the side-by-side map figures:
+                  python analysis/trim_data_ams_2027.py snapshot \\
+                      --case storms/2024_02l_beryl_20240708_d1.yaml \\
+                      --window-end "2024-07-08 15" --wofs-member 3 \\
+                      --hafs-config HFSB --hafs-init 2024070700
+              Writes snapshot_<case>_<YYYYMMDDHH>.nc (variables wofs, hafs, truth in
+              mm per 3 h, lat, lon; attributes name the sources) to example-data.
 """
 
 import argparse
@@ -67,13 +75,80 @@ def rank_ladder(csv_dir, out_dir, thresholds=LADDER_MM, res="3km",
     return path
 
 
-OPERATIONS = {"rank-ladder": rank_ladder}
+def _pick(runs, init, what):
+    """The path of the run initialized at `init` (text, or None for the latest)."""
+    if not runs:
+        raise SystemExit(f"snapshot: no {what} file for that window")
+    if init is None:
+        return runs[-1]
+    for t, path in runs:
+        if t.strftime("%Y%m%d%H%M" if len(init) == 12 else "%Y%m%d%H") == init:
+            return t, path
+    raise SystemExit(f"snapshot: no {what} run initialized {init}; available: "
+                     + ", ".join(f"{t:%Y%m%d%H%M}" for t, _ in runs))
+
+
+def snapshot(case_yaml, window_end, out_dir, wofs_member=3, wofs_init=None,
+             hafs_config="HFSB", hafs_init=None, res_km=3, log=print):
+    """Write snapshot_<case>_<end>.nc; returns its path."""
+    import netCDF4
+    import numpy as np
+    import deployment_case
+    import met_regrid
+    import wofs_windows as ww
+    from eyeball_plots import runs_for
+    case = deployment_case.from_yaml(case_yaml, res_km=res_km)
+    end = pd.Timestamp(window_end).to_pydatetime()
+    t_w, p_w = _pick(runs_for(case.wofs_regrid_3h_dir, end, "wofs",
+                              case.res_label), wofs_init, "WoFS")
+    members = ww.read_window(p_w)
+    if not 0 <= wofs_member < members.shape[0]:
+        raise SystemExit(f"snapshot: WoFS member {wofs_member} not in "
+                         f"0..{members.shape[0] - 1}")
+    t_h, p_h = _pick(runs_for(case.hafs_regrid_dir_for(hafs_config), end,
+                              hafs_config.lower(), case.res_label), hafs_init,
+                     hafs_config)
+    obs_path = case.obs_window_path(case.truth_source, end)
+    if not Path(obs_path).exists():
+        raise SystemExit(f"snapshot: no {case.truth_source} file {obs_path}")
+    lat, lon, truth = met_regrid.read_regridded(obs_path)
+    hafs = met_regrid.read_regridded(p_h)[2]
+    wofs = members[wofs_member]
+    if not (wofs.shape == hafs.shape == truth.shape):
+        raise SystemExit("snapshot: the three fields are on different grids")
+    path = Path(out_dir) / f"snapshot_{case.case_slug}_{end:%Y%m%d%H}.nc"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lead = (end - t_h).total_seconds() / 3600
+    with netCDF4.Dataset(path, "w") as nc:
+        nc.createDimension("y", lat.shape[0])
+        nc.createDimension("x", lat.shape[1])
+        for name, arr in (("lat", lat), ("lon", lon), ("wofs", wofs),
+                          ("hafs", hafs), ("truth", truth)):
+            v = nc.createVariable(name, "f4", ("y", "x"), zlib=True,
+                                  fill_value=np.float32(-9999.0))
+            v[:] = np.ma.masked_invalid(arr.astype("f4"))
+            v.units = "degrees" if name in ("lat", "lon") else "mm"
+        nc.storm, nc.deployment = case.storm_name, case.deployment
+        nc.case = case.case_slug
+        nc.window_start = f"{end - pd.Timedelta(hours=3):%Y-%m-%d %H}Z"
+        nc.window_end = f"{end:%Y-%m-%d %H}Z"
+        nc.wofs_member, nc.wofs_init = int(wofs_member), f"{t_w:%Y-%m-%d %H%M}Z"
+        nc.hafs_config, nc.hafs_init = hafs_config.upper(), f"{t_h:%Y-%m-%d %H}Z"
+        nc.hafs_lead_h = float(lead)
+        nc.truth = case.truth_source.upper()
+    log(f"Wrote {path} ({path.stat().st_size / 1024:.0f} kB): WoFS m"
+        f"{wofs_member:02d} init {t_w:%m-%d %H%M}Z, {hafs_config.upper()} init "
+        f"{t_h:%m-%d %HZ} (+{lead - 3:g}-{lead:g} h), {case.truth_source.upper()}")
+    return path
+
+
+OPERATIONS = {"rank-ladder": rank_ladder, "snapshot": snapshot}
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("operation", choices=sorted(OPERATIONS))
-    ap.add_argument("--csv-dir", required=True,
+    ap.add_argument("--csv-dir", default=None,
                     help="folder with the rank_counts_*.csv (data/rank-hist)")
     ap.add_argument("--out-dir", default=str(DEFAULT_OUT),
                     help=f"example-data folder (default {DEFAULT_OUT})")
@@ -82,7 +157,24 @@ def main(argv=None):
     ap.add_argument("--res", default="3km")
     ap.add_argument("--first-bucket", choices=("exclude", "include"),
                     default="include")
+    ap.add_argument("--case", help="snapshot: the case YAML")
+    ap.add_argument("--window-end", help='snapshot: e.g. "2024-07-08 15" (UTC)')
+    ap.add_argument("--wofs-member", type=int, default=3)
+    ap.add_argument("--wofs-init", default=None, help="YYYYMMDDHHMM (default: "
+                    "the latest run of the window)")
+    ap.add_argument("--hafs-config", default="HFSB", choices=("HFSA", "HFSB"))
+    ap.add_argument("--hafs-init", default=None, help="YYYYMMDDHH (default: the "
+                    "latest cycle of the window)")
+    ap.add_argument("--res-km", type=float, default=3)
     a = ap.parse_args(argv)
+    if a.operation == "snapshot":
+        if not (a.case and a.window_end):
+            ap.error("snapshot needs --case and --window-end")
+        snapshot(a.case, a.window_end, a.out_dir, a.wofs_member, a.wofs_init,
+                 a.hafs_config, a.hafs_init, a.res_km)
+        return
+    if not a.csv_dir:
+        ap.error("rank-ladder needs --csv-dir")
     rank_ladder(a.csv_dir, a.out_dir, tuple(a.rain_mm), a.res, a.first_bucket)
 
 
