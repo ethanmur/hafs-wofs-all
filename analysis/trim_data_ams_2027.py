@@ -24,6 +24,19 @@ snapshot      one 3 h window of one WoFS member, one HAFS cycle and the truth on
               mm per 3 h, lat, lon; attributes name the sources; best_* and hafs_track_*
               hold the NHC best track and the HAFS cycle's a-deck track, as hours
               from the window end, lat and lon) to example-data.
+snapshot-series
+              the same fields for EVERY 3 h window of one HAFS cycle (the frames of
+              an animation), one file per case:
+                  python analysis/trim_data_ams_2027.py snapshot-series \
+                      --case storms/2024_02l_beryl_20240708_d1.yaml \
+                              storms/2024_02l_beryl_20240708_d2.yaml \
+                              storms/2024_02l_beryl_20240709_d1.yaml \
+                      --wofs-member 3 --hafs-config HFSB --hafs-init 2024070700
+              Writes series_<case>_<HFSx>_<YYYYMMDDHH>.nc: wofs, hafs, truth as
+              (time, y, x) in mm per 3 h, `end_hours` (window end, hours after the HAFS
+              init), lead_h, and best_* / hafs_track_* with hours after the HAFS init.
+              Windows are those with a regridded file of that HAFS cycle and a truth
+              file; a window with no WoFS run keeps NaN WoFS values.
 """
 
 import argparse
@@ -190,7 +203,7 @@ def snapshot(case_yaml, window_end, out_dir, wofs_member=3, wofs_init=None,
         for name, (hours, tlat, tlon) in _tracks(case, hafs_config, t_h, end,
                                                  log).items():
             nc.createDimension(f"{name}_n", len(hours))
-            for suffix, vals, unit in (("hours", hours, "hours since window end"),
+            for suffix, vals, unit in (("hours", hours, "hours relative to window end"),
                                        ("lat", tlat, "degrees"),
                                        ("lon", tlon, "degrees")):
                 v = nc.createVariable(f"{name}_{suffix}", "f8", (f"{name}_n",))
@@ -203,7 +216,119 @@ def snapshot(case_yaml, window_end, out_dir, wofs_member=3, wofs_init=None,
     return path
 
 
-OPERATIONS = {"rank-ladder": rank_ladder, "snapshot": snapshot}
+def _hafs_ends(case, hafs_config, init, res_label):
+    """Window ends (datetimes) with a regridded file of the HAFS cycle `init`
+    (YYYYMMDDHH), oldest first."""
+    import re
+    from datetime import datetime
+    ends = []
+    for path in Path(case.hafs_regrid_dir_for(hafs_config)).glob(
+            f"*_i{init}*_{hafs_config.lower()}_{res_label}.nc"):
+        m = re.match(r"^(\d{10})_i(\d{10,12})_", path.name)
+        if m and m.group(2)[:10] == init:
+            ends.append(datetime.strptime(m.group(1), "%Y%m%d%H"))
+    return sorted(set(ends))
+
+
+def snapshot_series(case_yamls, out_dir, wofs_member=3, wofs_init=None,
+                    hafs_config="HFSB", hafs_init=None, res_km=3, log=print):
+    """Write series_<case>_<config>_<init>.nc for each case: the WoFS member, the
+    HAFS cycle and the truth for every 3 h window of that cycle. Returns paths."""
+    import netCDF4
+    import numpy as np
+    import deployment_case
+    import met_regrid
+    import wofs_windows as ww
+    from eyeball_plots import runs_for
+    if not hafs_init:
+        raise SystemExit("snapshot-series needs --hafs-init YYYYMMDDHH")
+    t0 = pd.Timestamp(f"{hafs_init[:4]}-{hafs_init[4:6]}-{hafs_init[6:8]} "
+                      f"{hafs_init[8:10]}:00").to_pydatetime()
+    out = []
+    for case_yaml in case_yamls:
+        case = deployment_case.from_yaml(case_yaml, res_km=res_km)
+        ends = [e for e in _hafs_ends(case, hafs_config, hafs_init,
+                                      case.res_label)
+                if Path(case.obs_window_path(case.truth_source, e)).exists()]
+        if not ends:
+            log(f"{case.case_slug}: no {hafs_config.upper()} window of the "
+                f"{hafs_init} cycle with a {case.truth_source.upper()} file; "
+                "skipped")
+            continue
+        n = len(ends)
+        frames = {k: [] for k in ("wofs", "hafs", "truth")}
+        lat = lon = None
+        wofs_inits = []
+        for end in ends:
+            lat, lon, truth = met_regrid.read_regridded(
+                case.obs_window_path(case.truth_source, end))
+            hruns = [pth for t, pth in runs_for(
+                case.hafs_regrid_dir_for(hafs_config), end, hafs_config.lower(),
+                case.res_label) if t == t0]
+            hafs = met_regrid.read_regridded(hruns[0])[2]
+            wofs = np.full(truth.shape, np.nan)
+            runs = runs_for(case.wofs_regrid_3h_dir, end, "wofs", case.res_label)
+            if wofs_init:
+                runs = [r for r in runs
+                        if r[0].strftime("%Y%m%d%H%M")[:len(wofs_init)] == wofs_init]
+            winit = np.nan
+            if runs:
+                t_w, p_w = runs[-1]
+                members = ww.read_window(p_w)
+                if 0 <= wofs_member < members.shape[0]:
+                    wofs = members[wofs_member]
+                    winit = (t_w - t0).total_seconds() / 3600
+            wofs_inits.append(winit)
+            for k, arr in (("wofs", wofs), ("hafs", hafs), ("truth", truth)):
+                frames[k].append(np.asarray(arr, dtype="f4"))
+        path = (Path(out_dir) / f"series_{case.case_slug}_{hafs_config.upper()}"
+                f"_{hafs_init}.nc")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.unlink(missing_ok=True)
+        end_h = [(e - t0).total_seconds() / 3600 for e in ends]
+        with netCDF4.Dataset(path, "w") as nc:
+            nc.createDimension("time", n)
+            nc.createDimension("y", lat.shape[0])
+            nc.createDimension("x", lat.shape[1])
+            for name, arr in (("lat", lat), ("lon", lon)):
+                v = nc.createVariable(name, "f4", ("y", "x"), zlib=True)
+                v[:] = arr
+                v.units = "degrees"
+            for name, stack in frames.items():
+                v = nc.createVariable(name, "f4", ("time", "y", "x"), zlib=True,
+                                      fill_value=np.float32(-9999.0))
+                v[:] = np.ma.masked_invalid(np.stack(stack))
+                v.units = "mm"
+            for name, vals in (("end_hours", end_h), ("lead_h", end_h),
+                               ("wofs_init_hours", wofs_inits)):
+                v = nc.createVariable(name, "f8", ("time",))
+                v[:] = vals
+                v.units = "hours after the HAFS init"
+            nc.storm, nc.deployment = case.storm_name, case.deployment
+            nc.case = case.case_slug
+            nc.hafs_config, nc.hafs_init = hafs_config.upper(), f"{t0:%Y-%m-%d %H}Z"
+            nc.wofs_member = int(wofs_member)
+            nc.truth = case.truth_source.upper()
+            for name, (hours, tlat, tlon) in _tracks(case, hafs_config, t0, t0,
+                                                     log).items():
+                nc.createDimension(f"{name}_n", len(hours))
+                for suffix, vals, unit in (
+                        ("hours", hours, "hours after the HAFS init"),
+                        ("lat", tlat, "degrees"), ("lon", tlon, "degrees")):
+                    v = nc.createVariable(f"{name}_{suffix}", "f8",
+                                          (f"{name}_n",))
+                    v[:] = vals
+                    v.units = unit
+        _copy_track_files(case, Path(out_dir), log)
+        log(f"Wrote {path} ({path.stat().st_size / 1e6:.1f} MB): {n} windows, "
+            f"{ends[0]:%m-%d %HZ} to {ends[-1]:%m-%d %HZ}, "
+            f"{sum(np.isfinite(w) for w in wofs_inits)} with WoFS")
+        out.append(path)
+    return out
+
+
+OPERATIONS = {"rank-ladder": rank_ladder, "snapshot": snapshot,
+              "snapshot-series": snapshot_series}
 
 
 def main(argv=None):
@@ -218,7 +343,8 @@ def main(argv=None):
     ap.add_argument("--res", default="3km")
     ap.add_argument("--first-bucket", choices=("exclude", "include"),
                     default="include")
-    ap.add_argument("--case", help="snapshot: the case YAML")
+    ap.add_argument("--case", nargs="+", help="snapshot: the case YAML "
+                    "(snapshot-series: one or more)")
     ap.add_argument("--window-end", help='snapshot: e.g. "2024-07-08 15" (UTC)')
     ap.add_argument("--wofs-member", type=int, default=3)
     ap.add_argument("--wofs-init", default=None, help="YYYYMMDDHHMM (default: "
@@ -228,10 +354,16 @@ def main(argv=None):
                     "latest cycle of the window)")
     ap.add_argument("--res-km", type=float, default=3)
     a = ap.parse_args(argv)
+    if a.operation == "snapshot-series":
+        if not a.case:
+            ap.error("snapshot-series needs --case")
+        snapshot_series(a.case, a.out_dir, a.wofs_member, a.wofs_init,
+                        a.hafs_config, a.hafs_init, a.res_km)
+        return
     if a.operation == "snapshot":
-        if not (a.case and a.window_end):
-            ap.error("snapshot needs --case and --window-end")
-        snapshot(a.case, a.window_end, a.out_dir, a.wofs_member, a.wofs_init,
+        if not (a.case and a.window_end and len(a.case) == 1):
+            ap.error("snapshot needs one --case and --window-end")
+        snapshot(a.case[0], a.window_end, a.out_dir, a.wofs_member, a.wofs_init,
                  a.hafs_config, a.hafs_init, a.res_km)
         return
     if not a.csv_dir:

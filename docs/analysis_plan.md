@@ -1570,6 +1570,12 @@ The earlier plan, kept as it was:
     threshold (`rank_hist.py --rain-mm T [T ...] --only full --styles full
     presentation`), the presentation style having bare panel names, no suptitle, cell
     counts, flat line or member list, and larger fonts (`..._presentation.png`).
+    Animation (2026-12-30): `trim_data_ams_2027.py snapshot-series --case <yaml> ...
+    --hafs-init 2024070700` stacks every 3 h window of one HAFS cycle (WoFS member,
+    HAFS, MRMS, both tracks as hours after the init) into
+    `series_<case>_<HFSx>_<YYYYMMDDHH>.nc`, one per case (Beryl 7/8 d1, d2 and 7/9
+    d1); `snapshot_maps_gif.ipynb` makes one GIF per case and field with fixed
+    colour bar and extent and a star moving along the track. Orion run pending.
   - **G6c. CRPS, spread-skill and spread maps.** CRPS per source, window and
     storm (mm; with one member it equals the absolute error, so CRPS next to the
     ensemble-mean MAE shows what the distribution adds; CRPS of the PMM and the

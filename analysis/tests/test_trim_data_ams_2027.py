@@ -152,3 +152,53 @@ def test_snapshot_writes_the_three_fields_for_the_picked_runs(tmp_path,
     with pytest.raises(SystemExit, match="member 9"):
         trim.snapshot("x.yaml", "2024-07-08 15", tmp_path / "out", 9,
                       log=lambda *a: None)
+
+
+def test_snapshot_series_stacks_every_window_of_the_hafs_cycle(tmp_path,
+                                                               monkeypatch):
+    from datetime import datetime
+    from types import SimpleNamespace
+    import deployment_case
+    import netCDF4
+    lat, lon = np.meshgrid(np.linspace(27, 30, 4), np.linspace(-97, -94, 5),
+                           indexing="ij")
+    wd, hd, od = tmp_path / "wofs", tmp_path / "hafs", tmp_path / "obs"
+    for d in (wd, hd, od):
+        d.mkdir()
+    members = {f"rain_mm_m{k:02d}": np.full(lat.shape, float(k)) for k in range(5)}
+    for end, h in (("2024070812", 3.0), ("2024070815", 4.0), ("2024070818", 5.0)):
+        _write_nc(hd / f"{end}_i2024070700_hfsb_3km.nc",
+                  {"precip": np.full(lat.shape, h)}, lat, lon)
+        _write_nc(od / f"{end}.nc", {"precip": np.full(lat.shape, h * 10)},
+                  lat, lon)
+    _write_nc(hd / "2024070821_i2024070700_hfsb_3km.nc",      # no truth for it
+              {"precip": np.full(lat.shape, 1.0)}, lat, lon)
+    _write_nc(hd / "2024070812_i2024070612_hfsb_3km.nc",      # another cycle
+              {"precip": np.full(lat.shape, 99.0)}, lat, lon)
+    _write_nc(wd / "2024070815_i202407081200_wofs_3km.nc", members, lat, lon)
+    case = SimpleNamespace(
+        wofs_regrid_3h_dir=wd, res_label="3km", case_slug="2024_02l_beryl_x",
+        storm_name="Beryl", deployment="20240708_d1", truth_source="mrms",
+        best_track=tmp_path / "bal022024.dat",
+        hafs_regrid_dir_for=lambda c: hd,
+        obs_window_path=lambda s, e: od / f"{e:%Y%m%d%H}.nc")
+    monkeypatch.setattr(deployment_case, "from_yaml", lambda *a, **k: case)
+    import best_track as bt
+    import adeck
+    import track_plots
+    monkeypatch.setattr(bt, "parse_bdeck_full", lambda p: [
+        {"t": datetime(2024, 7, 8, h), "lat": 28.0, "lon": -96.0}
+        for h in (6, 12)])
+    (tmp_path / "bal022024.dat").write_text("x")
+    monkeypatch.setattr(adeck, "parse_adeck", lambda p: {})
+    monkeypatch.setattr(track_plots, "adeck_path", lambda c: tmp_path / "a.dat")
+    out, = trim.snapshot_series(["x.yaml"], tmp_path / "out", 3,
+                                hafs_init="2024070700", log=lambda *a: None)
+    with netCDF4.Dataset(out) as nc:
+        assert nc["hafs"].shape == (3, 4, 5)
+        assert list(nc["end_hours"][:]) == [36, 39, 42]
+        assert list(nc["truth"][:].mean(axis=(1, 2))) == [30, 40, 50]
+        w = nc["wofs"][:]
+        assert w[1].mean() == 3 and w[0].mask.all() and w[2].mask.all()
+        assert list(nc["best_hours"][:]) == [30, 36]
+        assert nc.hafs_init == "2024-07-07 00Z" and "hafs_track_hours" not in nc.variables
