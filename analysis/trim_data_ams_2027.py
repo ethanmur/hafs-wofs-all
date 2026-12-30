@@ -121,6 +121,19 @@ def _tracks(case, hafs_config, hafs_init, end, log):
     return out
 
 
+def _copy_track_files(case, out_dir, log):
+    """Copy the storm's b-deck (best track) and a-deck (HAFS tracks) into the
+    example-data folder when they exist under the main data folder."""
+    import shutil
+    from track_plots import adeck_path
+    for src in (Path(case.best_track), adeck_path(case)):
+        if src.exists():
+            shutil.copy2(src, out_dir / src.name)
+            log(f"  copied {src.name} ({src.stat().st_size / 1024:.0f} kB)")
+        else:
+            log(f"  not found, not copied: {src}")
+
+
 def snapshot(case_yaml, window_end, out_dir, wofs_member=3, wofs_init=None,
              hafs_config="HFSB", hafs_init=None, res_km=3, log=print):
     """Write snapshot_<case>_<end>.nc; returns its path."""
@@ -178,6 +191,7 @@ def snapshot(case_yaml, window_end, out_dir, wofs_member=3, wofs_init=None,
                 v = nc.createVariable(f"{name}_{suffix}", "f8", (f"{name}_n",))
                 v[:] = vals
                 v.units = unit
+    _copy_track_files(case, Path(out_dir), log)
     log(f"Wrote {path} ({path.stat().st_size / 1024:.0f} kB): WoFS m"
         f"{wofs_member:02d} init {t_w:%m-%d %H%M}Z, {hafs_config.upper()} init "
         f"{t_h:%m-%d %HZ} (+{lead - 3:g}-{lead:g} h), {case.truth_source.upper()}")
