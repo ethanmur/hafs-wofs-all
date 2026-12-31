@@ -1,7 +1,8 @@
 # HAFS / WoFS precipitation verification — analysis plan
 
 Verification of HAFS and WoFS rainfall forecasts against gridded observations
-inside each WoFS deployment domain, for the 2023–2024 TC cases. Each step
+inside each WoFS deployment domain, for the 2020–2024 TC cases (the summer-2020
+storms are Stage IV-only). Each step
 below is sized to be implemented and checked in one sitting. "Check" is what to
 look at before moving on. Steps named **Delete** remove code the new scope
 makes obsolete; they are part of the plan, not an afterthought, and each one
@@ -9,7 +10,9 @@ ends with the test suite and the command list still passing.
 
 Revised 2026-10-19 for the WoFS-domain scope (previous plan: best-track grid,
 500 km swath, HAFS-vs-obs everywhere). The previous scope is preserved on the
-`hafs-only` branch.
+`hafs-only` branch. Status of every step was checked against the code on 2026-12-31;
+the condensed plan (`analysis_plan_condensed.md`) mirrors it, and
+`adding_new_cases.md` is the how-to for running a case.
 
 ## Settled design decisions
 
@@ -65,11 +68,15 @@ Revised 2026-10-19 for the WoFS-domain scope (previous plan: best-track grid,
   |---|---|
   | grid specs (`<case>_grid.json`) | `data/json-grids/` |
   | grid sanity maps (`<case>_grid.png`) | `figures/regrid-wofs/` |
-  | regridded obs (`<YYYYMMDDHH>_<source>_6km.nc`), each product's conservation CSV and settings guard | `data/stage-iv-regrid/<deployment>_<storm>/`, `data/mrms-regrid/<deployment>_<storm>/` |
+  | regridded obs (`<YYYYMMDDHH>_<source>_3km.nc`; `_6km` for `--res-km 6`), each product's conservation CSV and settings guard | `data/stage-iv-regrid/<deployment>_<storm>/`, `data/mrms-regrid/<deployment>_<storm>/` |
   | regridded-obs maps, `stats-regrid` figures and CSVs | `figures/regrid-obs-tests/<deployment>_<storm>/` |
   | observation-validity masks (`<case>_obs_valid.nc`), their maps | `data/obs-valid-masks/`, `figures/obs-valid-masks/` |
   | window manifests (`<case>_manifest.csv`, `<case>_windows.csv`) | `data/window-manifests/` |
-  | WoFS 1 h and 3 h accumulations (`<end>_i<init>_wofs_6km.nc`, one variable per member) and their check CSV | `data/wofs-regrid-1h/<deployment>_<storm>/`, `data/wofs-regrid-3h/<deployment>_<storm>/` |
+  | WoFS 1 h and 3 h accumulations (`<end>_i<init>_wofs_3km.nc`, one variable per member) and their check CSV | `data/wofs-regrid-1h/<deployment>_<storm>/`, `data/wofs-regrid-3h/<deployment>_<storm>/` |
+  | `grid_stat` output, per-case stat tables, pooled and bootstrap tables | `data/grid-stat/<deployment>_<storm>/`, `data/grid-stat/csvs/`, `data/grid-stat/csvs_pooled/` |
+  | ensemble means and PM means | `data/ensemble-regrid/<deployment>_<storm>/` |
+  | rank-histogram counts, storm classes, FSS sums | `data/rank-hist/`, `data/storm-class/`, `data/grid-stat-fss/` |
+  | score, swath, ensemble, rank, class and FSS figures | `figures/stats-categorical-continuous/`, `figures/ensemble-swaths/`, `figures/ensemble-means/`, `figures/rank-histograms/`, `figures/storm-class/`, `figures/fraction-skill-score/` |
   | run logs | `data/logs/` |
   | raw downloads | `data/mrms/`, `data/stage-iv/` |
   | model inputs | `data/wofs-full/`, `data/hafs/` |
@@ -108,8 +115,8 @@ Revised 2026-10-19 for the WoFS-domain scope (previous plan: best-track grid,
 - **Truth product: MRMS at 3 km, Stage IV as the backup,** switchable by one
   config key (`truth_source`) with no other change; statistics run at the 3 km
   grid only. The `noaa-mrms-pds` archive of
-  `MultiSensor_QPE_01H_Pass2` begins 2020-10-14, so it covers every 2023–2024
-  case; MRMS matters here because the small sample makes a second truth product
+  `MultiSensor_QPE_01H_Pass2` begins 2020-10-14, so it covers every case from
+  then on (the summer-2020 storms have no MRMS and use Stage IV); MRMS matters here because the small sample makes a second truth product
   a worthwhile sensitivity check. Only the truth product is regridded unless
   `regrid.sources` lists more.
 - **Resolution advantage is reported, not hidden.** FSS across a range of
@@ -140,8 +147,8 @@ Revised 2026-10-19 for the WoFS-domain scope (previous plan: best-track grid,
 
 ### Deferred
 
-- Probability-matched means and ensemble verification (WoFS 18-member, lagged
-  HAFS ensembles from several cycles of one configuration).
+- Probabilistic ensemble verification (Phase G6; the ensemble mean and PMM
+  scored like members are built, the Brier, CRPS and ROC tests are not).
 - Splitting statistics by storm proximity, including computing the proximity
   diagnostics (G3).
 - Object-based verification (MODE/MTD), designed deliberately later.
@@ -295,8 +302,9 @@ that every init folder carries the same grid. The file's global attributes
 describe its native grid the way MET does: lower-left point (`start_lat`,
 `start_lon`), Lambert standard longitude `lon_orient`, standard parallels
 `scale_lat_1/2` (30 and 60), spacing `d_km` (3) and `nx`/`ny` (300). The
-verification grid is that grid coarsened by whole 2 x 2 blocks, so each 6 km
-cell is exactly four WoFS cells (150 x 150 cells, 900 km square). Its
+verification grid is that grid at `grid.res_km`: the default 3 km is the native
+grid itself (300 x 300 cells, 900 km square); `--res-km 6` coarsens it by whole
+2 x 2 blocks, so each 6 km cell is exactly four WoFS cells (150 x 150 cells). Its
 lower-left point is the centre of the first block, 1.5 km up and to the right
 of the native one, computed in the projection plane. `grid.res_km` must be a
 whole multiple of the native spacing and the native grid must divide evenly,
@@ -333,13 +341,6 @@ show up as an offset growing away from the lower-left corner.
 
 *MET:* none for construction; the output *is* the grid spec consumed
 downstream (`regrid_data_plane -to_grid`, and `grid_stat`'s `regrid.to_grid`).
-
-*Status of the other commands:* `build-grid` reads the new per-deployment case
-YAML. `regrid-obs`, `plot-regrid`, `stats-regrid`, `build-masks`,
-`plot-masked`, `list-windows`, `regrid-hafs` and `plot-hafs` still read the
-older case format, and move to `deployment_case.py` in their own phases (B, C,
-D). The classes the old loader needs stay in a marked legacy block of
-`verification_grid.py` until then.
 
 ### A3. Grid sanity plot
 One cartopy figure per deployment, drawn by `build-grid`: the domain outline,
@@ -388,9 +389,9 @@ Each obs product has its own folder per deployment, named
 `data/mrms-regrid/` (the `stage4_regrid_dir` and `mrms_regrid_dir` keys), matching
 the plot folders. The deployment carries its date because `d1` alone repeats:
 Helene has a `d1` on two days that overlap in time. Inside, files are named
-`<YYYYMMDDHH>_<source>_6km.nc` (`2024092707_stage4_6km.nc`,
-`2024092707_mrms_6km.nc`), so each folder sorts chronologically. Beside the files
-sit `regrid_settings_6km.txt`, which records the grid spec, method and width, and
+`<YYYYMMDDHH>_<source>_3km.nc` (`2024092707_stage4_3km.nc`,
+`2024092707_mrms_3km.nc`; `_6km` at 6 km), so each folder sorts chronologically. Beside the files
+sit `regrid_settings_3km.txt`, which records the grid spec, method and width, and
 `regrid_budget_<start>_<end>.csv`, that product's conservation check. Each
 folder keeps its own record, and a different grid or setting refuses to reuse a
 folder's files, so a rebuilt grid cannot quietly mix with old output. The
@@ -622,7 +623,7 @@ For every complete (init, window) pair in the D6 manifest:
    all deployments.
 3. **Keep both**, in separate folders per deployment, `<deployment>_<storm>`:
    `data/wofs-regrid-1h/` and `data/wofs-regrid-3h/`, each file
-   `<end YYYYMMDDHH>_i<init YYYYMMDDHHMM>_wofs_6km.nc` (`end` is the hour or
+   `<end YYYYMMDDHH>_i<init YYYYMMDDHHMM>_wofs_3km.nc` (`end` is the hour or
    window end). Members are variables `rain_mm_m00` ... `rain_mm_m17`, so
    `grid_stat` reads one with `name="rain_mm_m03"; level="(*,*)"`. The 1 h files
    exist for hours inside complete 3 h windows only, so the manifest still
@@ -665,16 +666,17 @@ grid spec as the obs and WoFS regrids.
 `complete` in a window that has a complete WoFS run (`testable` or
 `wofs_only`; `no_wofs` windows are skipped). The file holding a window is the
 one named for the bucket's *end*: the 15-18Z accumulation of an 18Z-prior
-cycle is `21-24 hour acc fcst` in the **f024** file, not f021. A cycle is
-strictly before the window start, so the earliest bucket is f006 and f003
-(where the bucket and the run total are the same interval) is never read.
+cycle is `21-24 hour acc fcst` in the **f024** file, not f021. Originally a
+cycle had to start strictly before the window start, so the earliest bucket was
+f006; since 2026-12-04 a cycle at the window start also counts (its f003 file,
+where the bucket and the run total are the same interval), unless `--no-spinup`.
 
 **Output.** One folder per configuration, files named like the WoFS files
 (valid end, cycle, model, resolution), one variable `precip` (mm) so
 `grid_stat` reads it as it reads the obs (`name="precip"; level="(*,*)"`):
 
-    data/hafs-regrid/20241009_d1_milton_HFSA/2024100921_i202410091200_hfsa_6km.nc
-    data/hafs-regrid/20241009_d1_milton_HFSA/regrid_settings_6km.txt
+    data/hafs-regrid/20241009_d1_milton_HFSA/2024100921_i202410091200_hfsa_3km.nc
+    data/hafs-regrid/20241009_d1_milton_HFSA/regrid_settings_3km.txt
     data/hafs-regrid/20241009_d1_milton_HFSA/regrid_budget_<start>_<end>.csv
 
 `hafs_regrid_dir` in the case YAML is `data/hafs-regrid/<dep>_<storm>/`; the
@@ -729,7 +731,7 @@ set the manifest uses), for each product in `regrid.sources` (`--sources`
 overrides). One folder per product and deployment, one file per window named
 for its end, and one CSV:
 
-    data/mrms-regrid-3h/20241009_d1_milton/2024101000_mrms_6km.nc
+    data/mrms-regrid-3h/20241009_d1_milton/2024101000_mrms_3km.nc
     data/mrms-regrid-3h/20241009_d1_milton/window_sums_<start>_<end>.csv
     data/stage-iv-regrid-3h/20241009_d1_milton/...        (same, for Stage IV)
 
@@ -1233,10 +1235,11 @@ under To Consider).
      member counts in the figure subtitle (WoFS 18 from the shortest-lead init;
      HAFS cycles split by configuration), one figure per window in
      `figures/ensemble-swaths/swaths_<case>_<window end>_ge25mm.png`. Tested on
-     synthetic files; to check on Orion. The 0-3 h HAFS cycle joins only with
-     `--include-spinup`.
-  2. **The 0-3 h period for HAFS, with a toggle** (built 2026-11-12; run on Orion
-     next). WoFS already has it: a WoFS init at the window start has `lead_h` 3
+     synthetic files, then run and checked on Orion 2026-12-23. The 0-3 h HAFS
+     cycle is counted as a member since 2026-12-04 (see item 2).
+  2. **The 0-3 h period for HAFS, with a toggle** (built 2026-11-12; made the
+     default 2026-12-04; the first bullets below describe the original, off-by-
+     default toggle, and the 2026-12-04 decision after them is what applies). WoFS already has it: a WoFS init at the window start has `lead_h` 3
      (forecast hours 0-3) and stays in every table and figure. HAFS had it
      excluded: D4 required a cycle strictly before the window start. Now:
      - `hafs.include_spinup: true` in a case YAML, or `--include-spinup` on
@@ -1344,8 +1347,9 @@ under To Consider).
 
 ### To Consider
 
-**Initial findings** (from the pooled E4 / bootstrap E4b tables, 11 cases, MRMS
-truth, 3 km; the head-to-head sample is 12 windows at lead 6 over 4 storms, the
+**Initial findings** (a snapshot of the pooled E4 / bootstrap E4b tables from
+November, before the 0-3 h HAFS bucket joined the default; counts and numbers
+change when the tables are regenerated; 11 cases, MRMS truth, 3 km; the head-to-head sample is 12 windows at lead 6 over 4 storms, the
 fixed-window lead-curve sample 11 windows). Hypotheses about causes are
 untested; none was checked against maps.
 
@@ -1410,7 +1414,8 @@ untested; none was checked against maps.
 
 The earlier plan, kept as it was:
 
-- **F1.** FSS vs neighborhood scale, one curve per lead — the fairness plot for
+- **F1.** (Now built for all leads pooled as G11; the per-lead variant is the
+  lead panel of G11.) FSS vs neighborhood scale, one curve per lead — the fairness plot for
   the HAFS/WoFS resolution difference.
 - **F2.** ETS/CSI vs threshold, per lead.
 - **F3.** Lead-time series of bias, RMSE, and FSS at a fixed scale.
@@ -1432,7 +1437,7 @@ The earlier plan, kept as it was:
 - **G3.** Storm-location stratification: moved to Phase F, *To Complete*.
 - **G4.** Stage IV sensitivity: repeat E on `truth_source: stage4`.
 - **G5.** Mixing HAFS-A and HAFS-B as an explicit experiment.
-- **G6. Probabilistic verification** (proposed 2026-12-23; designed, nothing built).
+- **G6. Probabilistic verification** (proposed 2026-12-23; only the rank histograms, G6b, are built).
   Scores the WoFS ensemble and the lagged HAFS ensembles (HFSA, HFSB, pooled) as
   forecasts of exceedance probability, per 3 h window, at the same thresholds as
   the deterministic tests. Weights are scientific relevance (1-5) and effort
@@ -1512,7 +1517,7 @@ The earlier plan, kept as it was:
     the analytic baseline as a later, separate "track-only" reference, in the same
     figures as a second set of BSS bars.
   - **G6b. Rank histograms** (WoFS, pooled HAFS, HFSA, HFSB). **Built 2026-12-23,
-    Orion run pending:** `run.py <case> rank-hist` writes
+    run on Orion 2026-12-28 and revised (below):** `run.py <case> rank-hist` writes
     `data/rank-hist/rank_counts_<case>_<res>[_withspinup].csv` (rank counts per
     window, ensemble, lead and cell set: `forecast`, `either`, `all`);
     `rank_hist.py --csv-dir ... --fig-dir ...` pools them and draws
@@ -1523,7 +1528,7 @@ The earlier plan, kept as it was:
     flat share). Member counts: native bins when one size, relative-rank bins
     (counts shared out by overlap over 10 equal bins) when sizes differ; titles
     give the counts. No bootstrap bands yet.
-    Run on Orion 2026-12-28. Revised the same day: default cells `either`, trace
+    Revised the same day (2026-12-28): default cells `either`, trace
     floor (`--trace-mm`, default 0.1 mm), a `members` column, `rank_leads_*` (rows
     by lead band: <= 4 h, 5-7 h, > 7 h) and `rank_full_K<K>_*` (only windows whose
     pooled HAFS ensemble has exactly K members, default 16, HFSA and HFSB K / 2
@@ -1553,59 +1558,6 @@ The earlier plan, kept as it was:
     `trim_data_ams_2027.py rank-ladder`, which pools the counts into
     `example-data/rank_ladder_3km.csv`; that script takes further operations as more
     example figures are added there.
-  - **AMS 2027 example snapshot maps, built 2026-12-30.** One 3 h window (Beryl,
-    2024-07-08 12-15Z: WoFS member 3, HAFS-B cycle 2024-07-07 00Z at 36-39 h, MRMS)
-    as three separate figures, each with its own vertical colour bar, in inches on
-    the project's QPF colour ladder (log scale 0.05-8 in), large fonts, lat/lon
-    labels and short titles. `trim_data_ams_2027.py snapshot` writes the three fields
-    to `example-data/snapshot_<case>_<YYYYMMDDHH>.nc`; the notebook
-    `snapshot_maps.ipynb` in the figure project reads it (case and window set in
-    its first cell, with an optional dropdown). Orion run pending.
-    Revised 2026-12-30: the notebook uses the example plot's colour ladder with a
-    switch (`COLORBAR = "scaled"` log bar or `"linear"`), "Longitude / Latitude
-    (degrees)" labels, default matplotlib fonts at 24 pt, no time stamp, the NHC best
-    track and a star at the window midpoint on the MRMS map (titled "MRMS"), and the
-    a-deck track of the HAFS cycle on the HAFS map (the snapshot file now carries
-    both tracks). The full-ensemble rank figure can be drawn for every rain
-    threshold (`rank_hist.py --rain-mm T [T ...] --only full --styles full
-    presentation`), the presentation style having bare panel names, no suptitle, cell
-    counts, flat line or member list, and larger fonts (`..._presentation.png`).
-    Animation (2026-12-30): `trim_data_ams_2027.py snapshot-series --case <yaml> ...
-    --hafs-init 2024070700` stacks every 3 h window of one HAFS cycle (WoFS member,
-    HAFS, MRMS, both tracks as hours after the init) into
-    `series_<case>_<HFSx>_<YYYYMMDDHH>.nc`, one per case (Beryl 7/8 d1, d2 and 7/9
-    d1); `snapshot_maps_gif.ipynb` makes one GIF per case and field with fixed
-    colour bar and extent and a star moving along the track. Orion run pending.
-  - **FSS-grid. Fractions Skill Score over scale and threshold, built 2026-12-31.**
-    Computed in Python (`fss.py`, `run.py <case> run-fss`), not through MET, so the
-    percentile thresholds, the random reference and the counts are available; MET's
-    NBRCNT FSS (already in `grid-stat`) is the check (`run-fss --compare-met`
-    recomputes a few runs with the same thresholds and widths and prints the
-    differences; expected to agree to MET's 5-decimal rounding). Every window with
-    truth is scored against every run on disk (each WoFS member of each init, each
-    HFSA and HFSB cycle) on neighborhoods of a x a cells, a = 1 (the grid), 3, 5, 7,
-    11, 15, 21, 31, 43, 61 (183 km at 3 km), over scored centres inside the validity
-    mask with the whole block on the grid and no missing value. Thresholds: the case
-    `grid_stat.thresholds_mm` ladder (as POD) and the 75, 90, 95, 99th percentiles of
-    each field in each window (equal event fractions, placement only; windows or
-    runs whose percentile is below 0.1 mm are left out). Only sums are stored
-    (`data/grid-stat-fss/fss_counts_<case>_<res>.csv`: FBS terms, event counts of
-    blocks, the random-reference terms), so pooling over cases, members and HFSA +
-    HFSB ("HAFS") is exact (add numerators and denominators, Mittermaier 2021).
-    Yardsticks from the same sums: the useful bar 0.5 + o/2 (Roberts and Lean 2008);
-    the random-forecast FSS 2of / (o^2 + f^2 + s_o^2 + s_f^2) with s_f^2 = f(1-f)/N
-    and s_o^2 measured from MRMS (Antonio and Aitchison, "How to derive skill from
-    the Fractions Skill Score"; the paper writes it for o = f and gives no skill
-    score, so the general-f form and the skill score (FSS - random)/(1 - random) are
-    this project's conventions); and that skill score. `fss_plots.py --csv-dir
-    data/grid-stat-fss --fig-dir figures/fraction-skill-score` writes the pooled
-    tables and, per kind (mm, pct) and source (WoFS, HAFS, HFSA, HFSB): the FSS grid
-    (printed and shaded; star = above random, square = above useful), the skill grid,
-    block counts (either field / both fields have an event), WoFS-HAFS, WoFS-HFSA,
-    WoFS-HFSB and HFSB-HFSA difference grids, FSS-versus-scale curves with both
-    yardsticks, the smallest skilful scale, and FSS against lead. No uncertainty yet
-    (bootstrap deferred); boxes with fewer than 200 observed-event blocks are grey.
-    Orion run pending.
   - **G6c. CRPS, spread-skill and spread maps.** CRPS per source, window and
     storm (mm; with one member it equals the absolute error, so CRPS next to the
     ensemble-mean MAE shows what the distribution adds; CRPS of the PMM and the
@@ -1675,6 +1627,66 @@ The earlier plan, kept as it was:
   starting plan); landfalling vs inland partitions of every score above (4 / M,
   waits on item 4 of Phase F, To Complete).
 
+- **G11. Fractions Skill Score over scale and threshold** (built 2026-12-31).
+  Computed in Python (`fss.py`, `run.py <case> run-fss`), not through MET, so the
+  percentile thresholds, the random reference and the counts are available; MET's
+  NBRCNT FSS (already in `grid-stat`) is the check (`run-fss --compare-met`
+  recomputes a few runs with the same thresholds and widths and prints the
+  differences; expected to agree to MET's 5-decimal rounding). Every window with
+  truth is scored against every run on disk (each WoFS member of each init, each
+  HFSA and HFSB cycle) on neighborhoods of a x a cells, a = 1 (the grid), 3, 5, 7,
+  11, 15, 21, 31, 43, 61 (183 km at 3 km), over scored centres inside the validity
+  mask with the whole block on the grid and no missing value. Thresholds: the case
+  `grid_stat.thresholds_mm` ladder (as POD) and the 75, 90, 95, 99th percentiles of
+  each field in each window (equal event fractions, placement only; windows or
+  runs whose percentile is below 0.1 mm are left out). Only sums are stored
+  (`data/grid-stat-fss/fss_counts_<case>_<res>.csv`: FBS terms, event counts of
+  blocks, the random-reference terms), so pooling over cases, members and HFSA +
+  HFSB ("HAFS") is exact (add numerators and denominators, Mittermaier 2021).
+  Yardsticks from the same sums: the useful bar 0.5 + o/2 (Roberts and Lean 2008);
+  the random-forecast FSS 2of / (o^2 + f^2 + s_o^2 + s_f^2) with s_f^2 = f(1-f)/N
+  and s_o^2 measured from MRMS (Antonio and Aitchison, "How to derive skill from
+  the Fractions Skill Score"; the paper writes it for o = f and gives no skill
+  score, so the general-f form and the skill score (FSS - random)/(1 - random) are
+  this project's conventions); and that skill score. `fss_plots.py --csv-dir
+  data/grid-stat-fss --fig-dir figures/fraction-skill-score` writes the pooled
+  tables and, per kind (mm, pct) and source (WoFS, HAFS, HFSA, HFSB): the FSS grid
+  (printed and shaded; star = above random, square = above useful), the skill grid,
+  block counts (either field / both fields have an event), WoFS-HAFS, WoFS-HFSA,
+  WoFS-HFSB and HFSB-HFSA difference grids, FSS-versus-scale curves with both
+  yardsticks, the smallest skilful scale, and FSS against lead. No uncertainty yet
+  (bootstrap deferred); boxes with fewer than 200 observed-event blocks are grey.
+  Orion run in progress 2026-12-31.
+- **G12. AMS 2027 example figures** (separate figure project
+  `Hurricane-Rainfall-Figures-AMS-2027`; built 2026-12-30/31). The threshold ladder
+  above is one; the others follow.
+  **Snapshot maps.** One 3 h window (Beryl,
+  2024-07-08 12-15Z: WoFS member 3, HAFS-B cycle 2024-07-07 00Z at 36-39 h, MRMS)
+  as three separate figures, each with its own vertical colour bar, in inches on
+  the project's example plot's QPF colour ladder (log scale 0.01-5 in, or linear 0-5 in), large fonts, lat/lon
+  labels and short titles. `trim_data_ams_2027.py snapshot` writes the three fields
+  to `example-data/snapshot_<case>_<YYYYMMDDHH>.nc`; the notebook
+  `snapshot_maps.ipynb` in the figure project reads it (case and window set in
+  its first cell, with an optional dropdown). Run on Orion and checked 2026-12-31.
+  Revised 2026-12-30: the notebook uses the example plot's colour ladder with a
+  switch (`COLORBAR = "scaled"` log bar or `"linear"`), "Longitude / Latitude
+  (degrees)" labels, default matplotlib fonts at 24 pt, no time stamp, the NHC best
+  track and a star at the window midpoint on the MRMS map (titled "MRMS"), and the
+  a-deck track of the HAFS cycle on the HAFS map (the snapshot file now carries
+  both tracks). The full-ensemble rank figure can be drawn for every rain
+  threshold (`rank_hist.py --rain-mm T [T ...] --only full --styles full
+  presentation`), the presentation style having bare panel names, no suptitle, cell
+  counts, flat line or member list, and larger fonts (`..._presentation.png`).
+  Animation (2026-12-30): `trim_data_ams_2027.py snapshot-series --case <yaml> ...
+  --hafs-init 2024070700` stacks every 3 h window of one HAFS cycle (WoFS member,
+  HAFS, MRMS, both tracks as hours after the init) into
+  `series_<case>_<HFSx>_<YYYYMMDDHH>.nc`, one per case (Beryl 7/8 d1, d2 and 7/9
+  d1); `snapshot_maps_gif.ipynb` makes one GIF per case and field with fixed
+  colour bar and extent and a star moving along the track (smaller star with a white
+border, no border on the track lines; the GIFs loop); every window that any of
+the HAFS cycle, the WoFS runs or MRMS has is kept, a missing field is blank. Run on
+Orion and checked 2026-12-31.
+
 ---
 
 ## Phase H — Final cleanup
@@ -1704,8 +1716,8 @@ matches the README.
 | Program | Role |
 |---|---|
 | `regrid_data_plane` | budget regridding of obs and forecasts to the deployment grid |
-| `pcp_combine` | WoFS 3 h absolute-clock accumulation |
-| `grid_stat` | categorical, continuous, and neighborhood scores |
+| `grid_stat` | categorical, continuous, and neighborhood scores (NBRCNT FSS; the FSS-grid test recomputes it in Python and checks against it) |
+| `gen_vx_mask` | the MET copy of the validity mask that `grid_stat` reads |
 | `stat_analysis` | pooling counts and partial sums across runs and windows (done in `pool_stats.py` instead, so it also runs without MET) |
 | `plot_data_plane` | quick raster QC of MET NetCDF output |
 
@@ -1713,7 +1725,6 @@ matches the README.
 
 | Program | Why not |
 |---|---|
-| `gen_vx_mask` | the only mask is the obs-validity region, built in Python |
 | `MODE` / `MTD` | object-based verification; to be designed deliberately later |
 | `TC-RMW` | storm-relative radial composites; deferred |
 | `TC-Pairs` / `TC-Stat` | track error; deferred |

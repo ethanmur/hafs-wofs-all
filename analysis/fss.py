@@ -63,6 +63,7 @@ Columns of the counts CSV (all sums over windows, members, cycles):
 import argparse
 import sys
 from collections import defaultdict
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -93,6 +94,19 @@ COLUMNS = ID_COLUMNS + KEY_COLUMNS + SUM_COLUMNS
 # =============================================================================
 # The score for one field pair
 # =============================================================================
+
+
+# The netCDF4 / HDF5 libraries in the conda env are not thread-safe: parallel
+# reads from the window threads crashed with segfaults, bus errors and "HDF
+# error". Only the file reads take this lock; the scoring (numpy) stays parallel.
+_READ_LOCK = threading.Lock()
+
+
+def _read_field(path):
+    """met_regrid.read_regridded, one reader at a time."""
+    with _READ_LOCK:
+        return met_regrid.read_regridded(path)
+
 
 def integral(img):
     """Summed-area table of `img` (zero row and column first)."""
@@ -225,7 +239,7 @@ def score_window(case, window, mask, cells, pcts, log=print):
     tpath = case.obs_window_path(case.truth_source, window.end)
     if not Path(tpath).exists():
         return None
-    obs = met_regrid.read_regridded(tpath)[2]
+    obs = _read_field(tpath)[2]
     if obs.shape != mask.shape:
         raise SystemExit(f"run-fss: the truth is {obs.shape} but the mask "
                          f"{mask.shape}; rebuild the mask at the same resolution")
@@ -262,13 +276,15 @@ def score_window(case, window, mask, cells, pcts, log=print):
     for init, path in runs_for(case.wofs_regrid_3h_dir, window.end, "wofs",
                                case.res_label):
         lead = (window.end - init).total_seconds() / 3600
-        for member in ww.read_window(path):
+        with _READ_LOCK:
+            members = list(ww.read_window(path))
+        for member in members:
             add("wofs", lead, member)
     for config in case.hafs_models:
         for init, path in runs_for(case.hafs_regrid_dir_for(config), window.end,
                                    config.lower(), case.res_label):
             add(config.lower(), (window.end - init).total_seconds() / 3600,
-                met_regrid.read_regridded(path)[2])
+                _read_field(path)[2])
     return acc
 
 
@@ -368,8 +384,8 @@ def compare_with_met(case, mask, k=6, log=print):
                 case.res_label) if t == init]
             if not cand:
                 continue
-            f = met_regrid.read_regridded(cand[0])[2]
-        truth = Truth(met_regrid.read_regridded(
+            f = _read_field(cand[0])[2]
+        truth = Truth(_read_field(
             case.obs_window_path(case.truth_source, end))[2], mask)
         sub = df[(df["source"] == p["source"]) & (df["member"] == p["member"])
                  & (df["init_time"] == p["init_time"])

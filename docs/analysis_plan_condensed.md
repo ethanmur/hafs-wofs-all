@@ -7,11 +7,12 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 
 ## Next up (Phase F work queue, in order)
 
-1. ✅ (checked on Orion 2026-12-23) `plot-swaths` built: WoFS (blue, left) vs HAFS (vermillion, right, HFSA+HFSB pooled), percent of members at or above `--thresh-mm` (default 25 mm / 3 h), now 3 panels (WoFS | HAFS | MRMS with truth contour and full best track), larger fonts, darker 100% end, MRMS in mm with round ticks; rerun on Orion and check.
+1. ✅ (checked on Orion 2026-12-23) `plot-swaths` built: WoFS (blue, left) vs HAFS (vermillion, right, HFSA+HFSB pooled), percent of members at or above `--thresh-mm` (default 25 mm / 3 h), now 3 panels (WoFS | HAFS | MRMS with truth contour and full best track), larger fonts, darker 100% end, MRMS in mm with round ticks; 
 2. ✅ 0-3 h HAFS period included by default (2026-12-04; `--no-spinup` / `--first-bucket exclude` to leave it out; included files end `_withspinup`); tables and figures to regenerate on Orion.
-3. ✅ (run and checked on Orion 2026-12-23) WoFS and HAFS ensembles (HFSA, HFSB, all HAFS): `build-ensembles` + `grid-stat` score mean and PMM like members; `plot_stats --ensemble-mean/--ensemble-pmmean/--all-members` (error bars now off by default); `plot-ensembles` 6-panel maps (WoFS, HAFS A+B, HFSA, HFSB, MRMS, Stage IV). Built 2026-12-22, run on Orion pending.
+3. ✅ (run and checked on Orion 2026-12-23) WoFS and HAFS ensembles (HFSA, HFSB, all HAFS): `build-ensembles` + `grid-stat` score mean and PMM like members; `plot_stats --ensemble-mean/--ensemble-pmmean/--all-members` (error bars now off by default); `plot-ensembles` 6-panel maps (WoFS, HAFS A+B, HFSA, HFSB, MRMS, Stage IV). 
 4. 🔧 Storm-position classification built 2026-12-29: `storm-class` (ocean/coastal/inland: 25 km inland or 75 km offshore of the coast; pre/post US landfall only, window decided by its median time, no `at`, Cuba/non-US never counts; revised 2026-12-30 and 12-31 (landfall = ocean to US land only; over land after landfall is always `post`), region west/gulf/east/other, HAFS center errors) and `plot-storm-class` figures to check it; Orion run and your check pending, then the `class` level in pool/bootstrap/plot partitions the statistics.
-5. 🔧 Probabilistic verification (G6): rank histograms (G6b) built, Orion run pending; next G6e (ensemble-size fairness) and G6a (Brier, attributes diagram).
+5. 🔧 Probabilistic verification (G6): rank histograms (G6b) built and run on Orion (revised 2026-12-28, results to re-read); next G6e (ensemble-size fairness) and G6a (Brier, attributes diagram).
+6. 🔧 FSS-grid (G11) built 2026-12-31: `run-fss` for all cases (+ `--compare-met` on a few), then `fss_plots.py`; Orion run in progress.
 - ⏳ G3 stratification (storm distance): step 1 (`storm-location` printout) done; check all 11 domains, then the stratification.
 - 🔧 `plot-tc-location`: built on synthetic data; check on the real domains (`plot-hafs-tracks` is confirmed).
 
@@ -19,7 +20,7 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 
 - ✅ One grid per WoFS deployment; the unit of work is (storm, deployment).
 - ✅ The WoFS native domain is the verification domain (900 x 900 km, WoFS projection), all rainfall in the box.
-- ✅ Resolution is configurable (3 km default, used for the statistics; 6 km by `--res-km 6`, built by block-averaging the 3 km WoFS grid).
+- ✅ Resolution is configurable (3 km default, the native WoFS grid, used for the statistics; 6 km by `--res-km 6`, built by block-averaging it).
 - ✅ No track swath; storm proximity is a per-window diagnostic, not a mask (G3).
 - ✅ Observation validity mask (150 km US-land buffer, `--coast-km` for sensitivity) excludes cells with no truth.
 - ✅ HAFS cycle range (`init_start`/`init_end`) is independent of the scored period (`valid_start`/`valid_end`).
@@ -42,7 +43,7 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 
 ### Deferred
 
-- 🔧 Probability-matched means and ensemble verification (built, item 3 above; probabilistic scores stay in G2).
+- 🔧 Probabilistic ensemble verification (mean and PMM built, item 3 above; Brier, CRPS and ROC stay in G6).
 - ⏳ Storm-proximity stratification (now G3 in Phase F, To Complete).
 - ⏳ Object-based verification (MODE/MTD).
 - ⏳ TC-RMW storm-relative composites.
@@ -77,7 +78,7 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 - ✅ D1b WoFS member labeling: each member is its own run (`m00`...`m17`).
 - ✅ D2 Absolute-clock windows (`accum_windows.py`): `clock_windows`, whole-minute arithmetic.
 - ✅ D3 WoFS 1 h and 3 h accumulations (`regrid-wofs`): sum natively at 3 km, regrid with MET.
-- ✅ D4 HAFS 3 h windows (`regrid-hafs`): a cycle counts only if initialized strictly before the window start.
+- ✅ D4 HAFS 3 h windows (`regrid-hafs`): a cycle counts if initialized at or before the window start (the at-start cycle is the 0-3 h spin-up bucket; `--no-spinup` leaves it out).
 - ✅ D5 Obs 3 h windows (`window-obs`): hourly truth summed into the same clock windows.
 - ✅ D5b Eyeball panels WoFS | HAFS | truth (`plot-eyeball`, `plot-hafs-check`) with `--members --windows --cycles --cycle-every-h --domain`.
 - ✅ D6 Window manifest (`build-manifest`): every (window, run) and what is on disk.
@@ -113,9 +114,9 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 
 ### To Consider
 
-- ⏳ Twelve initial findings from the pooled and bootstrap tables (ETS within noise, WoFS light-rain under-forecast, WoFS lead drift, HAFS lead decay mostly sampling, storm dependence, member spread, continuous-error gap, HFSB mid-lead edge, useful FSS scale, wet-storm dominance, thin 100-150 mm, data checks).
+- ⏳ Twelve initial findings (a November snapshot, before the 0-3 h bucket joined the default) from the pooled and bootstrap tables (ETS within noise, WoFS light-rain under-forecast, WoFS lead drift, HAFS lead decay mostly sampling, storm dependence, member spread, continuous-error gap, HFSB mid-lead edge, useful FSS scale, wet-storm dominance, thin 100-150 mm, data checks).
 - ⏳ Suggested plots by finding: forest plot of paired differences, performance diagram with WoFS lead trajectory, fixed-window lead curves, FSS vs scale with the useful line, per-storm dot plot, per-member strip plot, leave-one-storm-out dumbbell, FSS-difference heatmap, coverage matrix.
-- ⏳ Earlier F1-F4: FSS vs scale per lead, ETS/CSI vs threshold per lead, lead series of bias/RMSE/FSS, spatial panels with differences (obs/WoFS/HAFS part done).
+- ⏳ Earlier F1-F4 (FSS vs scale and lead now built as G11): FSS vs scale per lead, ETS/CSI vs threshold per lead, lead series of bias/RMSE/FSS, spatial panels with differences (obs/WoFS/HAFS part done).
 
 ## Phase G — Later analyses
 
@@ -127,12 +128,13 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 - ⏳ G10 R-CLIPER-type analytic TC rain baseline (parked 2026-12-23): second BSS reference and a deterministic baseline; needs best-track intensity per window.
 - ⏳ G6 Probabilistic verification (proposed 2026-12-23; relevance 1-5 / effort S-M-L; build order G6e, G6a, G6d, G6b, G6c, G6f). Caveats: lagged HAFS is not a designed ensemble, ensemble sizes differ (use fair scores or equal size), score wet cells and break rank ties, window bootstrap for intervals.
   - ⏳ G6a Brier score, BSS, reliability and attributes diagram (5 / M); BSS reference = leave-one-storm-out climatological base rate (primary), analytic R-CLIPER-type track baseline later as a second reference.
-  - 🔧 G6b Rank histograms for WoFS, pooled HAFS, HFSA, HFSB: all data, per storm (paged), per-deployment window grids, by lead band, and a full-ensemble (exactly 16 HAFS members, native bins, member list panel) figure (5 / M). Run on Orion 2026-12-28; revised same day: default cells `either` (the first `forecast` default biased the observation low), `--trace-mm` floor (0.1 mm), counts need `rank-hist` rerun; results to be re-read. Threshold ladder built 2026-12-29: `rank-hist --rain-mm T` (T in 0.1 0.5 1 2 5 10), `trim_data_ams_2027.py rank-ladder`, then the single-panel figure in the separate AMS 2027 figure project; Orion runs pending. AMS snapshot maps (Beryl 7/8 12-15Z, WoFS m3 / HFSB 36-39 h / MRMS, three separate figures in inches) built 2026-12-30: `trim_data_ams_2027.py snapshot` then `snapshot_maps.ipynb`; Revised same day: colour-bar switch (scaled/linear), tracks on the MRMS and HAFS maps, larger fonts; `rank_hist.py --rain-mm T... --styles full presentation` draws the full-K16 figure per threshold; `trim_data_ams_2027.py snapshot-series` + `snapshot_maps_gif.ipynb` animate every 3 h window of the HFSB 7/7 00Z cycle (Beryl 7/8 d1, d2, 7/9 d1). Orion run pending.
+  - 🔧 G6b Rank histograms for WoFS, pooled HAFS, HFSA, HFSB: all data, per storm (paged), per-deployment window grids, by lead band, and a full-ensemble (exactly 16 HAFS members, native bins, member list panel) figure (5 / M). Run on Orion 2026-12-28; revised same day: default cells `either` (the first `forecast` default biased the observation low), `--trace-mm` floor (0.1 mm), counts need `rank-hist` rerun; results to be re-read. Threshold ladder built 2026-12-29: `rank-hist --rain-mm T` (T in 0.1 0.5 1 2 5 10), `trim_data_ams_2027.py rank-ladder`, then the single-panel figure in the separate AMS 2027 figure project (G12).
   - ⏳ G6c CRPS, spread-skill plot, spread maps in `plot-ensembles` (4 / M).
   - ⏳ G6d ROC with bootstrap bands (3 / S, after G6a).
   - ⏳ G6e Ensemble-size fairness: fair Brier/CRPS or WoFS subsampled to HAFS size (5 / S).
   - ⏳ G6f Neighborhood probabilities (4 / M).
-- 🔧 FSS-grid Fractions Skill Score over block size (1-61 cells) and threshold (mm ladder + percentiles), computed in Python (`run.py <case> run-fss`, `fss_plots.py`): FSS grids with random-reference / useful-bar markers, skill grids, block counts, difference grids, scale curves, smallest skilful scale, lead; checked against MET NBRCNT (`--compare-met`); built 2026-12-31, Orion run pending, uncertainty deferred (3 / M).
+- 🔧 G11 Fractions Skill Score over block size (1-61 cells) and threshold (mm ladder + percentiles), computed in Python (`run.py <case> run-fss`, `fss_plots.py`): FSS grids with random-reference / useful-bar markers, skill grids, block counts, difference grids, scale curves, smallest skilful scale, lead; checked against MET NBRCNT (`--compare-met`); built 2026-12-31, Orion run in progress, uncertainty deferred (3 / M).
+- ✅ G12 AMS 2027 example figures (separate figure project): threshold-ladder panel, snapshot maps (Beryl 7/8 12-15Z, WoFS m3 / HFSB 36-39 h / MRMS; scaled or linear colour bar, tracks, star at window midpoint) and looping GIFs of every 3 h window of the HFSB 7/7 00Z cycle (Beryl 7/8 d1, d2, 7/9 d1; every window any dataset has is kept); `trim_data_ams_2027.py rank-ladder|snapshot|snapshot-series`; `rank_hist.py --rain-mm T... --only full --styles full presentation`; run on Orion and checked 2026-12-31.
 - ⏳ G7 Rain-rate framework, exploratory only (2-3): a 3 h mean-rate relabel is small, a real hourly rate verification repeats phases C-E at 1 h; check hourly HAFS output and ask the forecaster which thresholds matter first.
 - ⏳ G8 Timing errors, to define (3 / M-L): track and landfall time from a-decks (`TC-Pairs`) first, then rain-series lag; MTD later.
 - ⏳ G9 Other suggestions: rain volume and peak errors (3 / S), quantile bias curves (3 / S), MODE/MTD shape (3 / L), landfalling vs inland partition of the scores above (4 / M).
@@ -145,5 +147,5 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 
 ## MET programs
 
-- ✅ Used: `regrid_data_plane`, `grid_stat`, `gen_vx_mask`, `plot_data_plane` for QC; pooling is done in Python, so `stat_analysis` is not needed.
+- ✅ Used: `regrid_data_plane`, `grid_stat` (its NBRCNT FSS is the check on G11), `gen_vx_mask`, `plot_data_plane` for QC; pooling is done in Python, so `stat_analysis` is not needed.
 - ⏳ Not used: `MODE`/`MTD`, `TC-RMW`, `TC-Pairs`/`TC-Stat`, `Grid-Diag`, `Series-Analysis`, `Point-Stat`, `Ensemble-Stat`/`gen_ens_prod` (the last two gated on ensemble work).

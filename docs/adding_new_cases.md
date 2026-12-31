@@ -39,6 +39,8 @@ several deployments is several cases that share one HAFS archive.
 | B7 | Score (`grid-stat`) | **compute** (SLURM) |
 | B8 | Parse and pool | login |
 | B9 | Track and location plots (optional) | login |
+| B10 | Member maps and ensemble maps (optional) | login |
+| B11 | Rank histograms, storm classes, FSS (optional) | login / compute |
 
 ---
 
@@ -367,6 +369,42 @@ To see how the members performed for the 2022 cases, run both for each 2022 YAML
 (`for Y in "$REPO"/storms/2022*.yaml; do python analysis/run.py "$Y" plot-swaths; done`);
 the maps also sit in the same folders as the other cases, one file per window.
 
+### B11. Rank histograms, storm classes and the Fractions Skill Score **[login / compute]**
+
+All three read the regridded files and tables from B5 to B8 (rank histograms and FSS
+need `grid-stat` done; FSS and rank-hist read the files directly, so run them as
+batch jobs, one case per task, the way B7 does). Each writes a flat folder under
+`$ROOT/data` and `$ROOT/figures`.
+
+```bash
+# rank of the truth among the members (WoFS, pooled HAFS, HFSA, HFSB)
+python analysis/run.py $CASE rank-hist                  # --trace-mm 0.1 floor by default
+python analysis/run.py $CASE rank-hist --rain-mm 1      # threshold ladder: floor = wet threshold = 1 mm
+python analysis/rank_hist.py --csv-dir $ROOT/data/rank-hist --fig-dir $ROOT/figures/rank-histograms
+#   --rain-mm T [T ...] --only full --styles full presentation  for the full-ensemble figure per threshold
+
+# storm center class (ocean/coastal/inland, pre/post US landfall, region) per window
+python analysis/run.py $CASE storm-class                # --land-km 25 --sea-km 75 are the defaults
+python analysis/run.py $CASE plot-storm-class           # figures to check the table
+python analysis/storm_class.py --csv-dir $ROOT/data/storm-class   # counts over all cases
+# hand corrections: $ROOT/data/storm-class/overrides.csv
+
+# Fractions Skill Score over block size and threshold (Python, not MET)
+python analysis/run.py $CASE run-fss                    # --fss-cells 1 3 5 ... --fss-pct 75 90 95 99
+python analysis/run.py $CASE run-fss --compare-met      # sanity check against grid-stat's NBRCNT FSS
+python analysis/fss_plots.py --csv-dir $ROOT/data/grid-stat-fss --fig-dir $ROOT/figures/fraction-skill-score
+```
+
+`plot-storm-class` needs the Natural Earth land polygons (cartopy downloads them on
+first use; compute nodes have no internet, so fill the cache once on a login node,
+under `~/.local/share/cartopy`). `run-fss` costs roughly 10-20 minutes a case (not yet
+timed): submit one SLURM task per case with the B7 template. The `class` level for the
+pooled statistics is not built yet; `storm-class` only writes the table.
+
+The AMS 2027 example figures (snapshot maps, GIFs, threshold ladder) live in a separate
+figure project and are fed by `analysis/trim_data_ams_2027.py`; they are not part of
+running a case.
+
 > **Your notes** (job sizes that worked, queue times, gotchas per step):
 >
 >
@@ -384,3 +422,4 @@ the maps also sit in the same folders as the other cases, one file per window.
 - [ ] regrid steps finished with no failed budget checks
 - [ ] check plots look right
 - [ ] `grid-stat-test` rows verified, then `grid-stat`, `parse-stat`
+- [ ] optional: `build-ensembles`, `rank-hist`, `storm-class`, `run-fss` (B10, B11)
