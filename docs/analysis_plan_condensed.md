@@ -132,6 +132,7 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
   - ⏳ G6d ROC with bootstrap bands (3 / S, after G6a).
   - ⏳ G6e Ensemble-size fairness: fair Brier/CRPS or WoFS subsampled to HAFS size (5 / S).
   - ⏳ G6f Neighborhood probabilities (4 / M).
+- 🔧 FSS-grid Fractions Skill Score over block size (1-61 cells) and threshold (mm ladder + percentiles), computed in Python (`run.py <case> run-fss`, `fss_plots.py`): FSS grids with random-reference / useful-bar markers, skill grids, block counts, difference grids, scale curves, smallest skilful scale, lead; checked against MET NBRCNT (`--compare-met`); built 2026-12-31, Orion run pending, uncertainty deferred (3 / M).
 - ⏳ G7 Rain-rate framework, exploratory only (2-3): a 3 h mean-rate relabel is small, a real hourly rate verification repeats phases C-E at 1 h; check hourly HAFS output and ask the forecaster which thresholds matter first.
 - ⏳ G8 Timing errors, to define (3 / M-L): track and landfall time from a-decks (`TC-Pairs`) first, then rain-series lag; MTD later.
 - ⏳ G9 Other suggestions: rain volume and peak errors (3 / S), quantile bias curves (3 / S), MODE/MTD shape (3 / L), landfalling vs inland partition of the scores above (4 / M).

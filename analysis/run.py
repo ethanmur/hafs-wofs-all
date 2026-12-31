@@ -109,6 +109,13 @@ Loads a per-deployment case (deployment_case.py) and runs one command:
                 floor, default 0.1 mm; 0 = none, files end _notrace; --rain-mm T sets the
                 floor and the wet threshold to T, files end _rain<T>); draw the
                 histograms with rank_hist.py --csv-dir ... --fig-dir ...
+  run-fss       per case: the Fractions Skill Score, computed in Python for every
+                window, run, threshold (the grid-stat mm ladder and percentiles) and
+                block size (--fss-cells 1 3 5 ... a x a cells; --fss-pct 75 90 ...);
+                writes the sums to data/grid-stat-fss/ (fss.py); --compare-met
+                recomputes a few runs of the grid-stat NBRCNT table instead and
+                prints the differences. Draw the figures with
+                fss_plots.py --csv-dir ... --fig-dir ...
   plot-ensembles
                 per 3 h window and kind (mean, PM mean): WoFS | HAFS A+B | HFSA |
                 HFSB | MRMS | Stage IV maps in mm, blank where not available
@@ -170,7 +177,7 @@ COMMANDS = ("build-grid", "build-mask", "build-manifest", "regrid-wofs",
             "plot-hafs-check", "plot-mask-check", "grid-stat-test", "grid-stat",
             "parse-stat", "storm-location", "plot-hafs-tracks",
             "plot-tc-location", "plot-swaths", "build-ensembles", "rank-hist",
-            "storm-class", "plot-storm-class",
+            "storm-class", "plot-storm-class", "run-fss",
             "plot-ensembles", "download-obs", "regrid-obs", "plot-regrid",
             "stats-regrid")
 
@@ -273,6 +280,7 @@ def split_plot_options(argv):
 swath_options = {}        # set by main: {"thresh_mm": ...} for plot-swaths
 rank_options = {}         # set by main: {"trace_mm": ...} for rank-hist
 class_options = {}        # set by main: {"land_km", "sea_km"} for storm-class
+fss_options = {}          # set by main: {"cells", "pcts", "compare_met"} for run-fss
 
 
 def dispatch(case, command):
@@ -328,6 +336,9 @@ def dispatch(case, command):
     if command == "plot-storm-class":
         from storm_class_plots import plot_storm_class
         return plot_storm_class(case)
+    if command == "run-fss":
+        from fss import fss_case
+        return fss_case(case, **fss_options)
     if command == "rank-hist":
         from rank_hist import rank_hist_case
         return rank_hist_case(case, **rank_options)
@@ -396,6 +407,25 @@ def main(argv):
             print("--rain-mm needs a positive number, e.g. --rain-mm 1")
             raise SystemExit(2)
         argv = argv[:i] + argv[i + 2:]
+    for flag, key, kind in (("--fss-cells", "cells", int),
+                            ("--fss-pct", "pcts", float)):
+        if flag in argv:                  # run-fss: block sizes, percentiles
+            i = argv.index(flag)
+            j = i + 1
+            while j < len(argv) and not argv[j].startswith("--"):
+                j += 1
+            try:
+                fss_options[key] = tuple(kind(v) for v in argv[i + 1:j])
+                if not fss_options[key] or min(fss_options[key]) <= 0:
+                    raise ValueError
+            except ValueError:
+                print(f"{flag} needs positive numbers, e.g. {flag} "
+                      + ("1 3 5 11" if key == "cells" else "90 99"))
+                raise SystemExit(2)
+            argv = argv[:i] + argv[j:]
+    if "--compare-met" in argv:           # run-fss: check against grid-stat NBRCNT
+        argv = [a for a in argv if a != "--compare-met"]
+        fss_options["compare_met"] = True
     include_spinup = None
     if "--include-spinup" in argv:        # regrid and score the 0-3 h HAFS cycle
         argv = [a for a in argv if a != "--include-spinup"]

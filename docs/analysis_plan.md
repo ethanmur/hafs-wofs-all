@@ -1576,6 +1576,36 @@ The earlier plan, kept as it was:
     `series_<case>_<HFSx>_<YYYYMMDDHH>.nc`, one per case (Beryl 7/8 d1, d2 and 7/9
     d1); `snapshot_maps_gif.ipynb` makes one GIF per case and field with fixed
     colour bar and extent and a star moving along the track. Orion run pending.
+  - **FSS-grid. Fractions Skill Score over scale and threshold, built 2026-12-31.**
+    Computed in Python (`fss.py`, `run.py <case> run-fss`), not through MET, so the
+    percentile thresholds, the random reference and the counts are available; MET's
+    NBRCNT FSS (already in `grid-stat`) is the check (`run-fss --compare-met`
+    recomputes a few runs with the same thresholds and widths and prints the
+    differences; expected to agree to MET's 5-decimal rounding). Every window with
+    truth is scored against every run on disk (each WoFS member of each init, each
+    HFSA and HFSB cycle) on neighborhoods of a x a cells, a = 1 (the grid), 3, 5, 7,
+    11, 15, 21, 31, 43, 61 (183 km at 3 km), over scored centres inside the validity
+    mask with the whole block on the grid and no missing value. Thresholds: the case
+    `grid_stat.thresholds_mm` ladder (as POD) and the 75, 90, 95, 99th percentiles of
+    each field in each window (equal event fractions, placement only; windows or
+    runs whose percentile is below 0.1 mm are left out). Only sums are stored
+    (`data/grid-stat-fss/fss_counts_<case>_<res>.csv`: FBS terms, event counts of
+    blocks, the random-reference terms), so pooling over cases, members and HFSA +
+    HFSB ("HAFS") is exact (add numerators and denominators, Mittermaier 2021).
+    Yardsticks from the same sums: the useful bar 0.5 + o/2 (Roberts and Lean 2008);
+    the random-forecast FSS 2of / (o^2 + f^2 + s_o^2 + s_f^2) with s_f^2 = f(1-f)/N
+    and s_o^2 measured from MRMS (Antonio and Aitchison, "How to derive skill from
+    the Fractions Skill Score"; the paper writes it for o = f and gives no skill
+    score, so the general-f form and the skill score (FSS - random)/(1 - random) are
+    this project's conventions); and that skill score. `fss_plots.py --csv-dir
+    data/grid-stat-fss --fig-dir figures/fraction-skill-score` writes the pooled
+    tables and, per kind (mm, pct) and source (WoFS, HAFS, HFSA, HFSB): the FSS grid
+    (printed and shaded; star = above random, square = above useful), the skill grid,
+    block counts (either field / both fields have an event), WoFS-HAFS, WoFS-HFSA,
+    WoFS-HFSB and HFSB-HFSA difference grids, FSS-versus-scale curves with both
+    yardsticks, the smallest skilful scale, and FSS against lead. No uncertainty yet
+    (bootstrap deferred); boxes with fewer than 200 observed-event blocks are grey.
+    Orion run pending.
   - **G6c. CRPS, spread-skill and spread maps.** CRPS per source, window and
     storm (mm; with one member it equals the absolute error, so CRPS next to the
     ensemble-mean MAE shows what the distribution adds; CRPS of the PMM and the
