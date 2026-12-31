@@ -35,8 +35,8 @@ snapshot-series
               Writes series_<case>_<HFSx>_<YYYYMMDDHH>.nc: wofs, hafs, truth as
               (time, y, x) in mm per 3 h, `end_hours` (window end, hours after the HAFS
               init), lead_h, and best_* / hafs_track_* with hours after the HAFS init.
-              Windows are those with a regridded file of that HAFS cycle and a truth
-              file; a window with no WoFS run keeps NaN WoFS values.
+              Every window any of the three has is kept (HAFS cycle, WoFS run(s) or
+              truth file); a field with no file for a window is NaN there.
 """
 
 import argparse
@@ -230,6 +230,20 @@ def _hafs_ends(case, hafs_config, init, res_label):
     return sorted(set(ends))
 
 
+def _file_ends(directory, pattern, res_label=None):
+    """Window ends (datetimes) read from the 10-digit prefix of the files in
+    `directory` matching `pattern`, with the optional run filter applied by the
+    caller."""
+    import re
+    from datetime import datetime
+    out = {}
+    for path in Path(directory).glob(pattern):
+        m = re.match(r"^(\d{10})_", path.name)
+        if m:
+            out[datetime.strptime(m.group(1), "%Y%m%d%H")] = path
+    return out
+
+
 def snapshot_series(case_yamls, out_dir, wofs_member=3, wofs_init=None,
                     hafs_config="HFSB", hafs_init=None, res_km=3, log=print):
     """Write series_<case>_<config>_<init>.nc for each case: the WoFS member, the
@@ -247,26 +261,44 @@ def snapshot_series(case_yamls, out_dir, wofs_member=3, wofs_init=None,
     out = []
     for case_yaml in case_yamls:
         case = deployment_case.from_yaml(case_yaml, res_km=res_km)
-        ends = [e for e in _hafs_ends(case, hafs_config, hafs_init,
-                                      case.res_label)
-                if Path(case.obs_window_path(case.truth_source, e)).exists()]
+        # every window that any of the three has: HAFS cycle, WoFS run(s), truth
+        hafs_ends = set(_hafs_ends(case, hafs_config, hafs_init, case.res_label))
+        wofs_ends = {e for e in _file_ends(
+            case.wofs_regrid_3h_dir, f"*_wofs_{case.res_label}.nc")
+            if any(not wofs_init
+                   or t.strftime("%Y%m%d%H%M")[:len(wofs_init)] == wofs_init
+                   for t, _ in runs_for(case.wofs_regrid_3h_dir, e, "wofs",
+                                        case.res_label))}
+        truth_ends = set(_file_ends(
+            case.regrid_3h_dir_for(case.truth_source),
+            f"*_{case.truth_source}_{case.res_label}.nc"))
+        ends = sorted(hafs_ends | wofs_ends | truth_ends)
         if not ends:
-            log(f"{case.case_slug}: no {hafs_config.upper()} window of the "
-                f"{hafs_init} cycle with a {case.truth_source.upper()} file; "
-                "skipped")
+            log(f"{case.case_slug}: no regridded window found; skipped")
             continue
         n = len(ends)
         frames = {k: [] for k in ("wofs", "hafs", "truth")}
         lat = lon = None
         wofs_inits = []
         for end in ends:
-            lat, lon, truth = met_regrid.read_regridded(
-                case.obs_window_path(case.truth_source, end))
+            tp = case.obs_window_path(case.truth_source, end)
             hruns = [pth for t, pth in runs_for(
                 case.hafs_regrid_dir_for(hafs_config), end, hafs_config.lower(),
                 case.res_label) if t == t0]
-            hafs = met_regrid.read_regridded(hruns[0])[2]
-            wofs = np.full(truth.shape, np.nan)
+            have = [Path(tp).exists(), bool(hruns)]
+            if lat is None:                      # the grid, from any file
+                if have[0]:
+                    lat, lon = met_regrid.read_regridded(tp)[:2]
+                elif have[1]:
+                    lat, lon = met_regrid.read_regridded(hruns[0])[:2]
+                else:
+                    lat, lon = met_regrid.read_regridded(
+                        runs_for(case.wofs_regrid_3h_dir, end, "wofs",
+                                 case.res_label)[-1][1], "rain_mm_m00")[:2]
+            nan = np.full(lat.shape, np.nan)
+            truth = met_regrid.read_regridded(tp)[2] if have[0] else nan
+            hafs = met_regrid.read_regridded(hruns[0])[2] if have[1] else nan
+            wofs = nan
             runs = runs_for(case.wofs_regrid_3h_dir, end, "wofs", case.res_label)
             if wofs_init:
                 runs = [r for r in runs

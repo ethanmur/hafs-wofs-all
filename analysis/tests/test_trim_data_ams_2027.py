@@ -169,19 +169,20 @@ def test_snapshot_series_stacks_every_window_of_the_hafs_cycle(tmp_path,
     for end, h in (("2024070812", 3.0), ("2024070815", 4.0), ("2024070818", 5.0)):
         _write_nc(hd / f"{end}_i2024070700_hfsb_3km.nc",
                   {"precip": np.full(lat.shape, h)}, lat, lon)
-        _write_nc(od / f"{end}.nc", {"precip": np.full(lat.shape, h * 10)},
+        _write_nc(od / f"{end}_mrms_3km.nc", {"precip": np.full(lat.shape, h * 10)},
                   lat, lon)
     _write_nc(hd / "2024070821_i2024070700_hfsb_3km.nc",      # no truth for it
               {"precip": np.full(lat.shape, 1.0)}, lat, lon)
     _write_nc(hd / "2024070812_i2024070612_hfsb_3km.nc",      # another cycle
               {"precip": np.full(lat.shape, 99.0)}, lat, lon)
     _write_nc(wd / "2024070815_i202407081200_wofs_3km.nc", members, lat, lon)
+    _write_nc(wd / "2024070900_i202407081200_wofs_3km.nc", members, lat, lon)
     case = SimpleNamespace(
         wofs_regrid_3h_dir=wd, res_label="3km", case_slug="2024_02l_beryl_x",
         storm_name="Beryl", deployment="20240708_d1", truth_source="mrms",
         best_track=tmp_path / "bal022024.dat",
-        hafs_regrid_dir_for=lambda c: hd,
-        obs_window_path=lambda s, e: od / f"{e:%Y%m%d%H}.nc")
+        hafs_regrid_dir_for=lambda c: hd, regrid_3h_dir_for=lambda s: od,
+        obs_window_path=lambda s, e: od / f"{e:%Y%m%d%H}_mrms_3km.nc")
     monkeypatch.setattr(deployment_case, "from_yaml", lambda *a, **k: case)
     import best_track as bt
     import adeck
@@ -195,10 +196,14 @@ def test_snapshot_series_stacks_every_window_of_the_hafs_cycle(tmp_path,
     out, = trim.snapshot_series(["x.yaml"], tmp_path / "out", 3,
                                 hafs_init="2024070700", log=lambda *a: None)
     with netCDF4.Dataset(out) as nc:
-        assert nc["hafs"].shape == (3, 4, 5)
-        assert list(nc["end_hours"][:]) == [36, 39, 42]
-        assert list(nc["truth"][:].mean(axis=(1, 2))) == [30, 40, 50]
+        # 08 12, 15, 18 (HAFS + truth), 21 (HAFS only), 09 00 (WoFS only)
+        assert nc["hafs"].shape == (5, 4, 5)
+        assert list(nc["end_hours"][:]) == [36, 39, 42, 45, 48]
+        t = nc["truth"][:]
+        assert list(t[:3].mean(axis=(1, 2))) == [30, 40, 50] and t[3:].mask.all()
+        h = nc["hafs"][:]
+        assert h[3].mean() == 1 and h[4].mask.all()
         w = nc["wofs"][:]
-        assert w[1].mean() == 3 and w[0].mask.all() and w[2].mask.all()
+        assert w[1].mean() == 3 and w[4].mean() == 3 and w[0].mask.all()
         assert list(nc["best_hours"][:]) == [30, 36]
         assert nc.hafs_init == "2024-07-07 00Z" and "hafs_track_hours" not in nc.variables
