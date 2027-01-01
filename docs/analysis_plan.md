@@ -1687,6 +1687,22 @@ border, no border on the track lines; the GIFs loop); every window that any of
 the HAFS cycle, the WoFS runs or MRMS has is kept, a missing field is blank. Run on
 Orion and checked 2026-12-31.
 
+- **G13. Categorical results for the AMS 2027 talk** (built 2027-01-01, in the
+  figure project; run pending). `trim_data_ams_2027.py stats-counts --csv-dir
+  data/grid-stat/csvs` writes `example-data/ctc_counts_3km.csv`: the contingency
+  counts per case, window end, source, lead and threshold (summed over members and
+  cycles; Beryl 20240710 d1 excluded, 0-3 h HAFS bucket included, MRMS truth).
+  `categorical_results.ipynb` pools them over **every available window** (not the
+  matched sets), so HAFS = HFSA + HFSB and WoFS = its members, and draws ETS and
+  frequency bias with thresholds labelled in inches per 3 h (rounded: 0.02, 0.04,
+  0.1, 0.2, 0.4, 1, 2, 3; the scoring stays in mm): score against threshold (all
+  leads) and against lead at 5, 10 and 25 mm. Sets: `main` (WoFS vs HAFS, no error
+  bars), `hafs-ab` (adds HAFS-A and HAFS-B), `errors` (window-bootstrap 95 % bands,
+  both models resampled together), `wofs-ens` and `hafs-ens` (members, ensemble mean,
+  PM mean). No titles, legends inside the axes, large fonts. Leads are the end of the
+  3 h window, so the 0-3 h bucket sits at 3 h. Performance diagrams and FSS at a
+  fixed scale for the talk come next.
+
 ---
 
 ## Phase H — Final cleanup

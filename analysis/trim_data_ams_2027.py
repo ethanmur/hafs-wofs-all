@@ -37,6 +37,19 @@ snapshot-series
               init), lead_h, and best_* / hafs_track_* with hours after the HAFS init.
               Every window any of the three has is kept (HAFS cycle, WoFS run(s) or
               truth file); a field with no file for a window is NaN there.
+stats-counts  the categorical results: every contingency-table count of every
+              source, window, lead and threshold, so the notebook can pool any way
+              it likes (WoFS, HAFS A+B, HFSA, HFSB, ensemble mean / PM mean; all
+              windows, all leads) and bootstrap over windows:
+                  python analysis/trim_data_ams_2027.py stats-counts \
+                      --csv-dir $ROOT/data/grid-stat/csvs
+              Reads the per-case stat_ctc_<case>_<res>.csv that `parse-stat`
+              wrote (Beryl 20240710_d1 excluded, the HAFS 0-3 h bucket included,
+              as in pool_stats) and writes ctc_counts_<res>.csv to example-data:
+                  case, valid_end, source, lead_h, thresh_mm,
+                  fy_oy, fy_on, fn_oy, fn_on
+              summed over the members and cycles of each (window, source, lead).
+              No forecast or obs field is needed, so no MET or cartopy.
 """
 
 import argparse
@@ -87,6 +100,33 @@ def rank_ladder(csv_dir, out_dir, thresholds=LADDER_MM, res="3km",
     out.to_csv(path, index=False)
     log(f"Wrote {path} ({len(out)} rows, "
         f"{path.stat().st_size / 1024:.0f} kB)")
+    return path
+
+
+COUNT_COLUMNS = ["fy_oy", "fy_on", "fn_oy", "fn_on"]
+COUNT_KEYS = ["case", "valid_end", "source", "lead_h", "thresh_mm"]
+
+
+def stats_counts(csv_dir, out_dir, res="3km", first_bucket="include",
+                 truth="mrms", log=print):
+    """Write ctc_counts_<res>.csv; returns its path."""
+    import pool_stats as ps
+    df = ps.load(csv_dir, "ctc", f"_{res}", first_bucket=first_bucket)
+    if df is None:
+        raise SystemExit(f"trim_data_ams_2027: no stat_ctc_<case>_{res}.csv in "
+                         f"{csv_dir}; run `run.py <case> parse-stat` first")
+    if truth:
+        df = df[df["truth"] == truth]
+    if df.empty:
+        raise SystemExit(f"trim_data_ams_2027: no rows with truth {truth!r}")
+    out = (df.groupby(COUNT_KEYS, as_index=False)[COUNT_COLUMNS].sum())
+    path = Path(out_dir) / f"ctc_counts_{res}.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out.to_csv(path, index=False)
+    log(f"Wrote {path} ({len(out):,} rows, {path.stat().st_size / 1e6:.1f} MB): "
+        f"{out['case'].nunique()} cases, "
+        f"{out.groupby(['case', 'valid_end']).ngroups} windows, sources "
+        f"{', '.join(sorted(out['source'].unique()))}")
     return path
 
 
@@ -360,7 +400,8 @@ def snapshot_series(case_yamls, out_dir, wofs_member=3, wofs_init=None,
 
 
 OPERATIONS = {"rank-ladder": rank_ladder, "snapshot": snapshot,
-              "snapshot-series": snapshot_series}
+              "snapshot-series": snapshot_series,
+              "stats-counts": stats_counts}
 
 
 def main(argv=None):
@@ -373,6 +414,7 @@ def main(argv=None):
     ap.add_argument("--rain-mm", type=float, nargs="+", default=list(LADDER_MM),
                     metavar="T", help="thresholds of the ladder")
     ap.add_argument("--res", default="3km")
+    ap.add_argument("--truth", default="mrms", help="stats-counts: truth product")
     ap.add_argument("--first-bucket", choices=("exclude", "include"),
                     default="include")
     ap.add_argument("--case", nargs="+", help="snapshot: the case YAML "
@@ -397,6 +439,11 @@ def main(argv=None):
             ap.error("snapshot needs one --case and --window-end")
         snapshot(a.case[0], a.window_end, a.out_dir, a.wofs_member, a.wofs_init,
                  a.hafs_config, a.hafs_init, a.res_km)
+        return
+    if a.operation == "stats-counts":
+        if not a.csv_dir:
+            ap.error("stats-counts needs --csv-dir")
+        stats_counts(a.csv_dir, a.out_dir, a.res, a.first_bucket, a.truth)
         return
     if not a.csv_dir:
         ap.error("rank-ladder needs --csv-dir")

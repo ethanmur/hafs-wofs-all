@@ -207,3 +207,27 @@ def test_snapshot_series_stacks_every_window_of_the_hafs_cycle(tmp_path,
         assert w[1].mean() == 3 and w[4].mean() == 3 and w[0].mask.all()
         assert list(nc["best_hours"][:]) == [30, 36]
         assert nc.hafs_init == "2024-07-07 00Z" and "hafs_track_hours" not in nc.variables
+
+
+def test_stats_counts_sums_members_and_drops_the_excluded_case(tmp_path):
+    rows = []
+    for case, src, member, lead in (
+            ("2024_09l_helene_20240926_d1", "wofs", "00", 3),
+            ("2024_09l_helene_20240926_d1", "wofs", "01", 3),
+            ("2024_09l_helene_20240926_d1", "hfsa", "", 6),
+            ("2024_02l_beryl_20240710_d1", "hfsa", "", 6)):   # excluded case
+        rows.append({"case": case, "storm": "x", "deployment": "d1",
+                     "truth": "mrms", "source": src, "member": member,
+                     "init_time": "t", "valid_start": "s",
+                     "valid_end": "2024-09-26 12:00", "lead_h": lead,
+                     "thresh_mm": 10, "total": 100, "fy_oy": 1, "fy_on": 2,
+                     "fn_oy": 3, "fn_on": 94})
+    pd.DataFrame(rows).to_csv(tmp_path / "stat_ctc_2024_09l_helene_20240926_d1_3km.csv",
+                              index=False)
+    pd.DataFrame(rows[3:]).to_csv(
+        tmp_path / "stat_ctc_2024_02l_beryl_20240710_d1_3km.csv", index=False)
+    path = trim.stats_counts(tmp_path, tmp_path / "out", log=lambda *_: None)
+    out = pd.read_csv(path)
+    assert set(out["case"]) == {"2024_09l_helene_20240926_d1"}
+    w = out[out["source"] == "wofs"].iloc[0]
+    assert (w["fy_oy"], w["fn_on"]) == (2, 188)          # two members summed
