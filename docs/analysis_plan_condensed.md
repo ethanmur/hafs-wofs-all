@@ -139,6 +139,7 @@ in the full plan; ✅ done, 🔧 built but unchecked on real data, ⏳ to do.
 - ⏳ G8 Timing errors, to define (3 / M-L): track and landfall time from a-decks (`TC-Pairs`) first, then rain-series lag; MTD later.
 - ⏳ G9 Other suggestions: rain volume and peak errors (3 / S), quantile bias curves (3 / S), MODE/MTD shape (3 / L), landfalling vs inland partition of the scores above (4 / M).
 - 🔧 G12b Swath GIFs for the talk (built 2027-01-01, Orion run pending): `trim_data_ams_2027.py swath-series` + `swath_maps_gif.ipynb`; percent of WoFS / HAFS members at or above 1 in / 3 h and MRMS, one GIF per source and a three-panel GIF looping through every window (Milton 20241009 d1).
+- 🔧 G12c Available-cases map for the talk (built 2027-01-01, Orion run pending): `trim_data_ams_2027.py cases-map` + `available_cases.ipynb`; WoFS domains and best tracks over CONUS, one colour per storm, no rainfall.
 - 🔧 G13 Categorical results for the AMS 2027 talk (built 2027-01-01, run pending): `trim_data_ams_2027.py stats-counts` writes the contingency counts, `categorical_results.ipynb` draws ETS and frequency bias (inches per 3 h labels) vs threshold and vs lead (5, 10, 25 mm) from every available window: main WoFS vs HAFS, HAFS-A/B, bootstrap-band, and WoFS / HAFS mean and PM mean sets. Performance diagrams and fixed-scale FSS next.
 
 ## Phase H — Final cleanup

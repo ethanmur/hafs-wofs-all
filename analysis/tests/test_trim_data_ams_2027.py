@@ -272,3 +272,25 @@ def test_swath_series_writes_percent_of_members_per_window(tmp_path, monkeypatch
         assert nc["hafs_pct"][0].mean() == 50.0        # one of two cycles
         assert nc["truth"][0].mean() == 40
         assert (nc["n_wofs"][0], nc["n_hafs"][0]) == (4, 2)
+
+
+def test_cases_map_copies_grids_and_tracks_and_skips_excluded(tmp_path,
+                                                              monkeypatch):
+    from types import SimpleNamespace
+    import deployment_case
+    (tmp_path / "bal022024.dat").write_text("b")
+    cases = {}
+    for slug, wofs in (("2024_02l_beryl_20240708_d1", True),
+                       ("2024_02l_beryl_20240710_d1", True),       # excluded
+                       ("2024_02l_beryl_20240709_d1", False)):     # no WoFS
+        g = tmp_path / f"{slug}_3km_grid.json"
+        g.write_text("{}")
+        cases[slug] = SimpleNamespace(case_slug=slug, wofs_available=wofs,
+                                      grid_json_path=g,
+                                      best_track=tmp_path / "bal022024.dat")
+    monkeypatch.setattr(deployment_case, "from_yaml",
+                        lambda y, res_km=3: cases[Path(y).stem])
+    out = trim.cases_map([f"{s}.yaml" for s in cases], tmp_path / "out",
+                         log=lambda *a: None)
+    assert [p.name for p in out] == ["2024_02l_beryl_20240708_d1_3km_grid.json"]
+    assert (tmp_path / "out" / "bal022024.dat").exists()

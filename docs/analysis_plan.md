@@ -1695,6 +1695,13 @@ Orion and checked 2026-12-31.
   labels, member counts in the panel titles, label "% Members ≥ 1 in / 3h", no
   figure title or contour note. Example case: Milton 20241009 d1. Orion run pending.
 
+  **Available-cases map (2027-01-01).** `trim_data_ams_2027.py cases-map --case
+  storms/202[234]_*.yaml` copies each case's `<case>_3km_grid.json` and NHC best track
+  into `example-data` (cases without WoFS and the excluded Beryl 20240710 d1 are
+  skipped); `available_cases.ipynb` draws a black-and-white US map (states, country
+  borders) with every WoFS domain edge and each storm's best track in one colour per
+  storm, a legend and lat/lon labels, no rainfall. Orion run pending.
+
 - **G13. Categorical results for the AMS 2027 talk** (built 2027-01-01, in the
   figure project; run pending). `trim_data_ams_2027.py stats-counts --csv-dir
   data/grid-stat/csvs` writes `example-data/ctc_counts_3km.csv`: the contingency

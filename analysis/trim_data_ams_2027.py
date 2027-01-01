@@ -48,6 +48,14 @@ swath-series  the ensemble-swath maps (WoFS and HAFS percent of members at or ab
               the first window end. The windows and members are those of
               `plot-swaths` (latest WoFS init, every HAFS cycle of the window,
               windows with WoFS, HAFS and truth). The default threshold is 1 inch.
+cases-map     the WoFS domains and storm tracks for the "available cases" map:
+                  python analysis/trim_data_ams_2027.py cases-map \
+                      --case storms/202[234]_*.yaml
+              Copies each case's grid spec (<case>_3km_grid.json, the domain's
+              Lambert projection and lower-left corner) and its NHC best track
+              (b<id>.dat, once per storm) into example-data. Cases without WoFS
+              and the excluded Beryl 20240710 d1 are skipped (--include-excluded
+              keeps it). No rainfall data.
 stats-counts  the categorical results: every contingency-table count of every
               source, window, lead and threshold, so the notebook can pool any way
               it likes (WoFS, HAFS A+B, HFSA, HFSB, ensemble mean / PM mean; all
@@ -198,6 +206,41 @@ def swath_series(case_yamls, out_dir, thresh_mm=25.4, res_km=3, log=print):
             f"{max(n_hafs)} members")
         out.append(path)
     return out
+
+
+def cases_map(case_yamls, out_dir, res_km=3, include_excluded=False, log=print):
+    """Copy the grid JSON and best track of each case into `out_dir`; returns the
+    list of grid files."""
+    import shutil
+    import deployment_case
+    import pool_stats as ps
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    skip = set() if include_excluded else set(ps.EXCLUDED_CASES)
+    grids, tracks = [], set()
+    for y in case_yamls:
+        case = deployment_case.from_yaml(y, res_km=res_km)
+        if case.case_slug in skip:
+            log(f"  {case.case_slug}: excluded case, skipped")
+            continue
+        if not case.wofs_available:
+            log(f"  {case.case_slug}: no WoFS domain, skipped")
+            continue
+        gj = Path(case.grid_json_path)
+        if not gj.exists():
+            log(f"  {case.case_slug}: no grid file {gj}, skipped (run build-grid)")
+            continue
+        shutil.copy2(gj, out_dir / gj.name)
+        grids.append(out_dir / gj.name)
+        bt_path = Path(case.best_track)
+        if bt_path not in tracks:
+            if bt_path.exists():
+                shutil.copy2(bt_path, out_dir / bt_path.name)
+                tracks.add(bt_path)
+            else:
+                log(f"  no best-track file {bt_path}")
+    log(f"Wrote {len(grids)} grid files and {len(tracks)} best tracks to {out_dir}")
+    return grids
 
 
 COUNT_COLUMNS = ["fy_oy", "fy_on", "fn_oy", "fn_on"]
@@ -499,7 +542,8 @@ def snapshot_series(case_yamls, out_dir, wofs_member=3, wofs_init=None,
 OPERATIONS = {"rank-ladder": rank_ladder, "snapshot": snapshot,
               "snapshot-series": snapshot_series,
               "stats-counts": stats_counts,
-              "swath-series": swath_series}
+              "swath-series": swath_series,
+              "cases-map": cases_map}
 
 
 def main(argv=None):
@@ -525,6 +569,8 @@ def main(argv=None):
     ap.add_argument("--hafs-init", default=None, help="YYYYMMDDHH (default: the "
                     "latest cycle of the window)")
     ap.add_argument("--res-km", type=float, default=3)
+    ap.add_argument("--include-excluded", action="store_true",
+                    help="cases-map: keep the excluded Beryl 20240710 d1")
     ap.add_argument("--thresh-mm", type=float, default=25.4,
                     help="swath-series: the rain threshold (default 25.4 = 1 in)")
     a = ap.parse_args(argv)
@@ -539,6 +585,11 @@ def main(argv=None):
             ap.error("snapshot needs one --case and --window-end")
         snapshot(a.case[0], a.window_end, a.out_dir, a.wofs_member, a.wofs_init,
                  a.hafs_config, a.hafs_init, a.res_km)
+        return
+    if a.operation == "cases-map":
+        if not a.case:
+            ap.error("cases-map needs --case (one or more YAMLs)")
+        cases_map(a.case, a.out_dir, a.res_km, a.include_excluded)
         return
     if a.operation == "swath-series":
         if not a.case:
