@@ -1687,6 +1687,14 @@ border, no border on the track lines; the GIFs loop); every window that any of
 the HAFS cycle, the WoFS runs or MRMS has is kept, a missing field is blank. Run on
 Orion and checked 2026-12-31.
 
+  **Swath GIFs (2027-01-01).** `trim_data_ams_2027.py swath-series --case <yaml>
+  [--thresh-mm 25.4]` writes `swath_<case>_ge<thr>mm.nc` (percent of WoFS and of HAFS
+  members at or above the threshold per window, the truth, member counts, the best
+  track); `swath_maps_gif.ipynb` loops through every valid window and saves one GIF
+  per source (WoFS, HAFS, MRMS) and one three-panel GIF, colour bars to the right, lat/lon
+  labels, member counts in the panel titles, label "% Members ≥ 1 in / 3h", no
+  figure title or contour note. Example case: Milton 20241009 d1. Orion run pending.
+
 - **G13. Categorical results for the AMS 2027 talk** (built 2027-01-01, in the
   figure project; run pending). `trim_data_ams_2027.py stats-counts --csv-dir
   data/grid-stat/csvs` writes `example-data/ctc_counts_3km.csv`: the contingency

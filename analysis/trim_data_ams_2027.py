@@ -37,6 +37,17 @@ snapshot-series
               init), lead_h, and best_* / hafs_track_* with hours after the HAFS init.
               Every window any of the three has is kept (HAFS cycle, WoFS run(s) or
               truth file); a field with no file for a window is NaN there.
+swath-series  the ensemble-swath maps (WoFS and HAFS percent of members at or above a
+              threshold, and the truth) for every 3 h window of one case, for the
+              swath GIFs:
+                  python analysis/trim_data_ams_2027.py swath-series \
+                      --case storms/2024_14l_milton_20241009_d1.yaml [--thresh-mm 25.4]
+              Writes swath_<case>_ge<thr>mm.nc: wofs_pct, hafs_pct (time, y, x,
+              percent), truth (mm per 3 h), the window ends, the member counts
+              per window (n_wofs, n_hafs) and the NHC best track as hours after
+              the first window end. The windows and members are those of
+              `plot-swaths` (latest WoFS init, every HAFS cycle of the window,
+              windows with WoFS, HAFS and truth). The default threshold is 1 inch.
 stats-counts  the categorical results: every contingency-table count of every
               source, window, lead and threshold, so the notebook can pool any way
               it likes (WoFS, HAFS A+B, HFSA, HFSB, ensemble mean / PM mean; all
@@ -101,6 +112,92 @@ def rank_ladder(csv_dir, out_dir, thresholds=LADDER_MM, res="3km",
     log(f"Wrote {path} ({len(out)} rows, "
         f"{path.stat().st_size / 1024:.0f} kB)")
     return path
+
+
+def swath_series(case_yamls, out_dir, thresh_mm=25.4, res_km=3, log=print):
+    """Write swath_<case>_ge<thr>mm.nc for each case; returns the paths."""
+    import netCDF4
+    import numpy as np
+    import accum_windows as aw
+    import best_track as bt
+    import deployment_case
+    import met_regrid
+    import swath_plots as sp
+    import wofs_windows as ww
+    from eyeball_plots import runs_for
+    out = []
+    for case_yaml in case_yamls:
+        case = deployment_case.from_yaml(case_yaml, res_km=res_km)
+        truth_source = case.plot_truth
+        wins = []
+        for w in aw.clock_windows(case.valid_start, case.valid_end):
+            wofs = runs_for(case.wofs_regrid_3h_dir, w.end, "wofs", case.res_label)
+            hafs = sp.hafs_members(case, w)
+            if wofs and hafs and Path(
+                    case.obs_window_path(truth_source, w.end)).exists():
+                wins.append((w, wofs[-1], hafs))
+        if not wins:
+            log(f"{case.case_slug}: no window with WoFS, HAFS and truth; skipped")
+            continue
+        ref = wins[0][0].end
+        lat, lon = met_regrid.read_regridded(wins[0][2][0][2])[:2]
+        stacks = {"wofs_pct": [], "hafs_pct": [], "truth": []}
+        n_wofs, n_hafs, ends = [], [], []
+        for w, (_, w_path), hafs in wins:
+            members = ww.read_window(w_path)
+            fields = np.stack([met_regrid.read_regridded(p)[2] for _, _, p in hafs])
+            stacks["wofs_pct"].append(sp.exceedance_percent(members, thresh_mm))
+            stacks["hafs_pct"].append(sp.exceedance_percent(fields, thresh_mm))
+            stacks["truth"].append(met_regrid.read_regridded(
+                case.obs_window_path(truth_source, w.end))[2])
+            n_wofs.append(members.shape[0])
+            n_hafs.append(len(hafs))
+            ends.append((w.end - ref).total_seconds() / 3600)
+        path = Path(out_dir) / f"swath_{case.case_slug}_ge{thresh_mm:g}mm.nc"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.unlink(missing_ok=True)
+        with netCDF4.Dataset(path, "w") as nc:
+            nc.createDimension("time", len(wins))
+            nc.createDimension("y", lat.shape[0])
+            nc.createDimension("x", lat.shape[1])
+            for name, arr in (("lat", lat), ("lon", lon)):
+                v = nc.createVariable(name, "f4", ("y", "x"), zlib=True)
+                v[:] = arr
+                v.units = "degrees"
+            for name, stack in stacks.items():
+                v = nc.createVariable(name, "f4", ("time", "y", "x"), zlib=True,
+                                      fill_value=np.float32(-9999.0))
+                v[:] = np.ma.masked_invalid(np.stack(stack).astype("f4"))
+                v.units = "percent of members" if name.endswith("pct") else "mm"
+            for name, vals in (("end_hours", ends), ("n_wofs", n_wofs),
+                               ("n_hafs", n_hafs)):
+                v = nc.createVariable(name, "f8", ("time",))
+                v[:] = vals
+            nc["end_hours"].units = "hours after the first window end"
+            nc.storm, nc.deployment, nc.case = (case.storm_name, case.deployment,
+                                                case.case_slug)
+            nc.ref_end = f"{ref:%Y-%m-%d %H}Z"
+            nc.thresh_mm = float(thresh_mm)
+            nc.truth = case.truth_source.upper()
+            best = getattr(case, "best_track", None)
+            if best and Path(best).exists():
+                rows = bt.parse_bdeck_full(best)
+                nc.createDimension("best_n", len(rows))
+                for suffix, vals in (
+                        ("hours", [(r["t"] - ref).total_seconds() / 3600
+                                   for r in rows]),
+                        ("lat", [r["lat"] for r in rows]),
+                        ("lon", [r["lon"] for r in rows])):
+                    v = nc.createVariable(f"best_{suffix}", "f8", ("best_n",))
+                    v[:] = vals
+            else:
+                log("  no best-track file: the MRMS map will have no track")
+        log(f"Wrote {path} ({path.stat().st_size / 1e6:.1f} MB): {len(wins)} "
+            f"windows, {ref:%m-%d %HZ} to {wins[-1][0].end:%m-%d %HZ}, WoFS "
+            f"{min(n_wofs)}-{max(n_wofs)} members, HAFS {min(n_hafs)}-"
+            f"{max(n_hafs)} members")
+        out.append(path)
+    return out
 
 
 COUNT_COLUMNS = ["fy_oy", "fy_on", "fn_oy", "fn_on"]
@@ -401,7 +498,8 @@ def snapshot_series(case_yamls, out_dir, wofs_member=3, wofs_init=None,
 
 OPERATIONS = {"rank-ladder": rank_ladder, "snapshot": snapshot,
               "snapshot-series": snapshot_series,
-              "stats-counts": stats_counts}
+              "stats-counts": stats_counts,
+              "swath-series": swath_series}
 
 
 def main(argv=None):
@@ -427,6 +525,8 @@ def main(argv=None):
     ap.add_argument("--hafs-init", default=None, help="YYYYMMDDHH (default: the "
                     "latest cycle of the window)")
     ap.add_argument("--res-km", type=float, default=3)
+    ap.add_argument("--thresh-mm", type=float, default=25.4,
+                    help="swath-series: the rain threshold (default 25.4 = 1 in)")
     a = ap.parse_args(argv)
     if a.operation == "snapshot-series":
         if not a.case:
@@ -439,6 +539,11 @@ def main(argv=None):
             ap.error("snapshot needs one --case and --window-end")
         snapshot(a.case[0], a.window_end, a.out_dir, a.wofs_member, a.wofs_init,
                  a.hafs_config, a.hafs_init, a.res_km)
+        return
+    if a.operation == "swath-series":
+        if not a.case:
+            ap.error("swath-series needs --case")
+        swath_series(a.case, a.out_dir, a.thresh_mm, a.res_km)
         return
     if a.operation == "stats-counts":
         if not a.csv_dir:

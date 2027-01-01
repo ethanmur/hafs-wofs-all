@@ -231,3 +231,44 @@ def test_stats_counts_sums_members_and_drops_the_excluded_case(tmp_path):
     assert set(out["case"]) == {"2024_09l_helene_20240926_d1"}
     w = out[out["source"] == "wofs"].iloc[0]
     assert (w["fy_oy"], w["fn_on"]) == (2, 188)          # two members summed
+
+
+def test_swath_series_writes_percent_of_members_per_window(tmp_path, monkeypatch):
+    from datetime import datetime
+    from types import SimpleNamespace
+    import deployment_case
+    import netCDF4
+    lat, lon = np.meshgrid(np.linspace(27, 30, 4), np.linspace(-97, -94, 5),
+                           indexing="ij")
+    wd, hd, od = tmp_path / "wofs", tmp_path / "hafs", tmp_path / "obs"
+    for d in (wd, hd, od):
+        d.mkdir()
+    members = {f"rain_mm_m{k:02d}": np.full(lat.shape, 10.0 * k) for k in range(4)}
+    _write_nc(wd / "2024100912_i202410090900_wofs_3km.nc", members, lat, lon)
+    _write_nc(hd / "2024100912_i2024100900_hfsa_3km.nc",
+              {"precip": np.full(lat.shape, 30.0)}, lat, lon)
+    _write_nc(hd / "2024100912_i2024100800_hfsb_3km.nc",
+              {"precip": np.full(lat.shape, 5.0)}, lat, lon)
+    _write_nc(od / "2024100912_mrms_3km.nc", {"precip": np.full(lat.shape, 40.0)},
+              lat, lon)
+    start = datetime(2024, 10, 9, 9)
+    window = SimpleNamespace(start=start, end=datetime(2024, 10, 9, 12))
+    case = SimpleNamespace(
+        wofs_regrid_3h_dir=wd, res_label="3km", case_slug="2024_14l_milton_x",
+        storm_name="Milton", deployment="20241009_d1", truth_source="mrms",
+        plot_truth="mrms", best_track=None, hafs_include_spinup=False,
+        valid_start=start, valid_end=window.end, hafs_models=("HFSA", "HFSB"),
+        hafs_regrid_dir_for=lambda c: hd,
+        obs_window_path=lambda s, e: od / f"{e:%Y%m%d%H}_mrms_3km.nc")
+    monkeypatch.setattr(deployment_case, "from_yaml", lambda *a, **k: case)
+    import accum_windows as aw
+    monkeypatch.setattr(aw, "clock_windows", lambda a, b: [window])
+    out, = trim.swath_series(["x.yaml"], tmp_path / "out", 25.4,
+                             log=lambda *a: None)
+    assert out.name == "swath_2024_14l_milton_x_ge25.4mm.nc"
+    with netCDF4.Dataset(out) as nc:
+        assert nc["wofs_pct"].shape == (1, 4, 5)
+        assert nc["wofs_pct"][0].mean() == 25.0        # only the 30 mm member of 4
+        assert nc["hafs_pct"][0].mean() == 50.0        # one of two cycles
+        assert nc["truth"][0].mean() == 40
+        assert (nc["n_wofs"][0], nc["n_hafs"][0]) == (4, 2)
