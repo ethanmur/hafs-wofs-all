@@ -58,7 +58,10 @@ cases-map     the WoFS domains and storm tracks for the "available cases" map:
               keeps it). No rainfall data.
 natural-earth downloads the Natural Earth map features the example notebooks draw
               (ocean, land, coast, country borders, US states; 50 m) into cartopy's
-              cache (~/.local/share/cartopy). Run it on a login node: compute nodes
+              cache (~/.local/share/cartopy) and copies them to
+              example-data/natural-earth, which the notebooks read first (so they
+              also work offline, or after example-data is copied to a laptop). Run
+              it on a login node: compute nodes
               have no internet, and a notebook that needs a missing feature tries
               to download it there. cases-map, snapshot, snapshot-series and
               swath-series run it for you at the end (skipped quietly if the
@@ -221,8 +224,11 @@ NATURAL_EARTH = (("physical", "ocean"), ("physical", "land"),
                  ("cultural", "admin_1_states_provinces_lakes"))
 
 
-def natural_earth(log=print, scale="50m"):
-    """Cache the map features of NATURAL_EARTH; returns how many are ready."""
+def natural_earth(out_dir=None, log=print, scale="50m"):
+    """Cache the map features of NATURAL_EARTH, and copy them into
+    <out_dir>/natural-earth (where the notebooks look first, so they never
+    download); returns how many are ready."""
+    import shutil
     try:
         from cartopy.io import shapereader
     except ImportError:
@@ -231,13 +237,20 @@ def natural_earth(log=print, scale="50m"):
     ready = 0
     for category, name in NATURAL_EARTH:
         try:
-            shapereader.natural_earth(resolution=scale, category=category,
-                                      name=name)
+            shp = Path(shapereader.natural_earth(
+                resolution=scale, category=category, name=name))
             ready += 1
+            if out_dir:
+                dest = (Path(out_dir) / "natural-earth" / "shapefiles"
+                        / "natural_earth" / category)
+                dest.mkdir(parents=True, exist_ok=True)
+                for part in shp.parent.glob(shp.stem + ".*"):
+                    shutil.copy2(part, dest / part.name)
         except Exception as err:          # offline, or a blocked download
             log(f"natural-earth: could not get {scale} {name}: {err}")
     log(f"natural-earth: {ready} of {len(NATURAL_EARTH)} map features cached "
-        f"({scale})")
+        f"({scale})" + (f" and copied to {Path(out_dir) / 'natural-earth'}"
+                        if out_dir and ready else ""))
     return ready
 
 
@@ -572,11 +585,12 @@ def snapshot_series(case_yamls, out_dir, wofs_member=3, wofs_init=None,
     return out
 
 
-def _with_maps(func):
-    """`func`, then cache the map features (login node) for the notebook."""
+def _with_maps(func, out_dir):
+    """`func`, then cache the map features and copy them to `out_dir` (login
+    node) so the notebook finds them beside its data."""
     def run(*args, **kwargs):
         out = func(*args, **kwargs)
-        natural_earth(kwargs.get("log", print))
+        natural_earth(out_dir)
         return out
     run.__doc__ = func.__doc__
     return run
@@ -621,27 +635,27 @@ def main(argv=None):
     if a.operation == "snapshot-series":
         if not a.case:
             ap.error("snapshot-series needs --case")
-        _with_maps(snapshot_series)(a.case, a.out_dir, a.wofs_member, a.wofs_init,
+        _with_maps(snapshot_series, a.out_dir)(a.case, a.out_dir, a.wofs_member, a.wofs_init,
                                     a.hafs_config, a.hafs_init, a.res_km)
         return
     if a.operation == "snapshot":
         if not (a.case and a.window_end and len(a.case) == 1):
             ap.error("snapshot needs one --case and --window-end")
-        _with_maps(snapshot)(a.case[0], a.window_end, a.out_dir, a.wofs_member,
+        _with_maps(snapshot, a.out_dir)(a.case[0], a.window_end, a.out_dir, a.wofs_member,
                              a.wofs_init, a.hafs_config, a.hafs_init, a.res_km)
         return
     if a.operation == "natural-earth":
-        natural_earth()
+        natural_earth(a.out_dir)
         return
     if a.operation == "cases-map":
         if not a.case:
             ap.error("cases-map needs --case (one or more YAMLs)")
-        _with_maps(cases_map)(a.case, a.out_dir, a.res_km, a.include_excluded)
+        _with_maps(cases_map, a.out_dir)(a.case, a.out_dir, a.res_km, a.include_excluded)
         return
     if a.operation == "swath-series":
         if not a.case:
             ap.error("swath-series needs --case")
-        _with_maps(swath_series)(a.case, a.out_dir, a.thresh_mm, a.res_km)
+        _with_maps(swath_series, a.out_dir)(a.case, a.out_dir, a.thresh_mm, a.res_km)
         return
     if a.operation == "stats-counts":
         if not a.csv_dir:
